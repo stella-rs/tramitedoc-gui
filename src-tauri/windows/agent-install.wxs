@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Fragmento WiX que hace que el .msi de Firma GRA también instale el agente
+  WebSocket headless (tramitedoc-agent), vía Custom Actions que corren los
+  scripts install-agent.bat / uninstall-agent.bat (empaquetados junto al
+  resto de la app, en INSTALLDIR).
+
+  "INSTALLDIR" es el Id de directorio que usa la plantilla WiX propia de
+  Tauri — no verificado en un build real (solo se confirmó para el bundle
+  NSIS); si el build falla porque WiX no encuentra ese Id, hay que ajustarlo
+  al que reporte el error de candle.exe.
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+    <DirectoryRef Id="INSTALLDIR">
+      <Component Id="AgentInstallScripts" Guid="*">
+        <File Id="InstallAgentBat" Source="windows\install-agent.bat" KeyPath="yes" />
+        <File Id="UninstallAgentBat" Source="windows\uninstall-agent.bat" />
+      </Component>
+    </DirectoryRef>
+
+    <ComponentGroup Id="AgentInstallComponentGroup">
+      <ComponentRef Id="AgentInstallScripts" />
+    </ComponentGroup>
+
+    <CustomAction Id="InstallAgentCA"
+                  Directory="INSTALLDIR"
+                  ExeCommand="cmd.exe /c &quot;[INSTALLDIR]install-agent.bat&quot; &quot;[INSTALLDIR]&quot;"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="ignore" />
+
+    <CustomAction Id="UninstallAgentCA"
+                  Directory="INSTALLDIR"
+                  ExeCommand="cmd.exe /c &quot;[INSTALLDIR]uninstall-agent.bat&quot;"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="ignore" />
+
+    <InstallExecuteSequence>
+      <Custom Action="InstallAgentCA" After="InstallFiles">NOT Installed</Custom>
+      <Custom Action="UninstallAgentCA" Before="RemoveFiles">Installed AND (REMOVE="ALL")</Custom>
+    </InstallExecuteSequence>
+  </Fragment>
+</Wix>
