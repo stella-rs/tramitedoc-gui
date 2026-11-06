@@ -15,9 +15,9 @@ import { AuditPage } from "@/pages/audit/audit-page";
 
 const adminPages: RouteObject[] = [
   { index: true, element: <HomePage /> },
-  { path: "sistemas", element: <SystemsPage /> },
-  { path: "perfiles", element: <ProfilesPage /> },
-  { path: "auditoria", element: <AuditPage /> },
+  { path: "system", element: <SystemsPage /> },
+  { path: "profile", element: <ProfilesPage /> },
+  { path: "audit", element: <AuditPage /> },
 ];
 
 const adminRoutes: RouteObject[] = [{ element: <RequireAuth />, children: adminPages }];
@@ -27,10 +27,10 @@ const routes: RouteObject[] = [
   {
     element: <AppLayout sidebarFooter={ADMIN_ENABLED ? <UserMenu /> : undefined} />,
     children: [
-      ...(ADMIN_ENABLED ? adminRoutes : [{ index: true, element: <Navigate to="/firmar" replace /> }]),
-      { path: "firmar", element: <SignPage /> },
-      { path: "validar", element: <ValidatePage /> },
-      { path: "ajustes", element: <SettingsPage /> },
+      ...(ADMIN_ENABLED ? adminRoutes : [{ index: true, element: <Navigate to="/sign" replace /> }]),
+      { path: "sign", element: <SignPage /> },
+      { path: "validate", element: <ValidatePage /> },
+      { path: "settings", element: <SettingsPage /> },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

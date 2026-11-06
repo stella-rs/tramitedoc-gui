@@ -64,10 +64,10 @@ export function HomePage() {
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild size="lg" className="rounded-full font-semibold">
-            <Link to="/sistemas">Administrar sistemas</Link>
+            <Link to="/system">Administrar sistemas</Link>
           </Button>
           <Button asChild size="lg" variant="secondary" className="rounded-full font-semibold">
-            <Link to="/perfiles">Perfiles de firma</Link>
+            <Link to="/profile">Perfiles de firma</Link>
           </Button>
         </div>
       </section>
@@ -100,7 +100,7 @@ export function HomePage() {
           </Small>
         </StatCard>
 
-        <StatCard icon={Activity} title="Agente local" to="/firmar">
+        <StatCard icon={Activity} title="Agente local" to="/sign">
           <AgentStatusBadge agentInfo={agentInfo} />
           <Small>
             {agentInfo.status === "connected"
@@ -109,12 +109,12 @@ export function HomePage() {
           </Small>
         </StatCard>
 
-        <StatCard icon={KeyRound} title="Sistemas" to="/sistemas">
+        <StatCard icon={KeyRound} title="Sistemas" to="/system">
           {keys.loading ? <Spinner /> : <Big>{keys.data ? activeKeys : "—"}</Big>}
           <Small>activos de {keys.data?.total ?? 0} registrados</Small>
         </StatCard>
 
-        <StatCard icon={Stamp} title="Perfiles de firma" to="/perfiles">
+        <StatCard icon={Stamp} title="Perfiles de firma" to="/profile">
           {profiles.loading ? <Spinner /> : <Big>{profiles.data?.total ?? "—"}</Big>}
           <Small>
             {profiles.error
@@ -123,7 +123,7 @@ export function HomePage() {
           </Small>
         </StatCard>
 
-        <StatCard icon={ClipboardList} title="Firmas recientes" to="/auditoria">
+        <StatCard icon={ClipboardList} title="Firmas recientes" to="/audit">
           {audit.loading ? <Spinner /> : <Big>{audit.data ? recent.length : "—"}</Big>}
           <Small>
             últimos registros · {failures} con error

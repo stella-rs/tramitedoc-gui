@@ -48,13 +48,13 @@ export function AppLayout({ sidebarFooter }: AppLayoutProps) {
         <Sidebar footer={sidebarFooter} onNavigate={() => setMobileOpen(false)} />
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-background md:my-2 md:mr-2 md:rounded-xl md:shadow-sm">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4 md:px-6">
           <Button variant="ghost" size="icon" className="-ml-1 size-8 md:hidden" onClick={() => setMobileOpen(true)} title="Menú">
             <Menu size={16} />
           </Button>
           <Breadcrumb />
-          <AgentStatusBadge agentInfo={agentInfo} />
+          <AgentStatusBadge agentInfo={agentInfo} compact />
           <span aria-hidden="true" className="hidden h-5 w-px bg-border sm:block" />
           <ThemeToggle />
         </header>

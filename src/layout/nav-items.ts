@@ -13,26 +13,28 @@ export interface NavSection {
   items: NavItem[];
 }
 
+/** Vista principal: va sola, fuera de los grupos. */
+export const HOME_ITEM: NavItem = { to: "/", label: "Inicio", icon: Home, admin: true };
+
 export const NAV_SECTIONS: NavSection[] = [
   {
     title: "Administración",
     items: [
-      { to: "/", label: "Inicio", icon: Home, admin: true },
-      { to: "/sistemas", label: "Sistemas", icon: KeyRound, admin: true },
-      { to: "/perfiles", label: "Perfiles de firma", icon: Stamp, admin: true },
-      { to: "/auditoria", label: "Auditoría", icon: ClipboardList, admin: true },
+      { to: "/system", label: "Sistemas", icon: KeyRound, admin: true },
+      { to: "/profile", label: "Perfiles de firma", icon: Stamp, admin: true },
+      { to: "/audit", label: "Auditoría", icon: ClipboardList, admin: true },
     ],
   },
   {
     title: "Agente local",
     items: [
-      { to: "/firmar", label: "Firmar", icon: FileCheck, admin: false },
-      { to: "/validar", label: "Validar", icon: FileSearch, admin: false },
+      { to: "/sign", label: "Firmar", icon: FileCheck, admin: false },
+      { to: "/validate", label: "Validar", icon: FileSearch, admin: false },
     ],
   },
   {
     title: "Consola",
-    items: [{ to: "/ajustes", label: "Ajustes", icon: Settings, admin: false }],
+    items: [{ to: "/settings", label: "Ajustes", icon: Settings, admin: false }],
   },
 ];
 
@@ -44,8 +46,9 @@ export function visibleSections(adminEnabled: boolean): NavSection[] {
 
 /** Etiqueta de la página actual para la ruta del encabezado. */
 export function currentNavLabel(pathname: string, adminEnabled: boolean): string {
+  if (adminEnabled && pathname === HOME_ITEM.to) return HOME_ITEM.label;
   const item = visibleSections(adminEnabled)
     .flatMap((s) => s.items)
-    .find((i) => (i.to === "/" ? pathname === "/" : pathname === i.to || pathname.startsWith(`${i.to}/`)));
+    .find((i) => pathname === i.to || pathname.startsWith(`${i.to}/`));
   return item?.label ?? "No encontrado";
 }

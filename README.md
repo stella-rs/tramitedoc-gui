@@ -128,7 +128,7 @@ docker run -p 8080:80 tramitedoc-gui
 ```
 
 `nginx.conf` sirve `dist/` con fallback a `index.html` (rutas de react-router
-como `/sistemas` o `/callback`). Cualquier otro servidor estático necesita el
+como `/system` o `/callback`). Cualquier otro servidor estático necesita el
 mismo fallback.
 
 ## Estructura
@@ -152,7 +152,7 @@ src/
 | macOS | `make build-macos` | Solo la app; el agente se instala aparte |
 | Linux | `make build-linux` | Solo la app; el agente se instala aparte |
 
-En escritorio el router usa hash (`#/firmar`) porque Tauri sirve archivos sin
+En escritorio el router usa hash (`#/sign`) porque Tauri sirve archivos sin
 fallback SPA. El login de administración está pensado para la web; en
 escritorio no está probado.
 
