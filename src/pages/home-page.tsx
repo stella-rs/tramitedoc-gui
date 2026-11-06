@@ -85,7 +85,7 @@ export function HomePage() {
         </StatCard>
 
         <StatCard icon={KeyRound} title="Sistemas" to="/sistemas">
-          {keys.loading ? <Spinner /> : <Big>{activeKeys}</Big>}
+          {keys.loading ? <Spinner /> : <Big>{keys.data ? activeKeys : "—"}</Big>}
           <Small>activos de {keys.data?.total ?? 0} registrados</Small>
         </StatCard>
 
@@ -99,7 +99,7 @@ export function HomePage() {
         </StatCard>
 
         <StatCard icon={ClipboardList} title="Firmas recientes" to="/auditoria">
-          {audit.loading ? <Spinner /> : <Big>{recent.length}</Big>}
+          {audit.loading ? <Spinner /> : <Big>{audit.data ? recent.length : "—"}</Big>}
           <Small>
             últimos registros · {failures} con error
             {recent[0] && ` · última ${formatDateTime(recent[0].ts)}`}
