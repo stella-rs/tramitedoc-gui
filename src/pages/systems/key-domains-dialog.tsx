@@ -67,13 +67,13 @@ export function KeyDomainsDialog({ apiKey, onClose }: KeyDomainsDialogProps) {
             </Button>
           </form>
         )}
-        {error && <p className="text-xs text-red-500">{error}</p>}
+        {error && <p className="text-xs text-destructive">{error}</p>}
         <ApiErrorAlert error={detail.error} />
 
-        <div className="max-h-72 overflow-y-auto custom-scrollbar rounded-lg border divide-y">
+        <div className="max-h-72 overflow-y-auto rounded-lg border divide-y">
           {detail.loading && !detail.data ? (
             <div className="flex justify-center py-6">
-              <Loader2 size={18} className="animate-spin text-primary" />
+              <Loader2 size={18} className="animate-spin text-brand" />
             </div>
           ) : domains.length === 0 ? (
             <p className="py-6 text-center text-xs text-muted-foreground">Sin dominios.</p>
@@ -89,7 +89,7 @@ export function KeyDomainsDialog({ apiKey, onClose }: KeyDomainsDialogProps) {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="size-8 text-red-600"
+                    className="size-8 text-destructive"
                     title="Quitar dominio"
                     disabled={busy !== null}
                     onClick={() => apiKey && run(d.domain, () => api.keys.removeDomain(apiKey.id, d.domain))}

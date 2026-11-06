@@ -78,7 +78,7 @@ export function KeyEditDialog({ apiKey, onClose, onSaved }: KeyEditDialogProps) 
               )}
             </div>
           </Field>
-          {error && <p className="text-xs text-red-500">{error}</p>}
+          {error && <p className="text-xs text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose} disabled={busy}>
               Cancelar

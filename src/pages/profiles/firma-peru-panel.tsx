@@ -15,7 +15,7 @@ export function FirmaPeruPanel({ profile, page, pageCount }: FirmaPeruPanelProps
   return (
     <div className="space-y-3 rounded-lg border bg-muted/20 p-4">
       <div className="flex items-center gap-2 text-sm font-bold">
-        <Info size={15} className="text-primary" /> Equivalencia con Firma Perú
+        <Info size={15} className="text-brand" /> Equivalencia con Firma Perú
       </div>
       <p className="text-[11px] text-muted-foreground">
         Parámetros del <code>param</code> del agente automatizado de Firma Perú y el campo del perfil que los reemplaza.

@@ -67,7 +67,7 @@ export function ProfileEditorDialog({ target, keys, onClose, onSaved }: ProfileE
 
   return (
     <Dialog open={!!target} onOpenChange={(o) => !o && !busy && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto custom-scrollbar sm:max-w-6xl">
+      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-6xl">
         <form onSubmit={submit} className="space-y-5">
           <DialogHeader>
             <DialogTitle>{editing ? `Editar perfil «${editing.name}»` : "Nuevo perfil de firma"}</DialogTitle>
@@ -90,11 +90,11 @@ export function ProfileEditorDialog({ target, keys, onClose, onSaved }: ProfileE
                 vistoBueno={form.visto_bueno}
                 onPageSize={onPageSize}
               />
-              {(errors.stamp_x || errors.stamp_y) && <p className="text-[11px] text-red-500">{errors.stamp_x ?? errors.stamp_y}</p>}
+              {(errors.stamp_x || errors.stamp_y) && <p className="text-[11px] text-destructive">{errors.stamp_x ?? errors.stamp_y}</p>}
             </div>
           </div>
 
-          {error && <p className="text-xs text-red-500">{error}</p>}
+          {error && <p className="text-xs text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose} disabled={busy}>
               Cancelar

@@ -106,7 +106,7 @@ export function PositionEditor({ value, onChange, vistoBueno, onPageSize }: Posi
         <span className="truncate text-[11px] text-muted-foreground">{pdf ? pdf.name : "Página A4 en blanco"}</span>
       </div>
 
-      <div className="rounded-lg bg-neutral-200 p-3 dark:bg-neutral-800">
+      <div className="rounded-lg bg-secondary p-3">
         <div
           ref={boxRef}
           className="relative mx-auto touch-none select-none cursor-crosshair bg-white shadow-lg"
@@ -121,7 +121,7 @@ export function PositionEditor({ value, onChange, vistoBueno, onPageSize }: Posi
               file={file}
               onLoadSuccess={({ numPages: n }) => setNumPages(n)}
               loading={<p className="p-4 text-xs text-muted-foreground">Abriendo PDF…</p>}
-              error={<p className="p-4 text-xs text-red-500">No se pudo abrir el PDF.</p>}
+              error={<p className="p-4 text-xs text-destructive">No se pudo abrir el PDF.</p>}
             >
               <Page
                 pageNumber={pageNumber}
@@ -137,8 +137,8 @@ export function PositionEditor({ value, onChange, vistoBueno, onPageSize }: Posi
               className={cn(
                 "absolute flex items-center justify-center rounded-sm border-2 text-[10px] font-bold",
                 isDefault
-                  ? "pointer-events-none border-dashed border-primary/50 bg-primary/5 text-primary/60"
-                  : "cursor-move border-primary bg-primary/15 text-primary shadow-md"
+                  ? "pointer-events-none border-dashed border-brand/50 bg-brand-soft text-brand/60"
+                  : "cursor-move border-brand bg-brand-soft text-brand shadow-md"
               )}
               style={{ left: shown.x * rendered.w, top: shown.y * rendered.h, width: stamp.w * scale, height: stamp.h * scale }}
             >

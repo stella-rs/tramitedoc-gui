@@ -15,14 +15,14 @@ export function SignPage() {
 
   return (
     <div className="flex h-full min-h-[640px] flex-col gap-4">
-      <div className="flex w-fit gap-0.5 rounded-lg bg-muted p-1">
+      <div className="flex w-fit gap-0.5 rounded-lg bg-secondary p-1">
         {MODES.map(({ value, label, icon: Icon }) => (
           <button
             key={value}
             onClick={() => setMode(value)}
             className={cn(
               "flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-bold transition-all",
-              mode === value ? "bg-background shadow-sm text-primary" : "text-muted-foreground hover:text-foreground"
+              mode === value ? "bg-background shadow-sm text-brand" : "text-muted-foreground hover:text-foreground"
             )}
           >
             <Icon size={14} /> {label}

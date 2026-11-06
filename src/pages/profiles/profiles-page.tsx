@@ -86,7 +86,7 @@ export function ProfilesPage() {
         <tbody>
           {profiles.loading && !profiles.data ? (
             <EmptyRow colSpan={8}>
-              <Loader2 size={18} className="mx-auto animate-spin text-primary" />
+              <Loader2 size={18} className="mx-auto animate-spin text-brand" />
             </EmptyRow>
           ) : rows.length === 0 ? (
             <EmptyRow colSpan={8}>No hay perfiles para este filtro.</EmptyRow>
@@ -110,7 +110,7 @@ export function ProfilesPage() {
                     <Button variant="ghost" size="icon" className="size-8" title="Editar" onClick={() => setEditor({ profile: p })}>
                       <Pencil size={14} />
                     </Button>
-                    <Button variant="ghost" size="icon" className="size-8 text-red-600" title="Eliminar" onClick={() => setDeleting(p)}>
+                    <Button variant="ghost" size="icon" className="size-8 text-destructive" title="Eliminar" onClick={() => setDeleting(p)}>
                       <Trash2 size={14} />
                     </Button>
                   </div>

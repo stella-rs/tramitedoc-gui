@@ -9,13 +9,13 @@ export function keyStatus(key: ApiKey, now = new Date()): KeyStatus {
   return "active";
 }
 
-const LABELS: Record<KeyStatus, { label: string; className: string }> = {
-  active: { label: "Activa", className: "bg-green-600 text-white border-transparent" },
-  expired: { label: "Vencida", className: "bg-amber-500 text-white border-transparent" },
-  revoked: { label: "Revocada", className: "bg-destructive text-white border-transparent" },
+const LABELS: Record<KeyStatus, { label: string; variant: "success" | "warning" | "destructive" }> = {
+  active: { label: "Activa", variant: "success" },
+  expired: { label: "Vencida", variant: "warning" },
+  revoked: { label: "Revocada", variant: "destructive" },
 };
 
 export function KeyStatusBadge({ apiKey }: { apiKey: ApiKey }) {
-  const { label, className } = LABELS[keyStatus(apiKey)];
-  return <Badge className={className}>{label}</Badge>;
+  const { label, variant } = LABELS[keyStatus(apiKey)];
+  return <Badge variant={variant}>{label}</Badge>;
 }

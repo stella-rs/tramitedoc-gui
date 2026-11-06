@@ -22,7 +22,7 @@ function RawKeyReveal({ result, onDone }: { result: CreateKeyResult; onDone: () 
         <DialogTitle>API key de «{result.name}»</DialogTitle>
         <DialogDescription>Entrégala al equipo del sistema por un canal seguro.</DialogDescription>
       </DialogHeader>
-      <div className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+      <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
         <AlertTriangle size={16} className="shrink-0" />
         <span>Esta es la única vez que se muestra. La API solo guarda su hash: si se pierde, revócala y crea otra.</span>
       </div>
@@ -99,7 +99,7 @@ export function KeyCreateDialog({ open, onOpenChange, onCreated }: KeyCreateDial
             <Field label="Vence (opcional)" htmlFor="key-expires" hint="Vacío = no vence.">
               <Input id="key-expires" type="datetime-local" value={expires} onChange={(e) => setExpires(e.target.value)} />
             </Field>
-            {error && <p className="text-xs text-red-500">{error}</p>}
+            {error && <p className="text-xs text-destructive">{error}</p>}
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={close} disabled={busy}>
                 Cancelar

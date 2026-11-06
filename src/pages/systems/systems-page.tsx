@@ -60,7 +60,7 @@ export function SystemsPage() {
         <tbody>
           {query.loading && !query.data ? (
             <EmptyRow colSpan={7}>
-              <Loader2 size={18} className="mx-auto animate-spin text-primary" />
+              <Loader2 size={18} className="mx-auto animate-spin text-brand" />
             </EmptyRow>
           ) : keys.length === 0 ? (
             <EmptyRow colSpan={7}>Aún no hay sistemas registrados.</EmptyRow>
@@ -91,7 +91,7 @@ export function SystemsPage() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="size-8 text-red-600"
+                      className="size-8 text-destructive"
                       title="Revocar"
                       disabled={!k.is_active}
                       onClick={() => setRevoking(k)}

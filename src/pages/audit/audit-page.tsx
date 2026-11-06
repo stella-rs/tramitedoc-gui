@@ -78,7 +78,7 @@ export function AuditPage() {
         <tbody>
           {query.loading && !query.data ? (
             <EmptyRow colSpan={7}>
-              <Loader2 size={18} className="mx-auto animate-spin text-primary" />
+              <Loader2 size={18} className="mx-auto animate-spin text-brand" />
             </EmptyRow>
           ) : rows.length === 0 ? (
             <EmptyRow colSpan={7}>{entries.length ? "Ningún registro coincide con los filtros." : "Sin registros."}</EmptyRow>
@@ -95,11 +95,11 @@ export function AuditPage() {
                 </Td>
                 <Td>
                   {e.success ? (
-                    <Badge className="bg-green-600 text-white border-transparent">OK</Badge>
+                    <Badge variant="success">OK</Badge>
                   ) : (
                     <div className="space-y-0.5">
                       <Badge variant="destructive">Error</Badge>
-                      {e.error && <p className="max-w-72 text-[11px] text-red-600 dark:text-red-400">{e.error}</p>}
+                      {e.error && <p className="max-w-72 text-[11px] text-destructive">{e.error}</p>}
                     </div>
                   )}
                 </Td>
