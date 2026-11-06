@@ -1,19 +1,10 @@
 import { useState, useRef, useEffect, useMemo } from "react";
-import { Document, Page, pdfjs } from "react-pdf";
+import { Document, Page } from "react-pdf";
 import { FileCheck, Loader2, AlertCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
-import "react-pdf/dist/Page/AnnotationLayer.css";
-import "react-pdf/dist/Page/TextLayer.css";
-
-// The `?url` suffix is Vite's explicit "give me the bundled asset URL"
-// import — `new URL("pdfjs-dist/...", import.meta.url)` looks similar but
-// only rewrites relative (`./`) specifiers, so it silently resolved to a
-// nonexistent path here and made every PDF fail to load.
-import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-
-pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+import "@/lib/pdfjs";
 
 const DEFAULT_STAMP = { w: 110, h: 55 };
 
