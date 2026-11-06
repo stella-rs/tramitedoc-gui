@@ -11,12 +11,13 @@ import { NotFoundPage } from "@/pages/not-found-page";
 import { PlaceholderPage } from "@/pages/placeholder-page";
 import { SystemsPage } from "@/pages/systems/systems-page";
 import { ProfilesPage } from "@/pages/profiles/profiles-page";
+import { AuditPage } from "@/pages/audit/audit-page";
 
 const adminPages: RouteObject[] = [
   { index: true, element: <PlaceholderPage title="Inicio" /> },
   { path: "sistemas", element: <SystemsPage /> },
   { path: "perfiles", element: <ProfilesPage /> },
-  { path: "auditoria", element: <PlaceholderPage title="Auditoría" /> },
+  { path: "auditoria", element: <AuditPage /> },
 ];
 
 const adminRoutes: RouteObject[] = [{ element: <RequireAuth />, children: adminPages }];
