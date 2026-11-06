@@ -1,4 +1,5 @@
 import { RouterProvider } from "react-router";
+import { ApiProvider } from "@/api/api-context";
 import { AuthProvider } from "@/auth/auth-context";
 import { AgentProvider } from "@/hooks/agent-websocket";
 import { useTheme } from "@/hooks/use-theme";
@@ -9,9 +10,11 @@ function App() {
   useTheme();
   return (
     <AuthProvider>
-      <AgentProvider>
-        <RouterProvider router={router} />
-      </AgentProvider>
+      <ApiProvider>
+        <AgentProvider>
+          <RouterProvider router={router} />
+        </AgentProvider>
+      </ApiProvider>
     </AuthProvider>
   );
 }
