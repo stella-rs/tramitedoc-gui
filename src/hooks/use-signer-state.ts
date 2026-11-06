@@ -1,8 +1,9 @@
 import { useState, useMemo, useEffect } from "react";
 import { getVersion } from "@tauri-apps/api/app";
+import { IS_TAURI } from "@/config/env";
 import type { Certificate, SignRequest } from "./agent-websocket";
 
-const CLIENT_NAME = "Firma GRA Desktop";
+const CLIENT_NAME = IS_TAURI ? "Firma GRA Desktop" : "Tramitedoc Consola Web";
 
 export type SignerMode = "firma" | "visto_bueno";
 export type SignerTab = "quick" | "advanced";
@@ -41,6 +42,10 @@ export function useSignerState({
   // FirmaONPE) usando este nombre + versión — se pide una sola vez al montar.
   const [clientVersion, setClientVersion] = useState("");
   useEffect(() => {
+    if (!IS_TAURI) {
+      setClientVersion(__APP_VERSION__);
+      return;
+    }
     getVersion().then(setClientVersion).catch(() => {});
   }, []);
 

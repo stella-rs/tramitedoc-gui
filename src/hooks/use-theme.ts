@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 
 export type ThemePreference = "system" | "light" | "dark";
 
@@ -20,18 +20,35 @@ function applyTheme(preference: ThemePreference) {
   document.documentElement.classList.toggle("dark", isDark);
 }
 
+// Shared store so every ThemeToggle (header, Ajustes) shows the same value.
+let current: ThemePreference = readStoredPreference();
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+function setStoredPreference(next: ThemePreference) {
+  current = next;
+  try {
+    localStorage.setItem(STORAGE_KEY, next);
+  } catch {
+    // Ignore — worst case the choice doesn't persist across restarts.
+  }
+  listeners.forEach((l) => l());
+}
+
 /**
  * Tracks the user's theme preference (system / light / dark), applies it as
  * the `.dark` class Tailwind's `dark:` variant expects, and — while set to
- * "system" — follows the OS theme live if the user changes it without
- * touching the app.
+ * "system" — follows the OS theme live.
  */
 export function useTheme() {
-  const [preference, setPreferenceState] = useState<ThemePreference>(readStoredPreference);
+  const preference = useSyncExternalStore(subscribe, () => current);
 
   useEffect(() => {
     applyTheme(preference);
-
     if (preference !== "system") return;
     const mql = window.matchMedia(MEDIA_QUERY);
     const onChange = () => applyTheme("system");
@@ -39,18 +56,11 @@ export function useTheme() {
     return () => mql.removeEventListener("change", onChange);
   }, [preference]);
 
-  const setPreference = useCallback((next: ThemePreference) => {
-    setPreferenceState(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // Ignore — worst case the choice doesn't persist across restarts.
-    }
-  }, []);
+  const setPreference = useCallback((next: ThemePreference) => setStoredPreference(next), []);
 
   const cyclePreference = useCallback(() => {
-    setPreference(preference === "system" ? "light" : preference === "light" ? "dark" : "system");
-  }, [preference, setPreference]);
+    setStoredPreference(preference === "system" ? "light" : preference === "light" ? "dark" : "system");
+  }, [preference]);
 
   return { preference, setPreference, cyclePreference };
 }

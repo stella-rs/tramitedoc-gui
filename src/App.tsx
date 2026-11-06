@@ -1,19 +1,16 @@
-import { useState } from "react";
-import { WelcomeScreen, type AppView } from "@/components/welcome/welcome-screen";
-import { SignerModal } from "@/components/signer/signer-modal";
-import { ValidateView } from "@/components/validate/validate-view";
-import { LogoSettingsView } from "@/components/settings/logo-settings-view";
-
-type Route = AppView | "welcome" | "settings_logos";
+import { RouterProvider } from "react-router";
+import { AgentProvider } from "@/hooks/agent-websocket";
+import { useTheme } from "@/hooks/use-theme";
+import { router } from "./router";
 
 function App() {
-  const [view, setView] = useState<Route>("welcome");
-  const goHome = () => setView("welcome");
-
-  if (view === "welcome") return <WelcomeScreen onSelect={setView} onOpenSettings={() => setView("settings_logos")} />;
-  if (view === "settings_logos") return <LogoSettingsView onBack={goHome} />;
-  if (view === "validar") return <ValidateView onBack={goHome} />;
-  return <SignerModal mode={view} onBack={goHome} />;
+  // Aplica el tema guardado desde el arranque (no solo cuando hay un ThemeToggle montado).
+  useTheme();
+  return (
+    <AgentProvider>
+      <RouterProvider router={router} />
+    </AgentProvider>
+  );
 }
 
 export default App;

@@ -10,7 +10,7 @@ import type {
   AgentAction,
 } from "./types";
 
-export function useAgentWebSocket() {
+export function useAgentConnection() {
   const [agentInfo, setAgentInfo] = useState<AgentInfo>({
     status: "connecting",
     version: null,
@@ -35,6 +35,7 @@ export function useAgentWebSocket() {
   const signingStatusRef = useRef<"idle" | "signing" | "success" | "error">("idle");
   const isListingCertificatesRef = useRef(false);
   const validateStatusRef = useRef<"idle" | "validating" | "done" | "error">("idle");
+  const stagingRef = useRef<{ resolve: (path: string) => void; reject: (err: Error) => void } | null>(null);
 
   const sendAction = useCallback((payload: AgentAction) => {
     if (wsRef.current?.readyState === WebSocket.OPEN) {
@@ -75,6 +76,19 @@ export function useAgentWebSocket() {
     setValidateResponse(null);
   }, []);
 
+  /** Copia un PDF al disco del agente (open_base64_doc) y devuelve su ruta local. */
+  const stageDocument = useCallback((filename: string, base64: string) => {
+    return new Promise<string>((resolve, reject) => {
+      if (wsRef.current?.readyState !== WebSocket.OPEN) {
+        reject(new Error("El agente no está conectado."));
+        return;
+      }
+      stagingRef.current?.reject(new Error("Reemplazado por otro archivo."));
+      stagingRef.current = { resolve, reject };
+      sendAction({ action: "open_base64_doc", filename, data: base64 });
+    });
+  }, [sendAction]);
+
   useEffect(() => {
     isMountedRef.current = true;
 
@@ -103,6 +117,22 @@ export function useAgentWebSocket() {
         try {
           const data = JSON.parse(event.data);
           if (!isMountedRef.current) return;
+
+          const isStagingResponse =
+            stagingRef.current &&
+            (data.action === "open_base64_doc" ||
+              (data.status === "error" &&
+                signingStatusRef.current !== "signing" &&
+                validateStatusRef.current !== "validating" &&
+                !isListingCertificatesRef.current));
+
+          if (isStagingResponse && stagingRef.current) {
+            const pending = stagingRef.current;
+            stagingRef.current = null;
+            if (data.status === "success" && data.path) pending.resolve(data.path);
+            else pending.reject(new Error(data.message ?? "El agente no pudo guardar el archivo."));
+            return;
+          }
 
           if (data.action === "health_check" || ((data.status === "ok" || data.status === "success") && data.version)) {
             setAgentInfo({
@@ -167,6 +197,8 @@ export function useAgentWebSocket() {
 
       ws.onclose = () => {
         if (healthCheckTimerRef.current) clearInterval(healthCheckTimerRef.current);
+        stagingRef.current?.reject(new Error("Se perdió la conexión con el agente."));
+        stagingRef.current = null;
         if (isMountedRef.current) {
           setAgentInfo((prev) => ({ ...prev, status: "disconnected" }));
           reconnectTimerRef.current = setTimeout(connect, RECONNECT_INTERVAL);
@@ -198,5 +230,6 @@ export function useAgentWebSocket() {
     validateResponse,
     validateDocument,
     resetValidateStatus,
+    stageDocument,
   };
 }

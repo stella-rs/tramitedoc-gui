@@ -115,10 +115,25 @@ export interface ValidateResponse {
   error?: string;
 }
 
+// ─── open_base64_doc ───────────────────────────────────────────────────────────
+//
+// En el navegador no hay rutas locales: la consola web le entrega el PDF al
+// agente en base64, el agente lo guarda en su carpeta de documentos (y lo abre
+// con el visor del sistema) y devuelve la ruta, que luego se usa como
+// `local_path` para firmar o validar.
+
+export interface OpenBase64DocRequest {
+  action: "open_base64_doc";
+  filename: string;
+  data: string;
+  year?: string;
+}
+
 // ─── Unión de todas las acciones ───────────────────────────────────────────────
 
 export type AgentAction =
   | HealthCheckRequest
   | ListCertificatesRequest
   | SignRequest
-  | ValidateDocumentRequest;
+  | ValidateDocumentRequest
+  | OpenBase64DocRequest;

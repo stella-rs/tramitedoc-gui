@@ -1,2 +1,3 @@
 export * from "./types";
-export { useAgentWebSocket } from "./use-agent-websocket";
+export { AgentProvider, useAgentWebSocket } from "./agent-context";
+export { WS_URL } from "./constants";
