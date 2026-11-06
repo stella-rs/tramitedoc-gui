@@ -28,3 +28,8 @@ src-tauri/binaries/
 
 # Rust
 src-tauri/target/
+
+# Variables de entorno locales (pueden tener valores reales)
+.env
+.env.*
+!.env.example
