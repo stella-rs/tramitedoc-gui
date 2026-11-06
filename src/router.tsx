@@ -9,10 +9,11 @@ import { ValidatePage } from "@/pages/agent/validate-page";
 import { SettingsPage } from "@/pages/settings/settings-page";
 import { NotFoundPage } from "@/pages/not-found-page";
 import { PlaceholderPage } from "@/pages/placeholder-page";
+import { SystemsPage } from "@/pages/systems/systems-page";
 
 const adminPages: RouteObject[] = [
   { index: true, element: <PlaceholderPage title="Inicio" /> },
-  { path: "sistemas", element: <PlaceholderPage title="Sistemas" /> },
+  { path: "sistemas", element: <SystemsPage /> },
   { path: "perfiles", element: <PlaceholderPage title="Perfiles de firma" /> },
   { path: "auditoria", element: <PlaceholderPage title="Auditoría" /> },
 ];
