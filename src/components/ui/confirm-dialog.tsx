@@ -40,7 +40,7 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
             <div>{description}</div>
           </DialogDescription>
         </DialogHeader>
-        {error && <p className="text-xs text-red-500">{error}</p>}
+        {error && <p className="text-xs text-destructive">{error}</p>}
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>
             Cancelar

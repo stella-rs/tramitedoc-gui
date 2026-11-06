@@ -36,9 +36,9 @@ export function AdvancedOptions({
   isRestricted = false,
 }: AdvancedOptionsProps) {
   return (
-    <div className="space-y-4 p-4 border rounded-lg bg-primary/5 border-primary/10 shrink-0">
+    <div className="space-y-4 p-4 border rounded-lg bg-brand-soft border-brand/10 shrink-0">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-bold text-primary flex items-center gap-1.5">
+        <span className="text-xs font-bold text-brand flex items-center gap-1.5">
           <Settings2 size={14} /> Configuración de Firma
         </span>
         <Badge className="text-[9px] font-mono h-4 px-1.5">Doc. de {pdfPageCount} pág.</Badge>
@@ -60,7 +60,7 @@ export function AdvancedOptions({
                 className={cn(
                   "px-2 py-1.5 text-[10px] font-bold border rounded-md transition-all",
                   pageMode === mode.id
-                    ? "bg-primary text-primary-foreground border-primary"
+                    ? "bg-primary text-primary-foreground border-brand"
                     : "bg-background text-muted-foreground border-border hover:bg-accent",
                   isDisabled && "opacity-40 cursor-not-allowed bg-muted"
                 )}
@@ -82,7 +82,7 @@ export function AdvancedOptions({
                   className={cn(
                     "w-7 h-7 text-[10px] font-bold border rounded transition-all",
                     selectedPages.includes(page)
-                      ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                      ? "bg-primary text-primary-foreground border-brand shadow-sm"
                       : "bg-background text-muted-foreground border-border hover:bg-accent"
                   )}
                 >
@@ -91,7 +91,7 @@ export function AdvancedOptions({
               ))}
             </div>
             {selectedPages.length > 0 && (
-              <p className="text-[9px] text-primary font-medium">
+              <p className="text-[9px] text-brand font-medium">
                 {selectedPages.length} hoja{selectedPages.length > 1 ? "s" : ""} seleccionada
                 {selectedPages.length > 1 ? "s" : ""}: {selectedPages.join(", ")}
               </p>
@@ -100,13 +100,13 @@ export function AdvancedOptions({
         )}
       </div>
 
-      <div className="space-y-2 pt-1 border-t border-primary/10">
+      <div className="space-y-2 pt-1 border-t border-brand/10">
         <div className="flex items-center justify-between">
           <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
             Ubicación de Firma
           </label>
           {stampPos.x > 0 && (
-            <Badge className="text-[9px] font-mono h-4 bg-background border-primary/20 text-primary px-1">
+            <Badge className="text-[9px] font-mono h-4 bg-background border-brand/20 text-brand px-1">
               ({(stampPos.x * 100).toFixed(1)}%, {(stampPos.y * 100).toFixed(1)}%)
             </Badge>
           )}
@@ -127,9 +127,9 @@ export function AdvancedOptions({
         {stampPos.x > 0 && (
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 p-2 bg-background border rounded text-[10px] text-muted-foreground">
-              <CheckCircle2 size={12} className="text-green-500" />
+              <CheckCircle2 size={12} className="text-success" />
               <span>Posición fijada — se aplicará en las hojas seleccionadas</span>
-              <button onClick={onClearStamp} className="ml-auto text-primary hover:underline shrink-0">
+              <button onClick={onClearStamp} className="ml-auto text-brand hover:underline shrink-0">
                 Limpiar
               </button>
             </div>

@@ -37,7 +37,7 @@ export function ValidateView() {
     if (pdf.preparing || validateStatus === "validating") {
       return (
         <Centered>
-          <Loader2 size={48} className="animate-spin text-primary" />
+          <Loader2 size={48} className="animate-spin text-brand" />
           <p className="text-sm text-muted-foreground">{pdf.preparing ? "Enviando el PDF al agente…" : "Validando firmas…"}</p>
         </Centered>
       );
@@ -56,10 +56,10 @@ export function ValidateView() {
     if (validateStatus === "error") {
       return (
         <Centered>
-          <div className="bg-red-100 p-4 rounded-full text-red-600">
+          <div className="bg-destructive/10 p-4 rounded-full text-destructive">
             <AlertCircle size={48} />
           </div>
-          <h3 className="text-lg font-bold text-red-600">Error al validar</h3>
+          <h3 className="text-lg font-bold text-destructive">Error al validar</h3>
           <p className="text-sm text-muted-foreground max-w-xs mx-auto">
             {validateResponse?.message || "No se pudo leer el documento."}
           </p>
@@ -79,12 +79,12 @@ export function ValidateView() {
         <div
           className={`flex items-center gap-3 rounded-lg border p-4 ${
             overallValid
-              ? "border-green-200 bg-green-50 dark:border-green-900 dark:bg-green-950/40"
-              : "border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/40"
+              ? "border-success/20 bg-success/10"
+              : "border-destructive/20 bg-destructive/10"
           }`}
         >
-          {overallValid ? <ShieldCheck size={22} className="text-green-600 shrink-0" /> : <ShieldX size={22} className="text-red-600 shrink-0" />}
-          <p className={`text-sm font-medium ${overallValid ? "text-green-700 dark:text-green-400" : "text-red-700 dark:text-red-400"}`}>
+          {overallValid ? <ShieldCheck size={22} className="text-success shrink-0" /> : <ShieldX size={22} className="text-destructive shrink-0" />}
+          <p className={`text-sm font-medium ${overallValid ? "text-success" : "text-destructive"}`}>
             {overallValid ? "Todas las firmas del documento son válidas." : "El documento tiene una o más firmas inválidas."}
           </p>
         </div>
@@ -98,7 +98,7 @@ export function ValidateView() {
   return (
     <div className="flex h-full min-h-0 flex-col rounded-xl border bg-card">
       <div className="flex items-center gap-3 p-4 border-b bg-muted/20 rounded-t-xl">
-        <div className="bg-primary/10 p-2 rounded-lg text-primary">
+        <div className="bg-brand-soft p-2 rounded-lg text-brand">
           <FileSearch size={22} />
         </div>
         <div className="min-w-0 flex-1">
@@ -113,7 +113,7 @@ export function ValidateView() {
       </div>
       <div className="flex-1 min-h-0 p-6 overflow-auto">
         {renderBody()}
-        {pdf.error && <p className="text-xs text-red-500 text-center mt-4">{pdf.error}</p>}
+        {pdf.error && <p className="text-xs text-destructive text-center mt-4">{pdf.error}</p>}
       </div>
     </div>
   );

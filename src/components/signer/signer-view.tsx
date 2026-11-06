@@ -110,9 +110,9 @@ export function SignerView({ mode }: SignerViewProps) {
               state.setIsPickingPos(false);
             }}
           />
-          {pdf.error && <p className="text-xs text-red-500">{pdf.error}</p>}
+          {pdf.error && <p className="text-xs text-destructive">{pdf.error}</p>}
         </div>
-        <div className="lg:col-span-5 flex flex-col h-full overflow-y-auto pr-2 custom-scrollbar space-y-4">
+        <div className="lg:col-span-5 flex flex-col h-full overflow-y-auto pr-2 space-y-4">
           <SignerTabSelector mode={mode} activeTab={state.activeTab} onChange={state.setActiveTab} />
           <CertificateList tall={isQuick} {...certListProps} />
           {mode === "firma" && <MotivoSelect value={state.motivo} onChange={state.setMotivo} />}
@@ -137,7 +137,7 @@ export function SignerView({ mode }: SignerViewProps) {
   return (
     <div className="flex h-full min-h-0 flex-col rounded-xl border bg-card">
       <div className="flex items-center gap-3 p-4 border-b bg-muted/20 rounded-t-xl">
-        <div className="bg-primary/10 p-2 rounded-lg text-primary">
+        <div className="bg-brand-soft p-2 rounded-lg text-brand">
           {mode === "visto_bueno" ? <CheckSquare size={22} /> : <FileCheck size={22} />}
         </div>
         <div className="min-w-0 flex-1">
@@ -172,7 +172,7 @@ export function SignerView({ mode }: SignerViewProps) {
           </Button>
         )}
         {signingStatus === "success" && (
-          <Button onClick={handleAccept} className="gap-2 px-8 font-bold bg-green-600 hover:bg-green-700">
+          <Button onClick={handleAccept} className="gap-2 px-8">
             <FileCheck size={16} /> Firmar otro documento
           </Button>
         )}

@@ -95,7 +95,7 @@ export function PDFViewer({
         </div>
         <div className="flex items-center gap-2">
           {isPickingPosition && (
-            <Badge variant="secondary" className="text-[9px] h-4 bg-yellow-500/10 text-yellow-600 border-yellow-500/20 animate-pulse">
+            <Badge variant="secondary" className="text-[9px] h-4 bg-warning/10 text-warning border-warning/20 animate-pulse">
               Haz clic para ubicar la firma
             </Badge>
           )}
@@ -105,7 +105,7 @@ export function PDFViewer({
       <div
         ref={containerRef}
         className={cn(
-          "flex-1 relative bg-neutral-200 overflow-y-auto custom-scrollbar p-4 space-y-4",
+          "flex-1 relative bg-secondary overflow-y-auto p-4 space-y-4",
           isPickingPosition ? "cursor-crosshair" : "cursor-default"
         )}
         onMouseMove={handleMouseMove}
@@ -119,12 +119,12 @@ export function PDFViewer({
             onSourceError={onDocumentLoadError}
             loading={
               <div className="flex flex-col items-center justify-center py-20 space-y-3">
-                <Loader2 size={32} className="animate-spin text-primary/50" />
+                <Loader2 size={32} className="animate-spin text-brand/50" />
                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Abriendo PDF...</p>
               </div>
             }
             error={
-              <div className="flex flex-col items-center justify-center py-20 text-red-500 space-y-2">
+              <div className="flex flex-col items-center justify-center py-20 text-destructive space-y-2">
                 <AlertCircle size={32} />
                 <p className="text-xs font-medium">Error al cargar el documento.</p>
               </div>
@@ -134,7 +134,7 @@ export function PDFViewer({
             {Array.from(new Array(numPages), (_, index) => (
               <div
                 key={`page_${index + 1}`}
-                className="relative shadow-xl border border-neutral-300 bg-white group"
+                className="relative shadow-xl border border-border bg-white group"
                 style={{ width: pageWidth > 0 ? pageWidth : undefined }}
                 onClick={handlePageClick}
               >
@@ -159,7 +159,7 @@ export function PDFViewer({
 
         {!isPickingPosition && lockedPos && (
           <div
-            className="absolute z-40 border-2 border-primary bg-primary/10 pointer-events-none rounded shadow-lg flex items-center justify-center"
+            className="absolute z-40 border-2 border-brand bg-brand-soft pointer-events-none rounded shadow-lg flex items-center justify-center"
             style={{
               left: lockedPos.x,
               top: lockedPos.y,
@@ -168,13 +168,13 @@ export function PDFViewer({
               transform: "translate(-50%, -50%)",
             }}
           >
-            <FileCheck size={16} className="text-primary opacity-50" />
+            <FileCheck size={16} className="text-brand opacity-50" />
           </div>
         )}
 
         {isPickingPosition && mousePos.x > 0 && (
           <div
-            className="absolute z-50 border-2 border-primary bg-primary/20 pointer-events-none rounded shadow-2xl flex items-center justify-center"
+            className="absolute z-50 border-2 border-brand bg-brand-soft pointer-events-none rounded shadow-2xl flex items-center justify-center"
             style={{
               left: mousePos.x,
               top: mousePos.y,
@@ -183,8 +183,8 @@ export function PDFViewer({
               transform: "translate(-50%, -50%)",
             }}
           >
-            <FileCheck size={18} className="text-primary opacity-60" />
-            <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 bg-primary text-white text-[8px] px-1 rounded whitespace-nowrap font-mono shadow-sm">
+            <FileCheck size={18} className="text-brand opacity-60" />
+            <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[8px] px-1 rounded whitespace-nowrap font-mono shadow-sm">
               Firma aquí
             </div>
           </div>

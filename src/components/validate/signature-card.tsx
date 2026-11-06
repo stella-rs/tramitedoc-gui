@@ -13,7 +13,7 @@ function formatPdfDate(raw: string): string {
 
 export function SignatureCard({ sig }: { sig: ValidatedSignature }) {
   const Icon = sig.valid ? ShieldCheck : sig.trust_chain_verified === false && sig.structural_valid ? ShieldQuestion : ShieldX;
-  const tone = sig.valid ? "text-green-600 bg-green-100" : "text-red-600 bg-red-100";
+  const tone = sig.valid ? "text-success bg-success/10" : "text-destructive bg-destructive/10";
 
   return (
     <div className="flex flex-col gap-2 rounded-lg border bg-card p-4">
@@ -38,10 +38,10 @@ export function SignatureCard({ sig }: { sig: ValidatedSignature }) {
         {sig.reason && <span className="col-span-2 truncate">Motivo: {sig.reason}</span>}
         {sig.location && <span className="col-span-2 truncate">Lugar: {sig.location}</span>}
         {!sig.valid && sig.error && (
-          <span className="col-span-2 text-red-500">{sig.error}</span>
+          <span className="col-span-2 text-destructive">{sig.error}</span>
         )}
         {sig.valid && !sig.trust_chain_verified && (
-          <span className="col-span-2 text-amber-600">
+          <span className="col-span-2 text-warning">
             Documento íntegro, pero no se pudo verificar la cadena de confianza del certificado.
           </span>
         )}

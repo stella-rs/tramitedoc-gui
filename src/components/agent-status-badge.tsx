@@ -5,7 +5,7 @@ interface AgentStatusBadgeProps {
   agentInfo: AgentInfo;
 }
 
-/** Indicador de conexión con el agente local — verde/rojo típico + versión. */
+/** Indicador de conexión con el agente local — punto de estado + versión. */
 export function AgentStatusBadge({ agentInfo }: AgentStatusBadgeProps) {
   const isConnected = agentInfo.status === "connected";
   const isConnecting = agentInfo.status === "connecting";
@@ -18,13 +18,14 @@ export function AgentStatusBadge({ agentInfo }: AgentStatusBadgeProps) {
 
   return (
     <div
-      className="flex items-center gap-2 rounded-full border bg-muted/40 px-3 py-1.5 text-xs font-medium shrink-0"
+      role="status"
+      className="inline-flex min-w-0 items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium text-muted-foreground"
       title={label}
     >
       <span
         className={cn(
           "size-2 rounded-full shrink-0",
-          isConnected ? "bg-green-500" : isConnecting ? "bg-amber-400 animate-pulse" : "bg-red-500"
+          isConnected ? "bg-success" : isConnecting ? "bg-warning animate-pulse" : "bg-destructive"
         )}
       />
       <span className="truncate max-w-[220px]">{label}</span>

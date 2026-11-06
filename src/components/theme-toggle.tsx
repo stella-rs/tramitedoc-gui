@@ -13,7 +13,7 @@ export function ThemeToggle() {
   const { preference, setPreference } = useTheme();
 
   return (
-    <div className="flex items-center gap-0.5 rounded-lg bg-muted p-1 shrink-0">
+    <div className="flex items-center gap-0.5 rounded-lg bg-secondary p-1 shrink-0">
       {OPTIONS.map(({ value, icon: Icon, label }) => (
         <button
           key={value}
@@ -22,7 +22,7 @@ export function ThemeToggle() {
           className={cn(
             "flex items-center justify-center rounded-md p-1.5 transition-all cursor-pointer",
             preference === value
-              ? "bg-background shadow-sm text-primary"
+              ? "bg-background shadow-sm text-brand"
               : "text-muted-foreground hover:text-foreground"
           )}
         >

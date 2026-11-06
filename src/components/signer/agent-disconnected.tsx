@@ -6,7 +6,7 @@ import { WS_URL } from "@/hooks/agent-websocket/constants";
 export function AgentDisconnected() {
   return (
     <div className="flex flex-col items-center justify-center py-10 text-center space-y-4 h-full">
-      <div className="bg-red-100 p-4 rounded-full text-red-600">
+      <div className="bg-destructive/10 p-4 rounded-full text-destructive">
         <AlertCircle size={48} />
       </div>
       <div className="space-y-2 max-w-md">

@@ -21,7 +21,7 @@ interface SignerTabSelectorProps {
 export function SignerTabSelector({ mode, activeTab, onChange }: SignerTabSelectorProps) {
   const config = TAB_CONFIG[mode];
   return (
-    <div className="flex bg-muted p-1 rounded-lg shrink-0">
+    <div className="flex bg-secondary p-1 rounded-lg shrink-0">
       {(["quick", "advanced"] as SignerTab[]).map((tab) => {
         const label = tab === "quick" ? config.quick.label : config.advanced.label;
         const Icon = tab === "quick" ? config.quick.icon : Settings2;
@@ -31,7 +31,7 @@ export function SignerTabSelector({ mode, activeTab, onChange }: SignerTabSelect
             onClick={() => onChange(tab)}
             className={cn(
               "flex-1 flex items-center justify-center gap-2 py-1.5 text-xs font-bold rounded-md transition-all",
-              activeTab === tab ? "bg-background shadow-sm text-primary" : "text-muted-foreground hover:text-foreground"
+              activeTab === tab ? "bg-background shadow-sm text-brand" : "text-muted-foreground hover:text-foreground"
             )}
           >
             <Icon size={14} /> {label}

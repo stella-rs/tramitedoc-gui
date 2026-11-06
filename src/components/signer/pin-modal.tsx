@@ -35,7 +35,7 @@ export function PinModal({ isOpen, onConfirm, onCancel }: PinModalProps) {
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <div className="flex items-center gap-3 mb-1">
-            <div className="bg-primary/10 p-2 rounded-lg text-primary">
+            <div className="bg-brand-soft p-2 rounded-lg text-brand">
               <ShieldCheck size={20} />
             </div>
             <div>
@@ -49,7 +49,7 @@ export function PinModal({ isOpen, onConfirm, onCancel }: PinModalProps) {
 
         <div className="py-2">
           <label className="text-xs font-semibold flex items-center gap-2 mb-2 text-foreground/80">
-            <Key size={13} className="text-primary" />
+            <Key size={13} className="text-brand" />
             PIN de Firma
           </label>
           <div className="relative">
@@ -61,7 +61,7 @@ export function PinModal({ isOpen, onConfirm, onCancel }: PinModalProps) {
               onKeyDown={handleKeyDown}
               placeholder="••••••"
               className={cn(
-                "flex h-10 w-full rounded-md border border-primary/30 bg-transparent px-3 pr-10 py-2 text-sm tracking-widest placeholder:tracking-normal placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                "flex h-10 w-full rounded-md border border-brand/30 bg-transparent px-3 pr-10 py-2 text-sm tracking-widest placeholder:tracking-normal placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               )}
             />
             <button

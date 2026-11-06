@@ -23,8 +23,8 @@ function CertificateItem({ cert, isSelected, onSelect }: CertificateItemProps) {
         isExpired
           ? "cursor-not-allowed opacity-50 bg-muted/30 border-border"
           : isSelected
-            ? "cursor-pointer border-primary bg-primary/5 ring-1 ring-primary"
-            : "cursor-pointer bg-card hover:border-primary/50"
+            ? "cursor-pointer border-brand bg-brand-soft ring-1 ring-brand"
+            : "cursor-pointer bg-card hover:border-brand/50"
       )}
     >
       <div className="flex items-center justify-between mb-1 gap-2 min-w-0">
@@ -39,7 +39,7 @@ function CertificateItem({ cert, isSelected, onSelect }: CertificateItemProps) {
         <span className="truncate w-full" title={cert.issuer}>{cert.issuer}</span>
         <div className="flex justify-between mt-1 gap-2">
           <span className="shrink-0">DNI: {cert.dni}</span>
-          <span className={cn("truncate", isExpired && "text-red-500 font-medium")}>
+          <span className={cn("truncate", isExpired && "text-destructive font-medium")}>
             Vence: {new Date(cert.not_after).toLocaleDateString()}
           </span>
         </div>
@@ -77,7 +77,7 @@ export function CertificateList({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <label className="text-sm font-semibold flex items-center gap-2">
-          <ShieldCheck size={16} className="text-primary" />
+          <ShieldCheck size={16} className="text-brand" />
           Certificado Digital
         </label>
         <Button variant="ghost" size="sm" onClick={onRefresh} disabled={isListing} className="h-8 text-xs gap-1.5">
@@ -105,12 +105,12 @@ export function CertificateList({
           <span className="text-xs text-muted-foreground font-medium">Buscando certificados...</span>
         </div>
       ) : error ? (
-        <div className="p-4 border border-red-200 bg-red-50 rounded-lg space-y-3 text-center">
-          <div className="flex flex-col items-center gap-2 text-red-600">
+        <div className="p-4 border border-destructive/20 bg-destructive/10 rounded-lg space-y-3 text-center">
+          <div className="flex flex-col items-center gap-2 text-destructive">
             <AlertCircle size={24} />
             <p className="text-xs font-semibold leading-tight">{error.message}</p>
           </div>
-          <Button size="sm" variant="outline" className="w-full h-8 bg-white text-red-600 border-red-200 hover:bg-red-50 text-xs" onClick={onRefresh}>
+          <Button size="sm" variant="outline" className="w-full h-8 text-destructive border-destructive/20 hover:bg-destructive/10 text-xs" onClick={onRefresh}>
             Volver a probar
           </Button>
         </div>
@@ -122,7 +122,7 @@ export function CertificateList({
           </Button>
         </div>
       ) : (
-        <div className={cn("grid gap-2 overflow-y-auto pr-1 custom-scrollbar", tall ? "max-h-[320px]" : "max-h-[180px]")}>
+        <div className={cn("grid gap-2 overflow-y-auto pr-1", tall ? "max-h-[320px]" : "max-h-[180px]")}>
           {filtered.length > 0 ? (
             filtered.map((cert) => (
               <CertificateItem key={cert.id} cert={cert} isSelected={selectedCertId === cert.id} onSelect={onSelectCert} />

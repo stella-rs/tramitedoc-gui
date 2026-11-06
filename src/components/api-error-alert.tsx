@@ -21,7 +21,7 @@ export function ApiErrorAlert({ error, className }: { error: unknown; className?
   return (
     <div
       className={cn(
-        "flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400",
+        "flex items-start gap-3 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive",
         className
       )}
       role="alert"

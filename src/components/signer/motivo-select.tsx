@@ -14,7 +14,7 @@ export function MotivoSelect({ value, onChange }: { value: string; onChange: (va
   return (
     <div className="space-y-1">
       <label className="text-xs font-semibold flex items-center gap-2 text-foreground/80">
-        <FileText size={14} className="text-primary" /> Motivo de la firma
+        <FileText size={14} className="text-brand" /> Motivo de la firma
       </label>
       <select
         value={value}

@@ -17,7 +17,7 @@ export function CopyButton({ value, label = "Copiar" }: { value: string; label?:
 
   return (
     <Button type="button" variant="outline" size="sm" className="gap-1.5 shrink-0" onClick={copy}>
-      {copied ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}
+      {copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
       {copied ? "Copiada" : label}
     </Button>
   );

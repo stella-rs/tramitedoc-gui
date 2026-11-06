@@ -35,7 +35,7 @@ function LogoCard({ kind, title, description, state, onChange, onReset }: LogoCa
       </div>
 
       {state.error && (
-        <p className="flex items-center gap-1.5 text-xs text-red-500">
+        <p className="flex items-center gap-1.5 text-xs text-destructive">
           <AlertCircle size={12} className="shrink-0" /> {state.error}
         </p>
       )}
