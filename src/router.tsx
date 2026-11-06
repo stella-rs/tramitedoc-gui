@@ -8,13 +8,13 @@ import { SignPage } from "@/pages/agent/sign-page";
 import { ValidatePage } from "@/pages/agent/validate-page";
 import { SettingsPage } from "@/pages/settings/settings-page";
 import { NotFoundPage } from "@/pages/not-found-page";
-import { PlaceholderPage } from "@/pages/placeholder-page";
+import { HomePage } from "@/pages/home-page";
 import { SystemsPage } from "@/pages/systems/systems-page";
 import { ProfilesPage } from "@/pages/profiles/profiles-page";
 import { AuditPage } from "@/pages/audit/audit-page";
 
 const adminPages: RouteObject[] = [
-  { index: true, element: <PlaceholderPage title="Inicio" /> },
+  { index: true, element: <HomePage /> },
   { path: "sistemas", element: <SystemsPage /> },
   { path: "perfiles", element: <ProfilesPage /> },
   { path: "auditoria", element: <AuditPage /> },
