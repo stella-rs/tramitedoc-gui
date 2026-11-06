@@ -27,7 +27,7 @@ export function CallbackPage() {
     <div className="flex h-screen flex-col items-center justify-center gap-4 bg-background text-center">
       {error ? (
         <>
-          <p className="text-sm font-semibold text-red-600">No se pudo completar el inicio de sesión</p>
+          <p className="text-sm font-semibold text-destructive">No se pudo completar el inicio de sesión</p>
           <p className="max-w-md text-xs text-muted-foreground">{error}</p>
           <Button variant="outline" size="sm" onClick={() => navigate("/", { replace: true })}>
             Volver al inicio
@@ -35,7 +35,7 @@ export function CallbackPage() {
         </>
       ) : (
         <>
-          <Loader2 size={32} className="animate-spin text-primary" />
+          <Loader2 size={32} className="animate-spin text-brand" />
           <p className="text-sm text-muted-foreground">Iniciando sesión…</p>
         </>
       )}

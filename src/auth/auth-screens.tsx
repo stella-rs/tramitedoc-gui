@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 function Screen({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-16 text-center">
-      <div className="rounded-full bg-primary/10 p-4 text-primary">{icon}</div>
+      <div className="rounded-full bg-brand-soft p-4 text-brand">{icon}</div>
       <h2 className="text-lg font-bold">{title}</h2>
       {children}
     </div>
@@ -15,7 +15,7 @@ function Screen({ icon, title, children }: { icon: ReactNode; title: string; chi
 export function AuthLoading() {
   return (
     <div className="flex justify-center py-16">
-      <Loader2 size={28} className="animate-spin text-primary" />
+      <Loader2 size={28} className="animate-spin text-brand" />
     </div>
   );
 }
@@ -29,7 +29,7 @@ export function LoginScreen({ onLogin, error }: { onLogin: () => void; error: st
       <Button onClick={onLogin} className="gap-2">
         <LogIn size={16} /> Iniciar sesión con Zitadel
       </Button>
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {error && <p className="text-xs text-destructive">{error}</p>}
     </Screen>
   );
 }

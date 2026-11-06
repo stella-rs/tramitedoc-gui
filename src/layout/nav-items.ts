@@ -41,3 +41,11 @@ export function visibleSections(adminEnabled: boolean): NavSection[] {
     (s) => s.items.length > 0
   );
 }
+
+/** Etiqueta de la página actual para la ruta del encabezado. */
+export function currentNavLabel(pathname: string, adminEnabled: boolean): string {
+  const item = visibleSections(adminEnabled)
+    .flatMap((s) => s.items)
+    .find((i) => (i.to === "/" ? pathname === "/" : pathname === i.to || pathname.startsWith(`${i.to}/`)));
+  return item?.label ?? "No encontrado";
+}

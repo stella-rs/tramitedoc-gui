@@ -18,7 +18,7 @@ export function UserMenu() {
   const name = user.profile.name ?? user.profile.preferred_username ?? "Usuario";
   return (
     <div className="flex items-center gap-2">
-      <div className="rounded-full bg-primary/10 p-1.5 text-primary">
+      <div className="rounded-full bg-brand-soft p-1.5 text-brand">
         <UserRound size={14} />
       </div>
       <div className="min-w-0 flex-1 leading-tight">

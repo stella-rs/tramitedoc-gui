@@ -12,37 +12,46 @@ interface SidebarProps {
 
 export function Sidebar({ footer, onNavigate }: SidebarProps) {
   return (
-    <aside className="flex h-full w-60 shrink-0 flex-col border-r bg-muted/30">
-      <div className="flex items-center gap-2.5 px-4 py-4 border-b">
-        <div className="rounded-lg bg-primary p-1.5 text-primary-foreground">
-          <PenTool size={18} />
+    <aside className="flex h-full w-60 shrink-0 flex-col bg-sidebar">
+      <div className="flex items-center gap-3 px-4 py-4">
+        <div className="flex size-8 shrink-0 items-center justify-center text-brand">
+          <PenTool size={20} />
         </div>
-        <div className="leading-tight">
-          <p className="text-sm font-bold">Tramitedoc</p>
-          <p className="text-[11px] text-muted-foreground">{ADMIN_ENABLED ? "Consola de administración" : "Firma GRA"}</p>
+        <div className="grid leading-tight">
+          <p className="truncate text-base font-light tracking-tight">tramitedoc</p>
+          <p className="truncate text-[11px] text-muted-foreground">{ADMIN_ENABLED ? "Consola de administración" : "Firma GRA"}</p>
         </div>
       </div>
 
-      <nav className="flex-1 overflow-y-auto custom-scrollbar px-2 py-3 space-y-4">
+      <nav className="flex-1 space-y-4 overflow-y-auto px-2 py-2">
         {visibleSections(ADMIN_ENABLED).map((section) => (
-          <div key={section.title} className="space-y-1">
-            <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{section.title}</p>
-            {section.items.map(({ to, label, icon: Icon }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={to === "/"}
-                onClick={onNavigate}
-                className={({ isActive }) =>
-                  cn(
-                    "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors",
-                    isActive ? "bg-primary/10 text-primary" : "text-foreground/80 hover:bg-accent hover:text-accent-foreground"
-                  )
-                }
-              >
-                <Icon size={16} /> {label}
-              </NavLink>
-            ))}
+          <div key={section.title}>
+            <p className="flex h-8 items-center px-2 text-[13px] font-medium text-foreground/70">{section.title}</p>
+            <ul className="ml-[15px] flex flex-col gap-0.5 border-l py-0.5 pl-2">
+              {section.items.map(({ to, label, icon: Icon }) => (
+                <li key={to} className="relative">
+                  <NavLink
+                    to={to}
+                    end={to === "/"}
+                    onClick={onNavigate}
+                    className={({ isActive }) =>
+                      cn(
+                        "flex h-8 items-center gap-2.5 rounded-md px-2 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                        isActive ? "bg-brand-soft font-medium text-brand" : "text-foreground/80 hover:bg-accent hover:text-foreground"
+                      )
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        {isActive && <span aria-hidden="true" className="absolute inset-y-1 -left-[9px] w-0.5 rounded-full bg-brand" />}
+                        <Icon size={16} className={cn("shrink-0", !isActive && "text-foreground/55")} />
+                        <span className="truncate">{label}</span>
+                      </>
+                    )}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
           </div>
         ))}
       </nav>

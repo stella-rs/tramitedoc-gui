@@ -1,5 +1,7 @@
 import ReactDOM from "react-dom/client";
 import App from "./App";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/geist-mono";
 import "./index.css";
 
 // No <React.StrictMode>: it double-invokes effects in dev to catch impure
