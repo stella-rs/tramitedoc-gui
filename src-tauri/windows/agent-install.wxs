@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Fragmento WiX que hace que el .msi de Firma GRA también instale el agente
+  Fragmento WiX que hace que el .msi de Firma también instale el agente
   WebSocket headless (tramitedoc-agent), vía Custom Actions que corren los
   scripts install-agent.bat / uninstall-agent.bat (empaquetados junto al
   resto de la app, en INSTALLDIR).

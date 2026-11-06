@@ -44,7 +44,7 @@ export function Sidebar({ footer, onNavigate }: SidebarProps) {
         </div>
         <div className="grid leading-tight">
           <p className="truncate text-base font-light tracking-tight">tramitedoc</p>
-          <p className="truncate text-[11px] text-muted-foreground">{ADMIN_ENABLED ? "Consola de administración" : "Firma GRA"}</p>
+          <p className="truncate text-[11px] text-muted-foreground">{ADMIN_ENABLED ? "Consola de administración" : "Firma"}</p>
         </div>
       </div>
 

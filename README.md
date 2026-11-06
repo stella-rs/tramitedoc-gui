@@ -2,7 +2,7 @@
 
 Consola **web de administración** de la plataforma Tramitedoc (para el equipo
 de desarrollo / OTIC) y, como destino **opcional**, la app de escritorio
-**Firma GRA** (Tauri 2) para firmar sin conexión con el agente local.
+**Firma** (Tauri 2) para firmar sin conexión con el agente local.
 
 Un solo código React 19 + TypeScript + Vite + Tailwind 4 + Radix, dos destinos:
 

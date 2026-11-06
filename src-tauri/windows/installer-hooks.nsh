@@ -1,4 +1,4 @@
-; Hooks NSIS que hacen que el instalador de Firma GRA también instale
+; Hooks NSIS que hacen que el instalador de Firma también instale
 ; (o actualice) el agente WebSocket headless (tramitedoc-agent), sin
 ; depender de su propio instalador Inno Setup por separado.
 ;
@@ -30,7 +30,7 @@
 
 !macro NSIS_HOOK_PREINSTALL
   CreateDirectory "C:\Tramitedoc"
-  !insertmacro _LogLine "--- preinstall $\"Firma GRA$\" ---"
+  !insertmacro _LogLine "--- preinstall $\"Firma$\" ---"
 
   DetailPrint "Deteniendo Tramitedoc Agent si está en ejecución..."
   ExecWait '"$SYSDIR\taskkill.exe" /f /im tramitedoc-agent.exe' $8

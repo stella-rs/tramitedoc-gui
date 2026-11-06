@@ -2,7 +2,7 @@
 setlocal enabledelayedexpansion
 
 rem Instala/actualiza el agente WebSocket headless (tramitedoc-agent) como
-rem parte del MSI de Firma GRA. Invocado por la CustomAction "InstallAgentCA"
+rem parte del MSI de Firma. Invocado por la CustomAction "InstallAgentCA"
 rem definida en windows/agent-install.wxs, con INSTALLDIR como %1.
 rem
 rem La ubicacion exacta del sidecar/resources dentro de INSTALLDIR para un

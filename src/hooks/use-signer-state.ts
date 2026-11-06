@@ -3,7 +3,7 @@ import { getVersion } from "@tauri-apps/api/app";
 import { IS_TAURI } from "@/config/env";
 import type { Certificate, SignRequest } from "./agent-websocket";
 
-const CLIENT_NAME = IS_TAURI ? "Firma GRA Desktop" : "Tramitedoc Consola Web";
+const CLIENT_NAME = IS_TAURI ? "Firma Desktop" : "Tramitedoc Consola Web";
 
 export type SignerMode = "firma" | "visto_bueno";
 export type SignerTab = "quick" | "advanced";

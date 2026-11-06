@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Firma GRA",
+  "productName": "Firma",
   "version": "0.1.0",
   "identifier": "pe.gob.regionayacucho.firma",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Firma GRA",
+        "title": "Firma",
         "width": 1200,
         "height": 800,
         "minWidth": 960,

@@ -60,7 +60,7 @@ export interface SignRequest {
   logo_url?: string;
   // Identifica el cliente que pidió la firma — el agente lo usa para armar
   // el campo PAdES "Ubicación" con trazabilidad técnica (igual al formato
-  // de FirmaONPE). Se envía "Firma GRA Desktop" + la versión real de la app
+  // de FirmaONPE). Se envía "Firma Desktop" + la versión real de la app
   // (ver App.tsx), a diferencia del SGD web que manda su propio nombre.
   client_name?: string;
   client_version?: string;

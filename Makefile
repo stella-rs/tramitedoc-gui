@@ -1,5 +1,5 @@
 # Makefile para tramitedoc-gui: consola web de Tramitedoc (Vite) y, como
-# destino opcional, la app de escritorio Firma GRA (Tauri).
+# destino opcional, la app de escritorio Firma (Tauri).
 #
 # Web:        make dev-web / make build-web (deja dist/ listo para servir)
 # Escritorio:
