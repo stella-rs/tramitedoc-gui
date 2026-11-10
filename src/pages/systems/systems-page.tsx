@@ -51,6 +51,7 @@ export function SystemsPage() {
             <Th>Sistema</Th>
             <Th>Estado</Th>
             <Th>Dominios</Th>
+            <Th>Firmante</Th>
             <Th>Creada</Th>
             <Th>Último uso</Th>
             <Th>Vence</Th>
@@ -59,11 +60,11 @@ export function SystemsPage() {
         </THead>
         <tbody>
           {query.loading && !query.data ? (
-            <EmptyRow colSpan={7}>
+            <EmptyRow colSpan={8}>
               <Loader2 size={18} className="mx-auto animate-spin text-brand" />
             </EmptyRow>
           ) : keys.length === 0 ? (
-            <EmptyRow colSpan={7}>Aún no hay sistemas registrados.</EmptyRow>
+            <EmptyRow colSpan={8}>Aún no hay sistemas registrados.</EmptyRow>
           ) : (
             keys.map((k) => (
               <Tr key={k.id}>
@@ -76,6 +77,9 @@ export function SystemsPage() {
                 </Td>
                 <Td>
                   <Badge variant={k.check_domains ? "secondary" : "outline"}>{k.check_domains ? "Valida" : "No valida"}</Badge>
+                </Td>
+                <Td>
+                  <Badge variant={k.require_signer ? "default" : "outline"}>{k.require_signer ? "Zitadel" : "Opcional"}</Badge>
                 </Td>
                 <Td className="whitespace-nowrap text-xs">{formatDateTime(k.created_at)}</Td>
                 <Td className="whitespace-nowrap text-xs">{formatDateTime(k.last_used_at)}</Td>

@@ -68,6 +68,7 @@ export function AuditPage() {
           <tr>
             <Th>Fecha</Th>
             <Th>Sistema</Th>
+            <Th>Firmante</Th>
             <Th>Acción</Th>
             <Th>Dominio PFX</Th>
             <Th>Págs.</Th>
@@ -77,16 +78,31 @@ export function AuditPage() {
         </THead>
         <tbody>
           {query.loading && !query.data ? (
-            <EmptyRow colSpan={7}>
+            <EmptyRow colSpan={8}>
               <Loader2 size={18} className="mx-auto animate-spin text-brand" />
             </EmptyRow>
           ) : rows.length === 0 ? (
-            <EmptyRow colSpan={7}>{entries.length ? "Ningún registro coincide con los filtros." : "Sin registros."}</EmptyRow>
+            <EmptyRow colSpan={8}>{entries.length ? "Ningún registro coincide con los filtros." : "Sin registros."}</EmptyRow>
           ) : (
             rows.map((e) => (
               <Tr key={e.id}>
                 <Td className="whitespace-nowrap text-xs">{formatDateTime(e.ts)}</Td>
                 <Td className="text-sm">{e.key_name ?? <span className="text-muted-foreground">—</span>}</Td>
+                <Td className="text-xs">
+                  {e.signer ? (
+                    <div title={e.signer.email}>
+                      <p className="font-medium">{e.signer.name || e.signer.sub}</p>
+                      <p className="text-[11px] text-muted-foreground">
+                        DNI {e.signer.dni || "—"}
+                        {e.signer.mfa && " · 2FA"}
+                      </p>
+                    </div>
+                  ) : (
+                    <span className="text-muted-foreground" title={e.cert_subject}>
+                      —
+                    </span>
+                  )}
+                </Td>
                 <Td className="font-mono text-xs">{e.action}</Td>
                 <Td className="text-xs">{e.pfx_domain ?? "—"}</Td>
                 <Td className="text-xs">{e.pages_stamped ?? "—"}</Td>

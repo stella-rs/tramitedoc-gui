@@ -41,6 +41,7 @@ export function KeyCreateDialog({ open, onOpenChange, onCreated }: KeyCreateDial
   const api = useApi();
   const [name, setName] = useState("");
   const [checkDomains, setCheckDomains] = useState(true);
+  const [requireSigner, setRequireSigner] = useState(false);
   const [expires, setExpires] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,6 +50,7 @@ export function KeyCreateDialog({ open, onOpenChange, onCreated }: KeyCreateDial
   const reset = () => {
     setName("");
     setCheckDomains(true);
+    setRequireSigner(false);
     setExpires("");
     setError(null);
     setResult(null);
@@ -65,7 +67,7 @@ export function KeyCreateDialog({ open, onOpenChange, onCreated }: KeyCreateDial
     setBusy(true);
     setError(null);
     try {
-      const created = await api.keys.create({ name: name.trim(), check_domains: checkDomains, expires_at: localInputToIso(expires) });
+      const created = await api.keys.create({ name: name.trim(), check_domains: checkDomains, require_signer: requireSigner, expires_at: localInputToIso(expires) });
       setResult(created);
       onCreated();
     } catch (err) {
@@ -95,6 +97,12 @@ export function KeyCreateDialog({ open, onOpenChange, onCreated }: KeyCreateDial
               description="Solo acepta certificados PFX descargados de los dominios permitidos de este sistema."
               checked={checkDomains}
               onChange={(e) => setCheckDomains(e.target.checked)}
+            />
+            <Checkbox
+              label="Exige usuario de Zitadel"
+              description="Toda firma debe traer el usuario (X-Signer-Token). Para sistemas que usan Zitadel; los de login propio la dejan desactivada."
+              checked={requireSigner}
+              onChange={(e) => setRequireSigner(e.target.checked)}
             />
             <Field label="Vence (opcional)" htmlFor="key-expires" hint="Vacío = no vence.">
               <Input id="key-expires" type="datetime-local" value={expires} onChange={(e) => setExpires(e.target.value)} />

@@ -18,7 +18,7 @@ export function filterAudit(entries: AuditEntry[], f: AuditFilters): AuditEntry[
     if (f.status === "error" && e.success) return false;
     if (f.action && e.action !== f.action) return false;
     if (!needle) return true;
-    return [e.key_name, e.action, e.pfx_domain, e.pdf_hash, e.error, e.api_key_id]
+    return [e.key_name, e.action, e.pfx_domain, e.pdf_hash, e.error, e.api_key_id, e.signer?.name, e.signer?.dni, e.signer?.email, e.cert_subject]
       .filter(Boolean)
       .some((v) => String(v).toLowerCase().includes(needle));
   });

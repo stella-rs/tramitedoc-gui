@@ -13,6 +13,8 @@ export interface ApiKey {
   name: string;
   is_active: boolean;
   check_domains: boolean;
+  /** 2.x: toda firma exige el usuario de Zitadel (`X-Signer-Token`); ausente = no. */
+  require_signer?: boolean;
   created_at: string;
   last_used_at: string | null;
   expires_at: string | null;
@@ -35,6 +37,7 @@ export interface ApiKeyList {
 export interface CreateKeyInput {
   name: string;
   check_domains: boolean;
+  require_signer?: boolean;
   expires_at?: string;
 }
 
@@ -48,6 +51,7 @@ export interface CreateKeyResult {
 export interface UpdateKeyInput {
   name?: string;
   check_domains?: boolean;
+  require_signer?: boolean;
   /** `null` quita el vencimiento. */
   expires_at?: string | null;
 }
@@ -68,6 +72,21 @@ export interface AuditEntry {
   success: boolean;
   error: string | null;
   ts: string;
+  /** 2.x, solo cuando existen. */
+  signer?: AuditSigner;
+  cert_subject?: string;
+  cert_serial?: string;
+  client_ip?: string;
+  session_id?: string;
+}
+
+/** Usuario de Zitadel que firmó (`X-Signer-Token`). */
+export interface AuditSigner {
+  sub: string;
+  name: string;
+  email: string;
+  dni: string;
+  mfa: boolean;
 }
 
 export interface AuditPage {

@@ -18,6 +18,7 @@ export function KeyEditDialog({ apiKey, onClose, onSaved }: KeyEditDialogProps) 
   const api = useApi();
   const [name, setName] = useState("");
   const [checkDomains, setCheckDomains] = useState(false);
+  const [requireSigner, setRequireSigner] = useState(false);
   const [expires, setExpires] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,6 +27,7 @@ export function KeyEditDialog({ apiKey, onClose, onSaved }: KeyEditDialogProps) 
     if (!apiKey) return;
     setName(apiKey.name);
     setCheckDomains(apiKey.check_domains);
+    setRequireSigner(apiKey.require_signer ?? false);
     setExpires(isoToLocalInput(apiKey.expires_at));
     setError(null);
   }, [apiKey]);
@@ -40,6 +42,7 @@ export function KeyEditDialog({ apiKey, onClose, onSaved }: KeyEditDialogProps) 
       await api.keys.update(apiKey.id, {
         name: name.trim(),
         check_domains: checkDomains,
+        require_signer: requireSigner,
         expires_at: localInputToIso(expires) ?? null,
       });
       onSaved();
@@ -67,6 +70,12 @@ export function KeyEditDialog({ apiKey, onClose, onSaved }: KeyEditDialogProps) 
             description="Solo acepta certificados PFX descargados de los dominios permitidos de este sistema."
             checked={checkDomains}
             onChange={(e) => setCheckDomains(e.target.checked)}
+          />
+          <Checkbox
+            label="Exige usuario de Zitadel"
+            description="Toda firma debe traer el usuario (X-Signer-Token). Para sistemas que usan Zitadel; los de login propio la dejan desactivada."
+            checked={requireSigner}
+            onChange={(e) => setRequireSigner(e.target.checked)}
           />
           <Field label="Vence" htmlFor="edit-expires" hint="Vacío = no vence.">
             <div className="flex gap-2">
