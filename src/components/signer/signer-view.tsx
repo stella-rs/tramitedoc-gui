@@ -5,7 +5,8 @@ import { IS_TAURI } from "@/config/env";
 import { useAgentWebSocket } from "@/hooks/agent-websocket";
 import { useAgentPdf } from "@/hooks/use-agent-pdf";
 import { useSignerState, type SignerMode } from "@/hooks/use-signer-state";
-import { base64ToBytes, downloadBytes } from "@/lib/bytes";
+import { base64ToBytes } from "@/lib/bytes";
+import { saveFile } from "@/lib/save-file";
 
 import { AgentDisconnected } from "./agent-disconnected";
 import { CertificateList } from "./certificate-list";
@@ -29,6 +30,7 @@ export function SignerView({ mode }: SignerViewProps) {
 
   const pdf = useAgentPdf();
   const [signedBytes, setSignedBytes] = useState<Uint8Array | null>(null);
+  const [saveMessage, setSaveMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const localPath = pdf.file?.path ?? "";
   const filename = pdf.file?.name ?? "";
 
@@ -49,7 +51,18 @@ export function SignerView({ mode }: SignerViewProps) {
 
   useEffect(() => {
     setSignedBytes(signResponse?.data ? base64ToBytes(signResponse.data) : null);
+    setSaveMessage(null);
   }, [signResponse?.data]);
+
+  const handleSave = async () => {
+    if (!signedBytes) return;
+    try {
+      const saved = await saveFile(signedBytes, signResponse?.filename ?? `firmado-${filename}`);
+      if (saved && IS_TAURI) setSaveMessage({ ok: true, text: `Guardado en ${saved}` });
+    } catch (err) {
+      setSaveMessage({ ok: false, text: `No se pudo guardar: ${err instanceof Error ? err.message : String(err)}` });
+    }
+  };
 
   const handlePickFile = async () => {
     const picked = await pdf.pick();
@@ -155,7 +168,12 @@ export function SignerView({ mode }: SignerViewProps) {
 
       <div className="flex-1 min-h-0 p-6 overflow-auto">{renderContent()}</div>
 
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end p-4 border-t bg-muted/20 rounded-b-xl">
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end p-4 border-t bg-muted/20 rounded-b-xl">
+        {saveMessage && (
+          <p className={`min-w-0 truncate text-xs sm:mr-auto ${saveMessage.ok ? "text-success" : "text-destructive"}`} title={saveMessage.text}>
+            {saveMessage.text}
+          </p>
+        )}
         {isConnected && signingStatus !== "signing" && signingStatus !== "success" && (
           <Button onClick={state.handleSign} disabled={!isFormValid} className="gap-2 px-8 font-bold">
             <FileCheck size={16} />
@@ -166,7 +184,7 @@ export function SignerView({ mode }: SignerViewProps) {
           <Button
             variant="outline"
             className="gap-2"
-            onClick={() => downloadBytes(signedBytes, signResponse?.filename ?? `firmado-${filename}`)}
+            onClick={handleSave}
           >
             <Download size={16} /> Descargar firmado
           </Button>
