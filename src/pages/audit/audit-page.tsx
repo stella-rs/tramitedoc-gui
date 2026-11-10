@@ -41,7 +41,7 @@ export function AuditPage() {
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Input
           className="h-8 w-64 text-xs"
-          placeholder="Buscar sistema, dominio, hash, error…"
+          placeholder="Buscar sistema, firmante, DNI, hash, error…"
           value={filters.text}
           onChange={(e) => setFilter({ text: e.target.value })}
         />

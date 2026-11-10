@@ -1,4 +1,5 @@
 import { createAuditApi } from "./audit";
+import { createCertificatesApi } from "./certificates";
 import { createHealthApi } from "./health";
 import type { HttpClient } from "./http";
 import { createKeysApi } from "./keys";
@@ -10,6 +11,7 @@ export function createApi(http: HttpClient) {
     keys: createKeysApi(http),
     audit: createAuditApi(http),
     profiles: createProfilesApi(http),
+    certificates: createCertificatesApi(http),
   };
 }
 

@@ -10,6 +10,7 @@ import { SettingsPage } from "@/pages/settings/settings-page";
 import { NotFoundPage } from "@/pages/not-found-page";
 import { HomePage } from "@/pages/home-page";
 import { SystemsPage } from "@/pages/systems/systems-page";
+import { CertificatesPage } from "@/pages/certificates/certificates-page";
 import { ProfilesPage } from "@/pages/profiles/profiles-page";
 import { AuditPage } from "@/pages/audit/audit-page";
 
@@ -17,6 +18,7 @@ const adminPages: RouteObject[] = [
   { index: true, element: <HomePage /> },
   { path: "system", element: <SystemsPage /> },
   { path: "profile", element: <ProfilesPage /> },
+  { path: "certificate", element: <CertificatesPage /> },
   { path: "audit", element: <AuditPage /> },
 ];
 

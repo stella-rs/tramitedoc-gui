@@ -1,4 +1,14 @@
-import { ClipboardList, FileCheck, FileSearch, Home, KeyRound, Settings, Stamp, type LucideIcon } from "lucide-react";
+import {
+  ClipboardList,
+  FileCheck,
+  FileSearch,
+  Home,
+  KeyRound,
+  Settings,
+  ShieldCheck,
+  Stamp,
+  type LucideIcon,
+} from "lucide-react";
 
 export interface NavItem {
   to: string;
@@ -22,6 +32,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { to: "/system", label: "Sistemas", icon: KeyRound, admin: true },
       { to: "/profile", label: "Perfiles de firma", icon: Stamp, admin: true },
+      { to: "/certificate", label: "Certificados", icon: ShieldCheck, admin: true },
       { to: "/audit", label: "Auditoría", icon: ClipboardList, admin: true },
     ],
   },

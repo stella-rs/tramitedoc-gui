@@ -132,3 +132,42 @@ export interface ProfileList {
 
 /** Filtro de listado: id de una key, "global", o todos (undefined). */
 export type ProfileScope = string | "global" | undefined;
+
+// ─── Certificados en el servidor (2.x) ──────────────────────────────────────
+
+/** `.pfx` guardado cifrado en la API; nunca vuelve el archivo ni la contraseña. */
+export interface ServerCertificate {
+  id: string;
+  name: string;
+  subject: string;
+  issuer: string;
+  serial: string;
+  /** DNI del certificado: el usuario de Zitadel con ese DNI puede usarlo. */
+  dni: string;
+  not_before: string;
+  not_after: string;
+  /** `sub` de Zitadel autorizados además del dueño. */
+  allowed_subjects: string[];
+  is_active: boolean;
+  created_at: string;
+  last_used_at: string | null;
+}
+
+export interface ServerCertificateList {
+  certificates: ServerCertificate[];
+  total: number;
+}
+
+export interface UploadCertificateInput {
+  name: string;
+  /** `.pfx` en base64. */
+  pfx: string;
+  password: string;
+  allowed_subjects: string[];
+}
+
+export interface UpdateCertificateInput {
+  name?: string;
+  allowed_subjects?: string[];
+  is_active?: boolean;
+}
