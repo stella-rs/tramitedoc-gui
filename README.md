@@ -8,8 +8,8 @@ Un solo código React 19 + TypeScript + Vite + Tailwind 4 + Radix, dos destinos:
 
 | Destino | Comando | Resultado |
 |---|---|---|
-| Web (principal) | `bun run build` / `make build-web` | `dist/` estático, desplegable en cualquier servidor con fallback SPA |
-| Escritorio | `bun run tauri build` / `make build-desktop` | Instalador Tauri (ver [Escritorio](#escritorio-tauri)) |
+| Web (principal) | `bun run build` / `make build/web` | `dist/` estático, desplegable en cualquier servidor con fallback SPA |
+| Escritorio | `bun run tauri build` / `make build/desktop` | Instalador Tauri (ver [Escritorio](#escritorio-tauri)) |
 
 ## La plataforma
 
@@ -106,24 +106,24 @@ requisitos de Tauri de cada SO.
 
 ```bash
 cp .env.example .env.local   # completa los valores
-make dev-web                 # http://localhost:1420
+make dev/web                 # http://localhost:1420
 make check                   # tsc + vitest + build web
 ```
 
 | Make | bun | |
 |---|---|---|
-| `make dev-web` | `bun run dev` | Consola web en desarrollo |
-| `make build-web` | `bun run build` | Build web en `dist/` |
+| `make dev/web` | `bun run dev` | Consola web en desarrollo |
+| `make build/web` | `bun run build` | Build web en `dist/` |
 | `make test` | `bun run test` | Tests (vitest): cliente de la API, roles, matemática del sello, validación de perfiles |
 | `make typecheck` | `bun run typecheck` | `tsc --noEmit` |
-| `make dev` | `bun run tauri dev` | App de escritorio en desarrollo |
-| `make build-desktop` | `bun run tauri build` | App de escritorio para el SO actual |
+| `make dev/desktop` | `bun run tauri dev` | App de escritorio en desarrollo |
+| `make build/desktop` | `bun run tauri build` | App de escritorio para el SO actual |
 
 ### Despliegue (Docker + nginx)
 
 ```bash
 VITE_API_URL=https://firma-api.example.gob.pe VITE_ZITADEL_ISSUER=… \
-VITE_ZITADEL_CLIENT_ID=… VITE_ZITADEL_PROJECT_ID=… make docker-build
+VITE_ZITADEL_CLIENT_ID=… VITE_ZITADEL_PROJECT_ID=… make docker
 docker run -p 8080:80 tramitedoc-gui
 ```
 
@@ -148,9 +148,12 @@ src/
 
 | SO | Comando | Notas |
 |---|---|---|
-| Windows | `make build-windows` | Incluye el agente como sidecar y lo instala (hooks NSIS / MSI en `src-tauri/windows/`) |
-| macOS | `make build-macos` | Solo la app; el agente se instala aparte |
-| Linux | `make build-linux` | Solo la app; el agente se instala aparte |
+| Windows | `make build/windows` | Incluye el agente como sidecar y lo instala (hooks NSIS / MSI en `src-tauri/windows/`) |
+| macOS | `make build/macos` | Solo la app; el agente se instala aparte |
+| Linux | `make build/linux` | Solo la app; el agente se instala aparte |
+
+Tauri no compila en cruz: cada `make build/<so>` se ejecuta en ese SO. Windows necesita WebView2 y
+Visual Studio Build Tools; Linux, `libwebkit2gtk-4.1-dev libssl-dev librsvg2-dev patchelf build-essential`.
 
 En escritorio el router usa hash (`#/sign`) porque Tauri sirve archivos sin
 fallback SPA. El login de administración está pensado para la web; en
@@ -158,7 +161,7 @@ escritorio no está probado.
 
 ### Binario del agente (Windows)
 
-`make build-windows` ejecuta `scripts/fetch-agent.ps1`, que deja el binario en
+`make build/windows` ejecuta `scripts/fetch-agent.ps1`, que deja el binario en
 `src-tauri/binaries/tramitedoc-agent-x86_64-pc-windows-msvc.exe` (ignorado por git):
 
 | Variable | Efecto |
