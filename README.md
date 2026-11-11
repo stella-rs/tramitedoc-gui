@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" alt="Tramitedoc" width="96"></p>
+
 # tramitedoc-gui · Consola de Tramitedoc
 
 Consola **web de administración** de la plataforma Tramitedoc (para el equipo

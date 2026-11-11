@@ -22,7 +22,7 @@ export function AuthLoading() {
 
 export function LoginScreen({ onLogin, error }: { onLogin: () => void; error: string | null }) {
   return (
-    <Screen icon={<LogIn size={32} />} title="Inicia sesión">
+    <Screen icon={<img src="/logo.png" alt="" className="size-16 object-contain" />} title="Inicia sesión">
       <p className="text-sm text-muted-foreground">
         La administración de Tramitedoc requiere una cuenta de Zitadel con el rol <code>admin</code> del proyecto.
       </p>

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { NavLink } from "react-router";
-import { PenTool } from "lucide-react";
 import { ADMIN_ENABLED } from "@/config/env";
 import { cn } from "@/lib/utils";
 import { HOME_ITEM, visibleSections, type NavItem } from "./nav-items";
@@ -39,9 +38,7 @@ export function Sidebar({ footer, onNavigate }: SidebarProps) {
   return (
     <aside className="flex h-full w-60 shrink-0 flex-col bg-sidebar">
       <div className="flex items-center gap-3 px-4 py-4">
-        <div className="flex size-8 shrink-0 items-center justify-center text-brand">
-          <PenTool size={20} />
-        </div>
+        <img src="/logo.png" alt="" className="size-8 shrink-0 object-contain" />
         <div className="grid leading-tight">
           <p className="truncate text-base font-light tracking-tight">tramitedoc</p>
           <p className="truncate text-[11px] text-muted-foreground">{ADMIN_ENABLED ? "Consola de administración" : "Firma"}</p>

@@ -54,6 +54,7 @@ export function HomePage() {
     <div className="mx-auto w-full max-w-6xl space-y-8">
       <section aria-labelledby="home-title" className="relative overflow-hidden rounded-2xl border bg-surface p-6 md:p-10">
         <span aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-brand-soft blur-3xl" />
+        <img src="/logo.png" alt="" aria-hidden="true" className="pointer-events-none absolute top-1/2 right-6 hidden size-48 -translate-y-1/2 object-contain md:block lg:right-12 lg:size-56" />
         <p className="inline-flex items-center rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-medium text-brand">Inicio</p>
         <h1 id="home-title" className="mt-5 max-w-2xl text-3xl leading-tight font-bold tracking-tight text-balance md:text-[2.5rem] md:leading-[1.15]">
           Consola de{" "}
