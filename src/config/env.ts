@@ -13,10 +13,10 @@ function clean(value: string | undefined): string {
 }
 
 export const config: AppConfig = {
-  apiUrl: clean(__APP_ENV__.APP__API__URL),
-  zitadelIssuer: clean(__APP_ENV__.APP__ZITADEL__ISSUER),
-  zitadelClientId: (__APP_ENV__.APP__ZITADEL__CLIENT_ID ?? "").trim(),
-  zitadelProjectId: (__APP_ENV__.APP__ZITADEL__PROJECT_ID ?? "").trim(),
+  apiUrl: clean(import.meta.env.APP__API__URL),
+  zitadelIssuer: clean(import.meta.env.APP__ZITADEL__ISSUER),
+  zitadelClientId: (import.meta.env.APP__ZITADEL__CLIENT_ID ?? "").trim(),
+  zitadelProjectId: (import.meta.env.APP__ZITADEL__PROJECT_ID ?? "").trim(),
 };
 
 /** True when running inside the Tauri desktop shell. */

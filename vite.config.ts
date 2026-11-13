@@ -21,7 +21,7 @@ export default defineConfig(async ({ mode }) => ({
   },
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
-    __APP_ENV__: JSON.stringify(publicEnv(mode)),
+    ...publicEnv(mode),
   },
   resolve: {
     alias: {
@@ -52,8 +52,8 @@ export default defineConfig(async ({ mode }) => ({
   },
 }));
 
-/** .env files + process environment, only the PUBLIC_ENV names. */
+/** `import.meta.env.APP__*` defines from .env files + process environment, only the PUBLIC_ENV names. */
 function publicEnv(mode: string): Record<string, string> {
   const all = loadEnv(mode, __dirname, "APP__");
-  return Object.fromEntries(PUBLIC_ENV.map((k) => [k, all[k] ?? ""]));
+  return Object.fromEntries(PUBLIC_ENV.map((k) => [`import.meta.env.${k}`, JSON.stringify(all[k] ?? "")]));
 }

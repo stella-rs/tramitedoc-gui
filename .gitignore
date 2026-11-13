@@ -33,3 +33,8 @@ src-tauri/target/
 .env
 .env.*
 !.env.example
+
+# tsc output: a stale vite.config.js would shadow vite.config.ts
+vite.config.js
+vite.config.d.ts
+*.tsbuildinfo

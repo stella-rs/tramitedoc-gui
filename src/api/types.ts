@@ -10,6 +10,8 @@ export interface Health {
 /** Credencial de un sistema integrado (API key). */
 export interface ApiKey {
   id: string;
+  /** Public 18-char [a-z0-9] identifier used in console URLs (`/system/:slug`). */
+  slug: string;
   name: string;
   is_active: boolean;
   check_domains: boolean;
@@ -46,6 +48,8 @@ export interface CreateKeyResult {
   message: string;
   key: string;
   name: string;
+  id: string;
+  slug: string;
 }
 
 export interface UpdateKeyInput {
@@ -170,4 +174,85 @@ export interface UpdateCertificateInput {
   name?: string;
   allowed_subjects?: string[];
   is_active?: boolean;
+}
+
+// ─── Pruebas de firma por sistema (2.x) ─────────────────────────────────────
+
+/** Test PDF bundled in the API. */
+/** One bundled template's PDF, for the console thumbnail and preview. */
+export interface TestTemplatePdf {
+  id: string;
+  filename: string;
+  pdf_base64: string;
+}
+
+export interface TestTemplate {
+  id: string;
+  name: string;
+  description: string;
+  pages: number;
+  size_bytes: number;
+  /** What a correct run produces: a signed PDF, or (negative case) a clear rejection. Absent = "signed". */
+  expect?: TestExpectation;
+}
+
+export type TestExpectation = "signed" | "rejected";
+
+/** Bundled test certificate (issued by the test CA, never trusted in production). */
+export interface TestCertificate {
+  subject: string;
+  issuer: string;
+  not_after: string;
+  password_note: string;
+}
+
+export interface TestTemplateList {
+  templates: TestTemplate[];
+  certificate: TestCertificate;
+}
+
+export interface TestSignInput {
+  template: string;
+  /** null = sin perfil. */
+  profile_id: string | null;
+}
+
+/** One signature as `/api/validate` reports it. */
+export interface ValidatedSignature {
+  field_name: string;
+  name: string;
+  dni: string;
+  location: string;
+  reason: string;
+  date: string;
+  is_visto_bueno: boolean;
+  valid: boolean;
+  structural_valid: boolean;
+  crypto_valid: boolean;
+  trust_chain_verified: boolean;
+  error: string;
+  width_pt: number;
+  height_pt: number;
+}
+
+export interface ValidationReport {
+  valid: boolean;
+  count: number;
+  message: string;
+  signatures: ValidatedSignature[];
+}
+
+/** Result of a test run: 200 even when signing failed (`ok: false`). */
+export interface TestSignResult {
+  template: string;
+  /** Absent (older API) = "signed". */
+  expect?: TestExpectation;
+  profile_id: string | null;
+  ok: boolean;
+  error: string | null;
+  duration_ms: number;
+  pages_stamped: number;
+  filename: string;
+  pdf_base64: string | null;
+  validation: ValidationReport | null;
 }

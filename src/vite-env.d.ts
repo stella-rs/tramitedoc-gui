@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
-/** Build-time APP__* variables, injected by vite.config.ts (whitelist). */
-interface AppEnv {
+/** Build-time APP__* variables, defined one by one in vite.config.ts (whitelist). */
+interface ImportMetaEnv {
   /** Base URL of tramitedoc-api, e.g. http://localhost:8000 (no trailing slash needed). */
   readonly APP__API__URL?: string;
   /** Zitadel instance (OIDC issuer), e.g. https://auth.example.gob.pe */
@@ -12,7 +12,9 @@ interface AppEnv {
   readonly APP__ZITADEL__PROJECT_ID?: string;
 }
 
-declare const __APP_ENV__: AppEnv;
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
+}
 
 /** package.json version, injected by vite.config.ts. */
 declare const __APP_VERSION__: string;
