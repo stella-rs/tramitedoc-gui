@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOME_ITEM, NAV_SECTIONS, currentNavLabel } from "./nav-items";
+import { HOME_ITEM, NAV_SECTIONS, breadcrumbTrail, currentNavLabel } from "./nav-items";
 
 describe("currentNavLabel", () => {
   it("resolves the current page, including sub-paths", () => {
@@ -15,6 +15,22 @@ describe("currentNavLabel", () => {
   it("hides admin pages when the build has no admin access", () => {
     expect(currentNavLabel("/system", false)).toBe("No encontrado");
     expect(currentNavLabel("/sign", false)).toBe("Firmar");
+  });
+});
+
+describe("breadcrumbTrail", () => {
+  it("links the section and names the sub-page", () => {
+    expect(breadcrumbTrail("/system", true)).toEqual([{ label: "Sistemas" }]);
+    expect(breadcrumbTrail("/system/abc123", true)).toEqual([{ label: "Sistemas", to: "/system" }, { label: "abc123" }]);
+    expect(breadcrumbTrail("/system/abc123/", true, "SGD (dev)")).toEqual([
+      { label: "Sistemas", to: "/system" },
+      { label: "SGD (dev)" },
+    ]);
+  });
+
+  it("keeps home and unknown pages to a single crumb", () => {
+    expect(breadcrumbTrail("/", true)).toEqual([{ label: "Inicio" }]);
+    expect(breadcrumbTrail("/nope", true)).toEqual([{ label: "No encontrado" }]);
   });
 });
 

@@ -55,11 +55,29 @@ export function visibleSections(adminEnabled: boolean): NavSection[] {
   );
 }
 
-/** Etiqueta de la página actual para la ruta del encabezado. */
-export function currentNavLabel(pathname: string, adminEnabled: boolean): string {
-  if (adminEnabled && pathname === HOME_ITEM.to) return HOME_ITEM.label;
-  const item = visibleSections(adminEnabled)
+function currentNavItem(pathname: string, adminEnabled: boolean): NavItem | undefined {
+  if (adminEnabled && pathname === HOME_ITEM.to) return HOME_ITEM;
+  return visibleSections(adminEnabled)
     .flatMap((s) => s.items)
     .find((i) => pathname === i.to || pathname.startsWith(`${i.to}/`));
-  return item?.label ?? "No encontrado";
+}
+
+/** Etiqueta de la página actual para la ruta del encabezado. */
+export function currentNavLabel(pathname: string, adminEnabled: boolean): string {
+  return currentNavItem(pathname, adminEnabled)?.label ?? "No encontrado";
+}
+
+export interface Breadcrumb {
+  label: string;
+  /** Section link; absent on the current page. */
+  to?: string;
+}
+
+/** Header trail: the section, plus the sub-page (`detail` or the raw path segment) under it. */
+export function breadcrumbTrail(pathname: string, adminEnabled: boolean, detail?: string | null): Breadcrumb[] {
+  const item = currentNavItem(pathname, adminEnabled);
+  if (!item) return [{ label: "No encontrado" }];
+  const rest = pathname.slice(item.to.length).replace(/^\/+|\/+$/g, "");
+  if (item === HOME_ITEM || !rest) return [{ label: item.label }];
+  return [{ label: item.label, to: item.to }, { label: detail || decodeURIComponent(rest.split("/")[0]) }];
 }

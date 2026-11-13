@@ -1,11 +1,9 @@
-import type { ReactNode } from "react";
 import { NavLink } from "react-router";
 import { ADMIN_ENABLED } from "@/config/env";
 import { cn } from "@/lib/utils";
 import { HOME_ITEM, visibleSections, type NavItem } from "./nav-items";
 
 interface SidebarProps {
-  footer?: ReactNode;
   onNavigate?: () => void;
 }
 
@@ -34,7 +32,7 @@ function NavItemLink({ item, nested, onNavigate }: { item: NavItem; nested?: boo
   );
 }
 
-export function Sidebar({ footer, onNavigate }: SidebarProps) {
+export function Sidebar({ onNavigate }: SidebarProps) {
   return (
     <aside className="flex h-full w-60 shrink-0 flex-col bg-sidebar">
       <div className="flex items-center gap-3 px-4 py-4">
@@ -60,8 +58,6 @@ export function Sidebar({ footer, onNavigate }: SidebarProps) {
           </div>
         ))}
       </nav>
-
-      {footer && <div className="border-t p-3">{footer}</div>}
     </aside>
   );
 }
