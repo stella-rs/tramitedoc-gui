@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Ban, Globe, Loader2, Pencil, Plus, RefreshCcw } from "lucide-react";
+import { useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useNavigate } from "react-router";
+import { Ban, ChevronRight, Globe, Loader2, Pencil, Plus, RefreshCcw } from "lucide-react";
 import type { ApiKey } from "@/api";
 import { useApi } from "@/api/api-context";
 import { ApiErrorAlert } from "@/components/api-error-alert";
@@ -14,9 +15,18 @@ import { KeyCreateDialog } from "./key-create-dialog";
 import { KeyDomainsDialog } from "./key-domains-dialog";
 import { KeyEditDialog } from "./key-edit-dialog";
 import { KeyStatusBadge } from "./key-status";
+import { OUTDATED_API_MESSAGE, systemPath } from "./slug";
+
+
+/** Runs a row action without also opening the row. */
+const stop = (action: () => void) => (e: MouseEvent) => {
+  e.stopPropagation();
+  action();
+};
 
 export function SystemsPage() {
   const api = useApi();
+  const navigate = useNavigate();
   const query = useApiQuery(() => api.keys.list(), []);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<ApiKey | null>(null);
@@ -44,6 +54,11 @@ export function SystemsPage() {
         }
       />
       <ApiErrorAlert error={query.error} className="mb-4" />
+      {keys.some((k) => !systemPath(k)) && (
+        <p role="alert" className="mb-4 rounded-lg border border-warning/20 bg-warning/10 p-3 text-sm text-warning">
+          {OUTDATED_API_MESSAGE}
+        </p>
+      )}
 
       <Table>
         <THead>
@@ -66,11 +81,29 @@ export function SystemsPage() {
           ) : keys.length === 0 ? (
             <EmptyRow colSpan={8}>Aún no hay sistemas registrados.</EmptyRow>
           ) : (
-            keys.map((k) => (
-              <Tr key={k.id}>
+            keys.map((k) => {
+              const path = systemPath(k);
+              return (
+              <Tr
+                key={k.id}
+                tabIndex={path ? 0 : undefined}
+                aria-label={path ? `Abrir ${k.name}` : undefined}
+                className={path ? "group cursor-pointer focus-visible:bg-surface focus-visible:outline-none" : undefined}
+                onClick={path ? () => navigate(path) : undefined}
+                onKeyDown={(e: KeyboardEvent<HTMLTableRowElement>) => {
+                  if (!path || e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
+                  e.preventDefault();
+                  navigate(path);
+                }}
+              >
                 <Td>
-                  <p className="font-semibold">{k.name}</p>
-                  <p className="font-mono text-[11px] text-muted-foreground">{k.id}</p>
+                  <p className="flex items-center gap-1 font-semibold">
+                    {k.name}
+                    <ChevronRight size={14} aria-hidden="true" className="text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
+                  </p>
+                  <p className="font-mono text-[11px] text-muted-foreground" title={`ID: ${k.id}`}>
+                    {k.slug || "sin slug"}
+                  </p>
                 </Td>
                 <Td>
                   <KeyStatusBadge apiKey={k} />
@@ -84,12 +117,12 @@ export function SystemsPage() {
                 <Td className="whitespace-nowrap text-xs">{formatDateTime(k.created_at)}</Td>
                 <Td className="whitespace-nowrap text-xs">{formatDateTime(k.last_used_at)}</Td>
                 <Td className="whitespace-nowrap text-xs">{k.expires_at ? formatDateTime(k.expires_at) : "No vence"}</Td>
-                <Td>
+                <Td onClick={(e) => e.stopPropagation()}>
                   <div className="flex justify-end gap-1">
-                    <Button variant="ghost" size="icon" className="size-8" title="Dominios permitidos" onClick={() => setDomainsOf(k)}>
+                    <Button variant="ghost" size="icon" className="size-8" title="Dominios permitidos" onClick={stop(() => setDomainsOf(k))}>
                       <Globe size={14} />
                     </Button>
-                    <Button variant="ghost" size="icon" className="size-8" title="Editar" disabled={!k.is_active} onClick={() => setEditing(k)}>
+                    <Button variant="ghost" size="icon" className="size-8" title="Editar" disabled={!k.is_active} onClick={stop(() => setEditing(k))}>
                       <Pencil size={14} />
                     </Button>
                     <Button
@@ -98,14 +131,15 @@ export function SystemsPage() {
                       className="size-8 text-destructive"
                       title="Revocar"
                       disabled={!k.is_active}
-                      onClick={() => setRevoking(k)}
+                      onClick={stop(() => setRevoking(k))}
                     >
                       <Ban size={14} />
                     </Button>
                   </div>
                 </Td>
               </Tr>
-            ))
+              );
+            })
           )}
         </tbody>
       </Table>
