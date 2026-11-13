@@ -61,7 +61,7 @@ export function KeyDomainsDialog({ apiKey, onClose }: KeyDomainsDialogProps) {
 
         {editable && (
           <form onSubmit={add} className="flex gap-2">
-            <Input value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="sgd.regionayacucho.gob.pe" />
+            <Input value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="sgd.example.gob.pe" />
             <Button type="submit" disabled={!domain.trim() || busy !== null} className="gap-1.5">
               {busy === "add" ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />} Agregar
             </Button>
