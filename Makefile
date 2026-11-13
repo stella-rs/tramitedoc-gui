@@ -39,10 +39,10 @@ preview/web: build/web
 
 docker:
 	docker build -t $(IMAGE) \
-		--build-arg VITE_API_URL=$(VITE_API_URL) \
-		--build-arg VITE_ZITADEL_ISSUER=$(VITE_ZITADEL_ISSUER) \
-		--build-arg VITE_ZITADEL_CLIENT_ID=$(VITE_ZITADEL_CLIENT_ID) \
-		--build-arg VITE_ZITADEL_PROJECT_ID=$(VITE_ZITADEL_PROJECT_ID) .
+		--build-arg APP__API__URL=$(APP__API__URL) \
+		--build-arg APP__ZITADEL__ISSUER=$(APP__ZITADEL__ISSUER) \
+		--build-arg APP__ZITADEL__CLIENT_ID=$(APP__ZITADEL__CLIENT_ID) \
+		--build-arg APP__ZITADEL__PROJECT_ID=$(APP__ZITADEL__PROJECT_ID) .
 
 # Desktop app for the current OS
 dev/desktop: deps

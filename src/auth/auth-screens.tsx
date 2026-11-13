@@ -59,8 +59,8 @@ export function NotConfiguredScreen() {
   return (
     <Screen icon={<Settings2 size={32} />} title="Falta configuración">
       <p className="text-sm text-muted-foreground">
-        Esta compilación no tiene configurado el acceso a la API. Define <code>VITE_API_URL</code>,{" "}
-        <code>VITE_ZITADEL_ISSUER</code>, <code>VITE_ZITADEL_CLIENT_ID</code> y <code>VITE_ZITADEL_PROJECT_ID</code>{" "}
+        Esta compilación no tiene configurado el acceso a la API. Define <code>APP__API__URL</code>,{" "}
+        <code>APP__ZITADEL__ISSUER</code>, <code>APP__ZITADEL__CLIENT_ID</code> y <code>APP__ZITADEL__PROJECT_ID</code>{" "}
         (ver <code>.env.example</code>) y vuelve a compilar.
       </p>
     </Screen>

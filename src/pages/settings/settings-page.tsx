@@ -35,7 +35,7 @@ export function SettingsPage() {
           <ThemeToggle />
         </Section>
 
-        <Section title="Conexiones" description="Valores fijados al compilar (variables VITE_*).">
+        <Section title="Conexiones" description="Valores fijados al compilar (variables APP__*).">
           <div>
             <Row label="Destino" value={IS_TAURI ? "Escritorio (Tauri)" : "Web"} />
             <Row label="Agente local" value={WS_URL} />

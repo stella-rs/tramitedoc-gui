@@ -1,5 +1,5 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
@@ -8,8 +8,12 @@ import pkg from "./package.json";
 // @ts-expect-error process is a nodejs global
 const host = process.env.TAURI_DEV_HOST;
 
+// APP__* build variables the console may embed. Whitelisted on purpose: the API shares the APP__
+// prefix, and anything defined here ends up in the public JavaScript.
+const PUBLIC_ENV = ["APP__API__URL", "APP__ZITADEL__ISSUER", "APP__ZITADEL__CLIENT_ID", "APP__ZITADEL__PROJECT_ID"] as const;
+
 // https://vite.dev/config/
-export default defineConfig(async () => ({
+export default defineConfig(async ({ mode }) => ({
   plugins: [react(), tailwindcss()],
   test: {
     environment: "node",
@@ -17,6 +21,7 @@ export default defineConfig(async () => ({
   },
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
+    __APP_ENV__: JSON.stringify(publicEnv(mode)),
   },
   resolve: {
     alias: {
@@ -46,3 +51,9 @@ export default defineConfig(async () => ({
     },
   },
 }));
+
+/** .env files + process environment, only the PUBLIC_ENV names. */
+function publicEnv(mode: string): Record<string, string> {
+  const all = loadEnv(mode, __dirname, "APP__");
+  return Object.fromEntries(PUBLIC_ENV.map((k) => [k, all[k] ?? ""]));
+}

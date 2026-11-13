@@ -46,7 +46,7 @@ equivalentes al `param` de Firma Perú (`signatureLevel`, `webTsa`,
 | Ajustes | no | Tema, configuración de la compilación; logos del agente **solo en escritorio** |
 
 En la app de escritorio solo aparecen Firmar / Validar / Ajustes, salvo que se
-compile con `VITE_API_URL`.
+compile con `APP__API__URL`.
 
 ### Firmar / Validar en el navegador
 
@@ -67,10 +67,10 @@ compilar; **no son secretos** (terminan en el JavaScript público).
 
 | Variable | Ejemplo | Uso |
 |---|---|---|
-| `VITE_API_URL` | `http://localhost:8000` | Base de tramitedoc-api. En escritorio, activa las páginas de administración |
-| `VITE_ZITADEL_ISSUER` | `https://zitadel.example.gob.pe` | Instancia de Zitadel (issuer OIDC) |
-| `VITE_ZITADEL_CLIENT_ID` | `2847…@tramitedoc` | Client ID de la app de la consola |
-| `VITE_ZITADEL_PROJECT_ID` | `2847…` | Proyecto con el rol `admin` |
+| `APP__API__URL` | `http://localhost:8000` | Base de tramitedoc-api. En escritorio, activa las páginas de administración |
+| `APP__ZITADEL__ISSUER` | `https://zitadel.example.gob.pe` | Instancia de Zitadel (issuer OIDC) |
+| `APP__ZITADEL__CLIENT_ID` | `2847…@tramitedoc` | Client ID de la app de la consola |
+| `APP__ZITADEL__PROJECT_ID` | `2847…` | Proyecto con el rol `admin` |
 
 Scopes que pide la consola: `openid profile email
 urn:zitadel:iam:org:project:id:<proyecto>:aud urn:zitadel:iam:org:projects:roles`.
@@ -98,7 +98,7 @@ un 401 descarta la sesión y pide volver a iniciar sesión.
 La API debe aceptar el origen de la consola:
 
 ```bash
-TRAMITEDOC__SERVER__CORS_ORIGINS=https://consola.example.gob.pe,http://localhost:1420
+APP__SERVER__CORS_ORIGINS=https://consola.example.gob.pe,http://localhost:1420
 ```
 
 ## Desarrollo
@@ -124,8 +124,8 @@ make check                   # tsc + vitest + build web
 ### Despliegue (Docker + nginx)
 
 ```bash
-VITE_API_URL=https://firma-api.example.gob.pe VITE_ZITADEL_ISSUER=… \
-VITE_ZITADEL_CLIENT_ID=… VITE_ZITADEL_PROJECT_ID=… make docker
+APP__API__URL=https://firma-api.example.gob.pe APP__ZITADEL__ISSUER=… \
+APP__ZITADEL__CLIENT_ID=… APP__ZITADEL__PROJECT_ID=… make docker
 docker run -p 8080:80 tramitedoc-gui
 ```
 
@@ -139,7 +139,7 @@ mismo fallback.
 src/
   api/          cliente fetch tipado: http.ts + un módulo por recurso (keys, audit, profiles, health)
   auth/         Zitadel OIDC (oidc-client-ts), roles, RequireAuth, /callback
-  config/env.ts variables VITE_*, isTauri()
+  config/env.ts variables APP__* (lista blanca en vite.config.ts), isTauri()
   layout/       sidebar + header
   pages/        inicio, sistemas, perfiles (editor de posición, Firma Perú), auditoría, agente, ajustes
   components/   firmador, validador, UI (Radix + Tailwind)

@@ -1,6 +1,6 @@
 import { isTauri } from "@tauri-apps/api/core";
 
-/** Runtime configuration read from Vite env variables (see .env.example). */
+/** Configuration from the APP__* build variables (see .env.example). */
 export interface AppConfig {
   apiUrl: string;
   zitadelIssuer: string;
@@ -13,10 +13,10 @@ function clean(value: string | undefined): string {
 }
 
 export const config: AppConfig = {
-  apiUrl: clean(import.meta.env.VITE_API_URL),
-  zitadelIssuer: clean(import.meta.env.VITE_ZITADEL_ISSUER),
-  zitadelClientId: (import.meta.env.VITE_ZITADEL_CLIENT_ID ?? "").trim(),
-  zitadelProjectId: (import.meta.env.VITE_ZITADEL_PROJECT_ID ?? "").trim(),
+  apiUrl: clean(__APP_ENV__.APP__API__URL),
+  zitadelIssuer: clean(__APP_ENV__.APP__ZITADEL__ISSUER),
+  zitadelClientId: (__APP_ENV__.APP__ZITADEL__CLIENT_ID ?? "").trim(),
+  zitadelProjectId: (__APP_ENV__.APP__ZITADEL__PROJECT_ID ?? "").trim(),
 };
 
 /** True when running inside the Tauri desktop shell. */
@@ -24,7 +24,7 @@ export const IS_TAURI: boolean = isTauri();
 
 /**
  * Admin pages (login + API) are part of the web console. The desktop build
- * only shows them when it was built with VITE_API_URL.
+ * only shows them when it was built with APP__API__URL.
  */
 export const ADMIN_ENABLED: boolean = !IS_TAURI || config.apiUrl !== "";
 
