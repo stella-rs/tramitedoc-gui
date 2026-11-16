@@ -118,6 +118,8 @@ export interface ProfileRow {
   kind: string;
   pages: string;
   position: string;
+  // Thumbnail: the template's first page (when the profile has one) and the stamp box
+  thumb: { bytes: Uint8Array | null; loading: boolean; box: StampBox };
 }
 
 export interface UseProfilesPageResult {
@@ -138,6 +140,10 @@ export interface UseProfilesPageResult {
   deleting: SigningProfile | null;
   askDelete: (profile: SigningProfile | null) => void;
   confirmDelete: () => Promise<string | null>;
+  // Profiles as listed (to skip SGD presets that already exist)
+  profiles: SigningProfile[];
+  presetsOpen: boolean;
+  setPresetsOpen: (open: boolean) => void;
 }
 
 export interface UseProfileEditorResult {
@@ -190,6 +196,58 @@ export interface FirmaPeruPanelProps {
   rows: FirmaPeruRow[];
 }
 
+// Stamp rectangle on the page, as fractions with a top-left origin
+export interface StampBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  // The engine's default corner (no position in the profile)
+  isDefault: boolean;
+}
+
+export interface ProfileThumbnailProps {
+  // Page 1 of the profile's template; null = blank A4
+  bytes: Uint8Array | null;
+  loading: boolean;
+  box: StampBox;
+  label: string;
+}
+
+// A ready-made profile for the SGD's documents
+export interface SgdPreset {
+  id: string;
+  name: string;
+  description: string;
+  // Template it was measured on (sample PDF to check it)
+  template: string;
+  build: (keyId: string | null) => ProfileInput;
+}
+
+export interface SgdPresetResult {
+  name: string;
+  error: string | null;
+}
+
+export interface UseCreateSgdProfilesResult {
+  creating: boolean;
+  results: SgdPresetResult[];
+  // Creates the presets one by one; resolves with how many were created
+  create: (presets: SgdPreset[], keyId: string | null) => Promise<number>;
+  reset: () => void;
+}
+
+export interface SgdPresetsDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  owners: ProfileOwner[];
+  // Profiles already stored, to skip duplicates
+  existing: Pick<SigningProfile, 'name' | 'key_id'>[];
+  // System chosen beforehand (the list filter); null = global
+  defaultKeyId: string | null;
+  onCreated: () => void;
+}
+
 // Sample PDFs offered by the position editor, by origin
 export interface SampleTemplateGroup {
   label: string;
@@ -212,6 +270,8 @@ export interface PositionEditorProps {
   vistoBueno: boolean;
   // Size of the page shown (for the Firma Perú panel)
   onPageSize?: (size: Size, pageCount: number) => void;
+  // Bundled template loaded when the editor opens (e.g. the SGD one the profile was made for)
+  initialTemplate?: string | null;
 }
 
 export interface PositionReadoutProps {

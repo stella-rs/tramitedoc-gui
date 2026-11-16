@@ -1,19 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  A4,
-  MIN_FRACTION,
-  STAMP_SIZE,
-  centeredAt,
-  clampStamp,
-  fractionToPoints,
-  fromFirmaPeruPosition,
-  isDefaultPosition,
-  pixelsToFraction,
-  pointsToFraction,
-  roundFraction,
-  toFirmaPeruPosition,
-  toPdfRect,
-} from './stamp-math';
+import { A4, MIN_FRACTION, STAMP_SIZE, centeredAt, clampStamp, fractionToPoints, fromFirmaPeruPosition, isDefaultPosition, pixelsToFraction, pointsToFraction, roundFraction, toFirmaPeruPosition, toPdfRect } from './stamp-math';
 
 const LETTER = { w: 612, h: 792 };
 

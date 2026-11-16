@@ -7,11 +7,7 @@ const value = (rows: ReturnType<typeof firmaPeruRows>, param: string) => rows.fi
 
 describe('firmaPeruRows', () => {
   it('maps level, TSA, reason and position', () => {
-    const rows = firmaPeruRows(
-      { ...emptyProfile(null), signature_level: 'T', tsa_url: 'http://tsa', reason: 'Doy fe', stamp_x: 0.5, stamp_y: 0.25 },
-      LETTER,
-      3
-    );
+    const rows = firmaPeruRows({ ...emptyProfile(null), signature_level: 'T', tsa_url: 'http://tsa', reason: 'Doy fe', stamp_x: 0.5, stamp_y: 0.25 }, LETTER, 3);
     expect(value(rows, 'signatureLevel')).toBe('T');
     expect(value(rows, 'webTsa')).toBe('http://tsa');
     expect(value(rows, 'signatureReason')).toBe('Doy fe');

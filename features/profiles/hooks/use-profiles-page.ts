@@ -1,7 +1,10 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
+import { useGetTestTemplatePdfs } from '@/features/systems/hooks/use-get-test-template-pdfs';
 import { pagesSummary, positionSummary } from '../lib/profile-options';
+import { sampleTemplateFor } from '../lib/sgd-presets';
+import { stampBox } from '../lib/stamp-box';
 import { profileStampStyle, STAMP_STYLE_LABELS } from '../lib/stamp-style';
 import type { EditorTarget, ProfileRow, SigningProfile, UseProfilesPageResult } from '../types';
 import { useDeleteProfile } from './use-delete-profile';
@@ -16,10 +19,19 @@ export const useProfilesPage = (): UseProfilesPageResult => {
   const { remove } = useDeleteProfile();
   const [editor, setEditor] = useState<EditorTarget>(null);
   const [deleting, setDeleting] = useState<SigningProfile | null>(null);
+  const [presetsOpen, setPresetsOpen] = useState(false);
 
   const ownerList = useMemo(() => owners.data?.keys ?? [], [owners.data]);
+  // Each template the listed profiles were made for, fetched once for the thumbnails
+  const templateIds = useMemo(() => [...new Set((profiles.data?.profiles ?? []).map((p) => sampleTemplateFor(p.name)).filter((t): t is string => !!t))].sort(), [profiles.data]);
+  const pdfs = useGetTestTemplatePdfs(templateIds);
   const rows = useMemo((): ProfileRow[] => {
     const names = new Map(ownerList.map((k) => [k.id, k.name]));
+    const thumbFor = (profile: SigningProfile): ProfileRow['thumb'] => {
+      const template = sampleTemplateFor(profile.name);
+      const pdf = template ? pdfs[template] : undefined;
+      return { bytes: pdf?.status === 'ready' ? pdf.bytes : null, loading: !!template && (!pdf || pdf.status === 'loading'), box: stampBox(profile) };
+    };
     return (profiles.data?.profiles ?? []).map((profile) => ({
       profile,
       owner: profile.key_id ? (names.get(profile.key_id) ?? profile.key_id) : null,
@@ -27,8 +39,9 @@ export const useProfilesPage = (): UseProfilesPageResult => {
       kind: STAMP_STYLE_LABELS[profileStampStyle(profile)],
       pages: pagesSummary(profile),
       position: positionSummary(profile),
+      thumb: thumbFor(profile),
     }));
-  }, [profiles.data, ownerList]);
+  }, [profiles.data, ownerList, pdfs]);
 
   const { reload } = profiles;
   const confirmDelete = useCallback(async (): Promise<string | null> => {
@@ -55,5 +68,8 @@ export const useProfilesPage = (): UseProfilesPageResult => {
     deleting,
     askDelete: setDeleting,
     confirmDelete,
+    profiles: profiles.data?.profiles ?? [],
+    presetsOpen,
+    setPresetsOpen,
   };
 };

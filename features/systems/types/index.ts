@@ -566,10 +566,13 @@ export interface SystemLogoCardProps {
 }
 
 export interface SystemProfilesProps {
+  apiKey: ApiKeyDetail;
   rows: SystemProfileRow[];
   loading: boolean;
   loaded: boolean;
   error: ApiFailure | null;
+  // After creating the SGD profiles
+  onCreated: () => void;
 }
 
 export interface TestResultThumbProps {

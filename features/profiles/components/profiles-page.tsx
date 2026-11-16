@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, Pencil, Plus, RefreshCcw, Trash2 } from 'lucide-react';
+import { FileStack, Loader2, Pencil, Plus, RefreshCcw, Trash2 } from 'lucide-react';
 import type { JSX } from 'react';
 import { ApiErrorAlert } from '@/components/layout/api-error-alert';
 import { PageHeader } from '@/components/layout/page-header';
@@ -12,6 +12,8 @@ import { EmptyRow, Table, Td, Th, THead, Tr } from '@/components/ui/table';
 import { formatDateTime } from '@/lib/format';
 import { useProfilesPage } from '../hooks/use-profiles-page';
 import { ProfileEditorDialog } from './profile-editor-dialog';
+import { ProfileThumbnail } from './profile-thumbnail';
+import { SgdPresetsDialog } from './sgd-presets-dialog';
 
 // /profile: signing profiles, global or per system
 export const ProfilesPage = (): JSX.Element => {
@@ -26,6 +28,9 @@ export const ProfilesPage = (): JSX.Element => {
           <>
             <Button variant="outline" size="sm" className="gap-1.5" onClick={page.reload} disabled={page.loading}>
               <RefreshCcw size={14} className={page.loading ? 'animate-spin' : undefined} /> Actualizar
+            </Button>
+            <Button variant="outline" size="sm" className="gap-1.5" onClick={(): void => page.setPresetsOpen(true)}>
+              <FileStack size={14} /> Perfiles del SGD
             </Button>
             <Button size="sm" className="gap-1.5" onClick={page.openCreate}>
               <Plus size={14} /> Nuevo perfil
@@ -54,6 +59,7 @@ export const ProfilesPage = (): JSX.Element => {
       <Table>
         <THead>
           <tr>
+            <Th className="w-20">Vista</Th>
             <Th>Perfil</Th>
             <Th>Sistema</Th>
             <Th>Tipo</Th>
@@ -66,14 +72,31 @@ export const ProfilesPage = (): JSX.Element => {
         </THead>
         <tbody>
           {page.initialLoading ? (
-            <EmptyRow colSpan={8}>
+            <EmptyRow colSpan={9}>
               <Loader2 size={18} className="mx-auto animate-spin text-brand" />
             </EmptyRow>
           ) : page.rows.length === 0 ? (
-            <EmptyRow colSpan={8}>No hay perfiles para este filtro.</EmptyRow>
+            <EmptyRow colSpan={9}>
+              <div className="mx-auto flex max-w-md flex-col items-center gap-3 py-4">
+                <FileStack size={28} className="text-muted-foreground/60" />
+                <p className="font-medium text-foreground">No hay perfiles para este filtro</p>
+                <p className="text-xs text-muted-foreground">Crea los perfiles listos para las plantillas del SGD (oficio, memorándum, informe…, visto bueno y recibido) o uno desde cero.</p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Button size="sm" className="gap-1.5" onClick={(): void => page.setPresetsOpen(true)}>
+                    <FileStack size={14} /> Crear perfiles del SGD
+                  </Button>
+                  <Button size="sm" variant="outline" className="gap-1.5" onClick={page.openCreate}>
+                    <Plus size={14} /> Perfil en blanco
+                  </Button>
+                </div>
+              </div>
+            </EmptyRow>
           ) : (
-            page.rows.map(({ profile: p, owner, ownerKnown, kind, pages, position }) => (
-              <Tr key={p.id}>
+            page.rows.map(({ profile: p, owner, ownerKnown, kind, pages, position, thumb }) => (
+              <Tr key={p.id} className="cursor-pointer" onClick={(): void => page.openEdit(p)}>
+                <Td>
+                  <ProfileThumbnail bytes={thumb.bytes} loading={thumb.loading} box={thumb.box} label={p.name} />
+                </Td>
                 <Td>
                   <p className="font-semibold">{p.name}</p>
                   {p.reason && <p className="max-w-56 truncate text-[11px] text-muted-foreground">{p.reason}</p>}
@@ -87,7 +110,7 @@ export const ProfilesPage = (): JSX.Element => {
                 <Td className="font-mono text-xs whitespace-nowrap">{position}</Td>
                 <Td className="text-xs whitespace-nowrap">{formatDateTime(p.updated_at)}</Td>
                 <Td>
-                  <div className="flex justify-end gap-1">
+                  <div className="flex justify-end gap-1" onClick={(e): void => e.stopPropagation()}>
                     <Button variant="ghost" size="icon" className="size-8" title="Editar" onClick={(): void => page.openEdit(p)}>
                       <Pencil size={14} />
                     </Button>
@@ -103,6 +126,7 @@ export const ProfilesPage = (): JSX.Element => {
       </Table>
       {page.total !== null && <p className="mt-2 text-xs text-muted-foreground">{page.total} perfil(es).</p>}
 
+      {page.presetsOpen && <SgdPresetsDialog open onOpenChange={page.setPresetsOpen} owners={page.owners} existing={page.profiles} defaultKeyId={page.scope && page.scope !== 'global' ? page.scope : null} onCreated={page.reload} />}
       <ProfileEditorDialog target={page.editor} owners={page.owners} onClose={page.closeEditor} onSaved={page.reload} />
       <ConfirmDialog
         open={!!page.deleting}

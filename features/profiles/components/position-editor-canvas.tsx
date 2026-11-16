@@ -23,7 +23,7 @@ const local = (e: PointerEvent<HTMLDivElement>): [number, number] => {
 };
 
 // Places the stamp over a sample PDF (or a blank A4) with a click or a drag; client-only (see position-editor.tsx)
-export const PositionEditorCanvas = ({ value, onChange, vistoBueno, onPageSize }: PositionEditorProps): JSX.Element => {
+export const PositionEditorCanvas = ({ value, onChange, vistoBueno, onPageSize, initialTemplate }: PositionEditorProps): JSX.Element => {
   const [pdf, setPdf] = useState<{ name: string; bytes: Uint8Array } | null>(null);
   const [numPages, setNumPages] = useState(0);
   const [pageNumber, setPageNumber] = useState(1);
@@ -31,7 +31,8 @@ export const PositionEditorCanvas = ({ value, onChange, vistoBueno, onPageSize }
   const [width, setWidth] = useState(0);
   const boxRef = useRef<HTMLDivElement>(null);
   const samples = useSampleTemplates();
-  const [sampleId, setSampleId] = useState('');
+  // Starts on the profile's template when it has one (loaded by the effect below)
+  const [sampleId, setSampleId] = useState(initialTemplate ?? '');
   const placement = useStampPlacement(value, onChange, vistoBueno, page, width);
   const { stamp, shown, isDefault, rendered, scale } = placement;
   // pdf.js detaches the buffer it receives: it gets its own copy, stable while the bytes don't change
@@ -48,6 +49,22 @@ export const PositionEditorCanvas = ({ value, onChange, vistoBueno, onPageSize }
   }, []);
 
   useEffect(() => onPageSize?.(page, numPages), [page, numPages, onPageSize]);
+
+  // Opens on the profile's own template once (later picks are the user's)
+  const { load } = samples;
+  useEffect(() => {
+    if (!initialTemplate) return;
+    let active = true;
+    void load(initialTemplate).then((picked): void => {
+      if (!active) return;
+      if (!picked) return setSampleId('');
+      setPdf({ name: picked.name, bytes: picked.bytes });
+      setPageNumber(1);
+    });
+    return (): void => {
+      active = false;
+    };
+  }, [initialTemplate, load]);
 
   const choosePdf = async (given?: PickedFile): Promise<void> => {
     const picked = given ?? (await pickPdf().catch(() => null));
@@ -123,10 +140,7 @@ export const PositionEditorCanvas = ({ value, onChange, vistoBueno, onPageSize }
             </Document>
           )}
           {width > 0 && (
-            <div
-              className={cn('absolute flex items-center justify-center rounded-sm border-2 text-[10px] font-bold', isDefault ? 'pointer-events-none border-dashed border-brand/50 bg-brand-soft text-brand/60' : 'cursor-move border-brand bg-brand-soft text-brand shadow-md')}
-              style={{ left: shown.x * rendered.w, top: shown.y * rendered.h, width: stamp.w * scale, height: stamp.h * scale }}
-            >
+            <div className={cn('absolute flex items-center justify-center rounded-sm border-2 text-[10px] font-bold', isDefault ? 'pointer-events-none border-dashed border-brand/50 bg-brand-soft text-brand/60' : 'cursor-move border-brand bg-brand-soft text-brand shadow-md')} style={{ left: shown.x * rendered.w, top: shown.y * rendered.h, width: stamp.w * scale, height: stamp.h * scale }}>
               {isDefault ? 'Por defecto' : vistoBueno ? 'V°B°' : 'Firma'}
             </div>
           )}

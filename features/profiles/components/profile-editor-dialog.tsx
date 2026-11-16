@@ -8,6 +8,7 @@ import { useProfileEditor } from '../hooks/use-profile-editor';
 import { stampKindOf } from '../lib/stamp-style';
 import type { ProfileEditorDialogProps } from '../types';
 import { FirmaPeruPanel } from './firma-peru-panel';
+import { sampleTemplateFor } from '../lib/sgd-presets';
 import { PositionEditor } from './position-editor';
 import { ProfileFields } from './profile-fields';
 
@@ -44,7 +45,7 @@ export const ProfileEditorDialog = ({ target, owners, onClose, onSaved }: Profil
             </div>
             <div className="space-y-2">
               <p className="text-xs font-semibold text-foreground/80">Posición del sello (positionx / positiony)</p>
-              <PositionEditor value={{ x: form.stamp_x, y: form.stamp_y }} onChange={({ x, y }): void => editor.patch({ stamp_x: x, stamp_y: y })} vistoBueno={stampKindOf(form.stamp_style) === 'visto_bueno'} onPageSize={editor.onPageSize} />
+              <PositionEditor value={{ x: form.stamp_x, y: form.stamp_y }} onChange={({ x, y }): void => editor.patch({ stamp_x: x, stamp_y: y })} vistoBueno={stampKindOf(form.stamp_style) === 'visto_bueno'} onPageSize={editor.onPageSize} initialTemplate={target && 'profile' in target ? sampleTemplateFor(target.profile.name) : null} />
               {(errors.stamp_x || errors.stamp_y) && <p className="text-[11px] text-destructive">{errors.stamp_x ?? errors.stamp_y}</p>}
             </div>
           </div>

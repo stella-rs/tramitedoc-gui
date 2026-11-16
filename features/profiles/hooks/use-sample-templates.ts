@@ -21,7 +21,8 @@ export const useSampleTemplates = (): UseSampleTemplatesResult => {
     const result = await getTestTemplatePdfAction(id);
     setLoadingId(null);
     if (!result.ok) {
-      setError(result.message);
+      // 404: the running API was built before this template was bundled (it compiles them in)
+      setError(result.status === 404 ? `la API en ejecución no incluye «${id}». Reinicia tramitedoc-api para cargar las plantillas nuevas.` : result.message);
       return null;
     }
     return { name: result.data.filename, bytes: base64ToBytes(result.data.pdf_base64), path: null };

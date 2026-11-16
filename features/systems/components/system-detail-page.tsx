@@ -68,7 +68,7 @@ export const SystemDetailPage = (): JSX.Element => {
           <SystemTests apiKey={key} profiles={page.profiles} />
         </TabsContent>
         <TabsContent value="perfiles">
-          <SystemProfiles rows={page.profileRows} loading={page.profiles.loading} loaded={!!page.profiles.data} error={page.profiles.error} />
+          <SystemProfiles apiKey={key} rows={page.profileRows} loading={page.profiles.loading} loaded={!!page.profiles.data} error={page.profiles.error} onCreated={page.profiles.reload} />
         </TabsContent>
       </Tabs>
 
