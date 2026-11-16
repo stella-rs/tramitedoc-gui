@@ -1,8 +1,7 @@
-import type { LucideIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { ActionQueryState } from '@/hooks/types';
 import type { AgentInfo } from '@/features/agent/types';
-import type { AuditPage } from '@/features/audit/types';
+import type { AuditEntry, AuditPage } from '@/features/audit/types';
 
 // GET /api/health (public)
 export interface Health {
@@ -36,27 +35,80 @@ export interface HomeProfileList {
   total: number;
 }
 
+// The fields of a stored certificate the home counts read
+export interface HomeCertificate {
+  id: string;
+  is_active: boolean;
+  not_before: string;
+  not_after: string;
+}
+
+// GET /api/admin/certificates
+export interface HomeCertificateList {
+  certificates: HomeCertificate[];
+  total: number;
+}
+
+// Overall platform state shown in the hero
+export type PlatformState = 'checking' | 'ok' | 'degraded' | 'down';
+
+// One onboarding checklist item
+export interface SetupStep {
+  id: string;
+  title: string;
+  detail: string;
+  to: string;
+  done: boolean;
+}
+
 export interface UseHomePageResult {
   apiUrl: string;
   agentInfo: AgentInfo;
   health: ActionQueryState<Health>;
   keys: ActionQueryState<HomeKeyList>;
   profiles: ActionQueryState<HomeProfileList>;
+  certificates: ActionQueryState<HomeCertificateList>;
   audit: ActionQueryState<AuditPage>;
+  platform: PlatformState;
   activeKeys: number;
   globalProfiles: number;
-  recentCount: number;
+  validCertificates: number;
+  expiringCertificates: number;
+  recent: AuditEntry[];
   failures: number;
-  lastSignatureAt: string | null;
+  successRate: number | null;
+  steps: SetupStep[];
+}
+
+export interface HomeIconProps {
+  size?: number;
+  className?: string;
 }
 
 export interface StatCardProps {
-  icon: LucideIcon;
+  icon: ComponentType<HomeIconProps>;
   title: string;
   to?: string;
-  children: ReactNode;
+  loading?: boolean;
+  value: ReactNode;
+  children?: ReactNode;
 }
 
-export interface StatTextProps {
-  children: ReactNode;
+export interface ServiceRowProps {
+  icon: ComponentType<HomeIconProps>;
+  name: string;
+  state: 'checking' | 'ok' | 'off' | 'error';
+  label: string;
+  detail: ReactNode;
+  to?: string;
 }
+
+export interface RecentActivityProps {
+  entries: AuditEntry[];
+  loading: boolean;
+}
+
+export interface SetupChecklistProps {
+  steps: SetupStep[];
+}
+

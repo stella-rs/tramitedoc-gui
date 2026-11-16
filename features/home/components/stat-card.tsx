@@ -1,18 +1,23 @@
+import { ArrowUpRight, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import type { JSX } from 'react';
 import type { StatCardProps } from '../types';
 
-// Home tile: icon, title and figures; links to its section when `to` is set
-export const StatCard = ({ icon: Icon, title, to, children }: StatCardProps): JSX.Element => {
+// Home metric tile: icon, label, big figure and a caption; links to its section when `to` is set
+export const StatCard = ({ icon: Icon, title, to, loading, value, children }: StatCardProps): JSX.Element => {
   const body = (
-    <div className="group flex h-full flex-col gap-4 rounded-xl border bg-background p-5 transition-colors hover:border-brand">
-      <div className="flex items-center gap-3 text-sm text-muted-foreground transition-colors group-hover:text-brand">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-brand-soft text-brand">
-          <Icon aria-hidden="true" size={20} />
+    <div className="group relative flex h-full flex-col gap-5 rounded-xl border bg-background p-5 transition-colors hover:border-brand/60">
+      <div className="flex items-start justify-between gap-3">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+          <Icon size={22} />
         </span>
-        {title}
+        {to && <ArrowUpRight aria-hidden="true" size={16} className="text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand" />}
       </div>
-      <div className="space-y-1.5">{children}</div>
+      <div className="space-y-1.5">
+        <p className="text-sm text-muted-foreground">{title}</p>
+        <div className="text-3xl leading-none font-semibold tracking-tight tabular-nums">{loading ? <Loader2 size={22} className="animate-spin text-brand" /> : value}</div>
+        {children && <div className="pt-1 text-xs leading-5 text-muted-foreground">{children}</div>}
+      </div>
     </div>
   );
   return to ? (
