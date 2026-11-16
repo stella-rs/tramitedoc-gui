@@ -1,4 +1,10 @@
+/* Cascade order (Astryx + Tailwind v4): must come before any import that names a layer */
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+
 @import 'tailwindcss';
+/* Astryx design system; the theme CSS comes in through astryx-themes.ts */
+@import '@astryxdesign/core/reset.css';
+@import '@astryxdesign/core/astryx.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 

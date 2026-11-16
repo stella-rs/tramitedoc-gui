@@ -1,6 +1,8 @@
 'use client';
 
+import { Theme as AstryxTheme } from '@astryxdesign/core/theme';
 import { createContext, use, useCallback, useEffect, useMemo, useSyncExternalStore, type JSX } from 'react';
+import { defaultThemeSlug, themes } from '@/astryx-themes';
 import type { ResolvedTheme, Theme, ThemeContextValue, ThemeProviderProps } from './types';
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
@@ -39,7 +41,7 @@ const subscribeSystem = (callback: () => void): (() => void) => {
   return (): void => media.removeEventListener('change', callback);
 };
 
-// Holds the light/dark/system preference and keeps the <html> class in sync
+// Holds the light/dark/system preference, keeps the <html> class in sync and gives Astryx the same mode
 export const ThemeProvider = ({ children }: ThemeProviderProps): JSX.Element => {
   const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerTheme);
   const system = useSyncExternalStore(subscribeSystem, getSystemSnapshot, getServerSystem);
@@ -61,7 +63,13 @@ export const ThemeProvider = ({ children }: ThemeProviderProps): JSX.Element => 
 
   const value = useMemo(() => ({ theme, resolvedTheme, setTheme }), [theme, resolvedTheme, setTheme]);
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={value}>
+      <AstryxTheme theme={themes[defaultThemeSlug]} mode={resolvedTheme}>
+        {children}
+      </AstryxTheme>
+    </ThemeContext.Provider>
+  );
 };
 
 // Access to the current theme; must be used inside ThemeProvider

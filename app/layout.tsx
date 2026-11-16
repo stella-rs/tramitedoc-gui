@@ -1,8 +1,9 @@
+// First: globals.css declares the cascade-layer order the Astryx CSS relies on
+import './globals.css';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/geist-mono';
 import type { Metadata, Viewport } from 'next';
 import type { JSX, ReactNode } from 'react';
-import './globals.css';
 import { AppProviders } from '@/components/providers/providers';
 import { ThemeScript } from '@/components/providers/theme-script';
 

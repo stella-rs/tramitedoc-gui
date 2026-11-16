@@ -1,3 +1,6 @@
 # Dependencies allowed to run install scripts: Tauri's CLI ships a native binary, nothing else needs to build
 allowBuilds:
   '@tauri-apps/cli': true
+  # Their postinstalls only print a reminder to run `astryx init`
+  '@astryxdesign/core': false
+  '@astryxdesign/cli': false
