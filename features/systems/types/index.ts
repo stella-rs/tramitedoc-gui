@@ -1,3 +1,4 @@
+import type { PickedFile } from '@/lib/types';
 import type { FormEvent, ReactNode } from 'react';
 import type { ActionQueryState } from '@/hooks/types';
 import type { ApiFailure } from '@/lib/api/types';
@@ -350,7 +351,10 @@ export interface UseSystemLogosResult {
   outdated: boolean;
   error: ApiFailure | null;
   revoked: boolean;
-  upload: (kind: SystemLogoKind) => void;
+  // Opens the picker, or uploads `given` (a dropped PNG)
+  upload: (kind: SystemLogoKind, given?: PickedFile) => void;
+  // A drop that brought no usable file
+  reject: (kind: SystemLogoKind, message: string) => void;
   askDelete: (kind: SystemLogoKind) => void;
   deleting: LogoKindInfo | null;
   cancelDelete: () => void;
@@ -555,7 +559,9 @@ export interface SystemLogosProps {
 export interface SystemLogoCardProps {
   card: LogoCardData;
   disabled: boolean;
-  onUpload: () => void;
+  // Opens the picker, or uploads `given` (a dropped PNG)
+  onUpload: (given?: PickedFile) => void;
+  onReject: (message: string) => void;
   onDelete: () => void;
 }
 

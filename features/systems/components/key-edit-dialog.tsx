@@ -20,7 +20,7 @@ export const KeyEditDialog = ({ apiKey, onClose, onSaved }: KeyEditDialogProps):
             <DialogDescription>La API key en sí no cambia; solo sus datos.</DialogDescription>
           </DialogHeader>
           <Field label="Nombre del sistema" htmlFor="edit-name">
-            <Input id="edit-name" value={values.name} onChange={(e): void => setValues({ name: e.target.value })} />
+            <Input id="edit-name" placeholder="SGD, Numerador…" value={values.name} onChange={(e): void => setValues({ name: e.target.value })} />
           </Field>
           <Checkbox label="Validar dominios" description="Solo acepta certificados PFX descargados de los dominios permitidos de este sistema." checked={values.checkDomains} onChange={(e): void => setValues({ checkDomains: e.target.checked })} />
           <Checkbox label="Exige usuario de Zitadel" description="Toda firma debe traer el usuario (X-Signer-Token). Para sistemas que usan Zitadel; los de login propio la dejan desactivada." checked={values.requireSigner} onChange={(e): void => setValues({ requireSigner: e.target.checked })} />

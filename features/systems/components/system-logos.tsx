@@ -34,7 +34,7 @@ export const SystemLogos = ({ apiKey, logos }: SystemLogosProps): JSX.Element =>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {l.cards.map((card) => (
-            <SystemLogoCard key={card.kind} card={card} disabled={l.revoked || !l.loaded} onUpload={(): void => l.upload(card.kind)} onDelete={(): void => l.askDelete(card.kind)} />
+            <SystemLogoCard key={card.kind} card={card} disabled={l.revoked || !l.loaded} onUpload={(given): void => l.upload(card.kind, given)} onReject={(m): void => l.reject(card.kind, m)} onDelete={(): void => l.askDelete(card.kind)} />
           ))}
         </div>
       )}

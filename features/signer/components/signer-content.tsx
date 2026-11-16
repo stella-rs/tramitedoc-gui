@@ -40,6 +40,7 @@ export const SignerContent = ({ mode, view }: SignerContentProps): JSX.Element =
             {pdf.preparing ? <Loader2 size={14} className="animate-spin" /> : <FolderOpen size={14} />} Elegir PDF…
           </Button>
         )}
+        {!view.localPath && <p className="text-[11px] text-muted-foreground">…o arrastra el PDF a esta zona.</p>}
         {!IS_TAURI && !view.localPath && <p className="text-[11px] text-muted-foreground">En el navegador el agente guarda una copia del PDF en su carpeta de documentos (y la abre con el visor del sistema) para poder firmarla; el firmado queda al lado con el sufijo [F].</p>}
         <PDFViewer fileData={view.viewerBytes} className="flex-1" isPickingPosition={state.isPickingPos} onPagesLoaded={state.setPdfPageCount} stampSize={view.stampSize} onPositionSelected={view.handlePositionSelected} />
         {pdf.error && <p className="text-xs text-destructive">{pdf.error}</p>}

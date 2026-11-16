@@ -1,3 +1,4 @@
+import type { PickedFile } from '@/lib/types';
 import type { Dispatch, SetStateAction } from 'react';
 import type { CertError, Certificate, SignRequest } from '@/features/agent/types';
 
@@ -32,7 +33,10 @@ export interface UseAgentPdfResult {
   file: AgentPdf | null;
   preparing: boolean;
   error: string | null;
-  pick: () => Promise<AgentPdf | null>;
+  // Opens the picker, or uses `given` (a dropped file)
+  pick: (given?: PickedFile) => Promise<AgentPdf | null>;
+  // A drop that brought no usable file
+  reject: (message: string) => void;
   clear: () => void;
 }
 
@@ -133,7 +137,7 @@ export interface SignerViewModel {
   isFormValid: boolean;
   certList: CertificateListState;
   signLabel: string;
-  handlePickFile: () => Promise<void>;
+  handlePickFile: (given?: PickedFile) => Promise<void>;
   handleSave: () => Promise<void>;
   handleAccept: () => void;
   handlePositionSelected: (x: number, y: number) => void;

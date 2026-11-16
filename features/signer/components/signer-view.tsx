@@ -3,6 +3,7 @@
 import { CheckSquare, Download, FileCheck, FolderOpen } from 'lucide-react';
 import type { JSX } from 'react';
 import { Button } from '@/components/ui/button';
+import { FileDropZone } from '@/components/ui/file-drop-zone';
 import { useSignerView } from '../hooks/use-signer-view';
 import type { SignerViewProps } from '../types';
 import { PinModal } from './pin-modal';
@@ -28,9 +29,16 @@ export const SignerView = ({ mode }: SignerViewProps): JSX.Element => {
         )}
       </div>
 
-      <div className="min-h-0 flex-1 overflow-auto p-6">
+      <FileDropZone
+        extensions={['pdf']}
+        label="Suelta el PDF para firmarlo"
+        disabled={!view.isConnected || view.pdf.preparing || view.signingStatus === 'signing'}
+        onFiles={([file]): void => void view.handlePickFile(file)}
+        onReject={view.pdf.reject}
+        className="min-h-0 flex-1 overflow-auto p-6"
+      >
         <SignerContent mode={mode} view={view} />
-      </div>
+      </FileDropZone>
 
       <div className="flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/20 p-4 sm:flex-row sm:items-center sm:justify-end">
         {view.saveMessage && (

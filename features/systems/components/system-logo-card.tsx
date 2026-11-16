@@ -3,13 +3,14 @@ import { AlertCircle, ImageIcon, Loader2, Trash2, Upload } from 'lucide-react';
 import type { JSX } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { FileDropZone } from '@/components/ui/file-drop-zone';
 import { formatDateTime } from '@/lib/format';
 import { formatBytes } from '../lib/test-runs';
 import type { SystemLogoCardProps } from '../types';
 
 // One logo kind of the system: what it's for, its image (or an empty state), and replace/delete
-export const SystemLogoCard = ({ card, disabled, onUpload, onDelete }: SystemLogoCardProps): JSX.Element => (
-  <article className="flex flex-col gap-4 rounded-xl border bg-background p-5">
+export const SystemLogoCard = ({ card, disabled, onUpload, onReject, onDelete }: SystemLogoCardProps): JSX.Element => (
+  <FileDropZone extensions={['png']} label={`Suelta el PNG para «${card.label}»`} disabled={disabled || card.busy} onFiles={([file]): void => onUpload(file)} onReject={onReject} className="flex flex-col gap-4 rounded-xl border bg-background p-5">
     <div className="flex items-start justify-between gap-2">
       <div className="min-w-0 space-y-1">
         <h3 className="text-sm font-semibold">{card.label}</h3>
@@ -31,7 +32,7 @@ export const SystemLogoCard = ({ card, disabled, onUpload, onDelete }: SystemLog
       ) : (
         <span className="flex flex-col items-center gap-1 text-muted-foreground">
           <ImageIcon size={24} className="opacity-40" />
-          <span className="text-[11px]">Sin logo configurado</span>
+          <span className="text-[11px]">Sin logo · arrastra un PNG aquí</span>
         </span>
       )}
     </div>
@@ -48,7 +49,7 @@ export const SystemLogoCard = ({ card, disabled, onUpload, onDelete }: SystemLog
     )}
 
     <div className="mt-auto flex gap-2">
-      <Button variant="outline" size="sm" className="flex-1 gap-1.5" disabled={disabled || card.busy} onClick={onUpload}>
+      <Button variant="outline" size="sm" className="flex-1 gap-1.5" disabled={disabled || card.busy} onClick={(): void => onUpload()}>
         {card.busy ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />} {card.logo ? 'Reemplazar' : 'Subir PNG'}
       </Button>
       {card.logo && (
@@ -57,5 +58,5 @@ export const SystemLogoCard = ({ card, disabled, onUpload, onDelete }: SystemLog
         </Button>
       )}
     </div>
-  </article>
+  </FileDropZone>
 );

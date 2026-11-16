@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from 'react';
 import type { ActionQueryState } from '@/hooks/types';
 import { bytesToBase64 } from '@/lib/bytes';
 import { pickFile } from '@/lib/pick-pdf';
+import type { PickedFile } from '@/lib/types';
 import { LOGO_KINDS, logoImageKey, logoKindInfo, validateLogoFile } from '../lib/logos';
 import type { ApiKey, LogoCardData, SystemLogoKind, SystemLogoList, UseSystemLogosResult } from '../types';
 import { useDeleteLogo } from './use-delete-logo';
@@ -23,11 +24,11 @@ export const useSystemLogos = (apiKey: ApiKey, query: ActionQueryState<SystemLog
 
   const setError = (kind: SystemLogoKind, error: string | null): void => setErrors((cur) => ({ ...cur, [kind]: error ?? undefined }));
 
-  const pickAndUpload = async (kind: SystemLogoKind): Promise<void> => {
+  const pickAndUpload = async (kind: SystemLogoKind, given?: PickedFile): Promise<void> => {
     setError(kind, null);
     let picked;
     try {
-      picked = await pickFile(['png'], 'Imagen PNG');
+      picked = given ?? (await pickFile(['png'], 'Imagen PNG'));
     } catch (err) {
       setError(kind, err instanceof Error ? err.message : 'No se pudo leer el archivo.');
       return;
@@ -66,7 +67,8 @@ export const useSystemLogos = (apiKey: ApiKey, query: ActionQueryState<SystemLog
     outdated,
     error: outdated ? null : query.error,
     revoked: !apiKey.is_active,
-    upload: (kind: SystemLogoKind): void => void pickAndUpload(kind),
+    upload: (kind: SystemLogoKind, given?: PickedFile): void => void pickAndUpload(kind, given),
+    reject: (kind: SystemLogoKind, message: string): void => setError(kind, message),
     askDelete: setDeleting,
     deleting: deleting ? logoKindInfo(deleting) : null,
     cancelDelete: (): void => setDeleting(null),

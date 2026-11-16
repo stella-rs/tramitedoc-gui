@@ -5,6 +5,7 @@ import { useAgentWebSocket } from '@/features/agent/hooks/use-agent-websocket';
 import { base64ToBytes } from '@/lib/bytes';
 import { IS_TAURI } from '@/lib/env';
 import { saveFile } from '@/lib/save-file';
+import type { PickedFile } from '@/lib/types';
 import { BUTTON_LABEL, STAMP_SIZE } from '../lib/signer-options';
 import type { SaveMessage, SignerMode, SignerViewModel } from '../types';
 import { useAgentPdf } from './use-agent-pdf';
@@ -43,8 +44,8 @@ export const useSignerView = (mode: SignerMode): SignerViewModel => {
     }
   };
 
-  const handlePickFile = async (): Promise<void> => {
-    const picked = await pdf.pick();
+  const handlePickFile = async (given?: PickedFile): Promise<void> => {
+    const picked = await pdf.pick(given);
     if (!picked) return;
     state.resetState();
     resetSigningStatus();
