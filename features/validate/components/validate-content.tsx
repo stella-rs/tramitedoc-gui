@@ -23,7 +23,7 @@ export const ValidateContent = ({ view }: ValidateContentProps): JSX.Element => 
     return (
       <ValidateCentered>
         <FileSearch size={48} className="text-muted-foreground opacity-40" />
-        <p className="text-sm text-muted-foreground">Elige un PDF para revisar sus firmas digitales.</p>
+        <p className="text-sm text-muted-foreground">Elige o arrastra aquí un PDF para revisar sus firmas digitales.</p>
         <Button variant="outline" size="sm" className="gap-2" onClick={(): void => void view.handlePickFile()}>
           <FolderOpen size={14} /> Elegir PDF…
         </Button>

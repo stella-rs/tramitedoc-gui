@@ -26,7 +26,7 @@ export const ProfileFields = ({ value, onChange, errors, owners }: ProfileFields
           </Select>
         </Field>
         <Field label="Nombre del perfil" htmlFor="pf-name" error={errors.name}>
-          <Input id="pf-name" value={value.name} onChange={(e): void => onChange({ name: e.target.value })} aria-invalid={!!errors.name} />
+          <Input id="pf-name" placeholder="Ej.: Firma de Gerencia" value={value.name} onChange={(e): void => onChange({ name: e.target.value })} aria-invalid={!!errors.name} />
         </Field>
       </div>
 
@@ -57,7 +57,7 @@ export const ProfileFields = ({ value, onChange, errors, owners }: ProfileFields
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Field label="Motivo (signatureReason)" htmlFor="pf-reason" className="sm:col-span-3">
-          <Input id="pf-reason" list="pf-reasons" value={value.reason} onChange={(e): void => onChange({ reason: e.target.value })} />
+          <Input id="pf-reason" list="pf-reasons" placeholder="Ej.: Soy el autor del documento" value={value.reason} onChange={(e): void => onChange({ reason: e.target.value })} />
           <datalist id="pf-reasons">
             {REASON_SUGGESTIONS.map((m) => (
               <option key={m} value={m} />
@@ -65,10 +65,10 @@ export const ProfileFields = ({ value, onChange, errors, owners }: ProfileFields
           </datalist>
         </Field>
         <Field label="Cargo (role)" htmlFor="pf-cargo" className="sm:col-span-2">
-          <Input id="pf-cargo" value={value.cargo} onChange={(e): void => onChange({ cargo: e.target.value })} />
+          <Input id="pf-cargo" placeholder="Ej.: Gerente General" value={value.cargo} onChange={(e): void => onChange({ cargo: e.target.value })} />
         </Field>
         <Field label="Lugar" htmlFor="pf-lugar">
-          <Input id="pf-lugar" value={value.lugar} onChange={(e): void => onChange({ lugar: e.target.value })} />
+          <Input id="pf-lugar" placeholder="Ej.: Lima, Perú" value={value.lugar} onChange={(e): void => onChange({ lugar: e.target.value })} />
         </Field>
       </div>
 
@@ -84,7 +84,7 @@ export const ProfileFields = ({ value, onChange, errors, owners }: ProfileFields
         </Field>
         {value.page_mode === 'list' && (
           <Field label="Lista de páginas" htmlFor="pf-pages" error={pages.error ?? errors.pages} hint="Ej.: 1, 3, 5-7">
-            <Input id="pf-pages" value={pages.text} onChange={(e): void => pages.change(e.target.value)} aria-invalid={!!(pages.error ?? errors.pages)} />
+            <Input id="pf-pages" placeholder="1, 3, 5-7" value={pages.text} onChange={(e): void => pages.change(e.target.value)} aria-invalid={!!(pages.error ?? errors.pages)} />
           </Field>
         )}
       </div>

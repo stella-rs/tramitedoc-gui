@@ -3,6 +3,7 @@
 import { FileSearch, FolderOpen } from 'lucide-react';
 import type { JSX } from 'react';
 import { Button } from '@/components/ui/button';
+import { FileDropZone } from '@/components/ui/file-drop-zone';
 import { useValidateView } from '../hooks/use-validate-view';
 import { ValidateContent } from './validate-content';
 
@@ -26,10 +27,21 @@ export const ValidateView = (): JSX.Element => {
           </Button>
         )}
       </div>
-      <div className="min-h-0 flex-1 overflow-auto p-6">
+      <FileDropZone
+        extensions={['pdf']}
+        label="Suelta el PDF para validar sus firmas"
+        disabled={!view.isConnected || view.pdf.preparing || view.validateStatus === 'validating'}
+        onFiles={([file]): void => void view.handlePickFile(file)}
+        onReject={view.pdf.reject}
+        className="min-h-0 flex-1 overflow-auto p-6"
+      >
+        {view.pdf.error && (
+          <p role="alert" className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-center text-xs text-destructive">
+            {view.pdf.error}
+          </p>
+        )}
         <ValidateContent view={view} />
-        {view.pdf.error && <p className="mt-4 text-center text-xs text-destructive">{view.pdf.error}</p>}
-      </div>
+      </FileDropZone>
     </div>
   );
 };

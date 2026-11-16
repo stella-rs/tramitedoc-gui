@@ -1,3 +1,4 @@
+import type { PickedFile } from '@/lib/types';
 import type { ReactNode } from 'react';
 import type { UseAgentPdfResult } from '@/features/signer/types';
 import type { ValidateResponse, ValidateStatus, ValidatedSignature } from '@/features/agent/types';
@@ -12,7 +13,7 @@ export interface ValidateViewModel {
   validateResponse: ValidateResponse | null;
   signatures: ValidatedSignature[];
   overallValid: boolean;
-  handlePickFile: () => Promise<void>;
+  handlePickFile: (given?: PickedFile) => Promise<void>;
 }
 
 export interface ValidateContentProps {

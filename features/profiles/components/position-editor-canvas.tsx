@@ -6,7 +6,9 @@ import { useEffect, useMemo, useRef, useState, type JSX, type PointerEvent } fro
 import { Document, Page } from 'react-pdf';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/form';
+import { FileDropZone } from '@/components/ui/file-drop-zone';
 import { pickPdf } from '@/lib/pick-pdf';
+import type { PickedFile } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { useStampPlacement } from '../hooks/use-stamp-placement';
 import { A4 } from '../lib/stamp-math';
@@ -44,8 +46,8 @@ export const PositionEditorCanvas = ({ value, onChange, vistoBueno, onPageSize }
 
   useEffect(() => onPageSize?.(page, numPages), [page, numPages, onPageSize]);
 
-  const choosePdf = async (): Promise<void> => {
-    const picked = await pickPdf().catch(() => null);
+  const choosePdf = async (given?: PickedFile): Promise<void> => {
+    const picked = given ?? (await pickPdf().catch(() => null));
     if (!picked) return;
     setPdf({ name: picked.name, bytes: picked.bytes });
     setPageNumber(1);
@@ -54,7 +56,7 @@ export const PositionEditorCanvas = ({ value, onChange, vistoBueno, onPageSize }
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={choosePdf}>
+        <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={(): void => void choosePdf()}>
           <FileUp size={14} /> {pdf ? 'Cambiar PDF de muestra' : 'Cargar PDF de muestra'}
         </Button>
         {numPages > 1 && (
@@ -69,10 +71,10 @@ export const PositionEditorCanvas = ({ value, onChange, vistoBueno, onPageSize }
         <Button type="button" variant="ghost" size="sm" className="gap-1.5" disabled={isDefault} onClick={(): void => onChange({ x: 0, y: 0 })}>
           <RotateCcw size={14} /> Posición por defecto
         </Button>
-        <span className="truncate text-[11px] text-muted-foreground">{pdf ? pdf.name : 'Página A4 en blanco'}</span>
+        <span className="truncate text-[11px] text-muted-foreground">{pdf ? pdf.name : 'Página A4 en blanco · arrastra un PDF encima'}</span>
       </div>
 
-      <div className="rounded-lg bg-secondary p-3">
+      <FileDropZone extensions={['pdf']} label="Suelta un PDF de muestra" onFiles={([file]): void => void choosePdf(file)} className="rounded-lg bg-secondary p-3">
         <div
           ref={boxRef}
           className="relative mx-auto cursor-crosshair touch-none bg-white shadow-lg select-none"
@@ -100,7 +102,7 @@ export const PositionEditorCanvas = ({ value, onChange, vistoBueno, onPageSize }
             </div>
           )}
         </div>
-      </div>
+      </FileDropZone>
 
       <PositionReadout value={value} page={page} stamp={stamp} />
     </div>
