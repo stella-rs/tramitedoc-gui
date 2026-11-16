@@ -1,0 +1,203 @@
+import type { ApiFailure } from '@/lib/api/types';
+import type { ActionQueryState } from '@/hooks/types';
+
+export type SignatureLevel = 'B' | 'T' | 'LT';
+export type PageMode = 'first' | 'last' | 'all' | 'list';
+// Stamp design the API draws, each with its own system logo
+export type StampStyle = 'firma' | 'visto_bueno' | 'solo_logo' | 'recibido';
+
+// As tramitedoc-api returns it (GET /api/admin/profiles)
+export interface SigningProfile {
+  id: string;
+  // null = global profile (every system can use it)
+  key_id: string | null;
+  name: string;
+  signature_level: SignatureLevel;
+  tsa_url: string;
+  reason: string;
+  cargo: string;
+  lugar: string;
+  page_mode: PageMode;
+  pages: number[];
+  // Top-left corner of the stamp, fraction of the width (0 = default)
+  stamp_x: number;
+  // Top-left corner of the stamp, fraction of the height from the top (0 = default)
+  stamp_y: number;
+  // Mirrors stamp_style === 'visto_bueno'
+  visto_bueno: boolean;
+  // Absent in an older API: derive it from visto_bueno (profileStampStyle)
+  stamp_style?: StampStyle;
+  logo_url: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export type ProfileInput = Omit<SigningProfile, 'id' | 'created_at' | 'updated_at' | 'stamp_style'> & { stamp_style: StampStyle };
+export type ProfileUpdate = Partial<ProfileInput>;
+
+export interface ProfileList {
+  profiles: SigningProfile[];
+  total: number;
+}
+
+// List filter: a key id, "global", or every profile (undefined)
+export type ProfileScope = string | undefined;
+
+// A system (API key) as the profiles module needs it: owner select and names in the table
+export interface ProfileOwner {
+  id: string;
+  name: string;
+  is_active: boolean;
+}
+
+export interface ProfileOwnerList {
+  keys: ProfileOwner[];
+  total: number;
+}
+
+export type ProfileErrors = Partial<Record<keyof ProfileInput, string>>;
+
+// Stamp geometry: points (1/72") or pixels, and page fractions with a top-left origin
+export interface Size {
+  w: number;
+  h: number;
+}
+
+export interface Fraction {
+  x: number;
+  y: number;
+}
+
+export interface PdfRect {
+  llx: number;
+  lly: number;
+  urx: number;
+  ury: number;
+}
+
+export type StampKind = 'firma' | 'visto_bueno';
+
+// One row of the Firma Perú equivalence table
+export interface FirmaPeruRow {
+  param: string;
+  field: string;
+  value: string;
+  note?: string;
+}
+
+export interface UnsupportedParam {
+  param: string;
+  note: string;
+}
+
+// `profile` = edit; `{ keyId }` = create (with the system preselected)
+export type EditorTarget = { profile: SigningProfile } | { keyId: string | null } | null;
+
+// The page shown in the position editor, for the Firma Perú panel
+export interface EditorPage {
+  size: Size;
+  count: number;
+}
+
+// Hooks
+export type UseGetProfilesResult = ActionQueryState<ProfileList>;
+export type UseGetProfileOwnersResult = ActionQueryState<ProfileOwnerList>;
+
+export interface UseDeleteProfileResult {
+  // Resolves with an error message, or null when deleted
+  remove: (id: string) => Promise<string | null>;
+}
+
+export interface ProfileRow {
+  profile: SigningProfile;
+  // System name, or null for a global profile; the id when the system is unknown
+  owner: string | null;
+  ownerKnown: boolean;
+  kind: string;
+  pages: string;
+  position: string;
+}
+
+export interface UseProfilesPageResult {
+  // "" = all, "global" = globals only, uuid = one system
+  scope: string;
+  setScope: (scope: string) => void;
+  owners: ProfileOwner[];
+  rows: ProfileRow[];
+  total: number | null;
+  loading: boolean;
+  initialLoading: boolean;
+  error: ApiFailure | null;
+  reload: () => void;
+  editor: EditorTarget;
+  openCreate: () => void;
+  openEdit: (profile: SigningProfile) => void;
+  closeEditor: () => void;
+  deleting: SigningProfile | null;
+  askDelete: (profile: SigningProfile | null) => void;
+  confirmDelete: () => Promise<string | null>;
+}
+
+export interface UseProfileEditorResult {
+  form: ProfileInput;
+  errors: ProfileErrors;
+  error: string | null;
+  busy: boolean;
+  editing: SigningProfile | null;
+  page: EditorPage;
+  firmaPeru: FirmaPeruRow[];
+  patch: (patch: Partial<ProfileInput>) => void;
+  onPageSize: (size: Size, count: number) => void;
+  submit: () => Promise<void>;
+}
+
+export interface UsePagesFieldResult {
+  text: string;
+  error: string | null;
+  change: (text: string) => void;
+}
+
+export interface UseStampPlacementResult {
+  stamp: Size;
+  shown: Fraction;
+  isDefault: boolean;
+  rendered: Size;
+  scale: number;
+  // Pointer down at (px, py) on the rendered page: starts a drag or places the stamp
+  start: (px: number, py: number) => void;
+  move: (px: number, py: number) => void;
+  end: () => void;
+}
+
+// Components
+export interface ProfileEditorDialogProps {
+  target: EditorTarget;
+  owners: ProfileOwner[];
+  onClose: () => void;
+  onSaved: () => void;
+}
+
+export interface ProfileFieldsProps {
+  value: ProfileInput;
+  onChange: (patch: Partial<ProfileInput>) => void;
+  errors: ProfileErrors;
+  owners: ProfileOwner[];
+}
+
+export interface FirmaPeruPanelProps {
+  rows: FirmaPeruRow[];
+}
+
+export interface PositionEditorProps {
+  value: Fraction;
+  onChange: (value: Fraction) => void;
+  vistoBueno: boolean;
+  // Size of the page shown (for the Firma Perú panel)
+  onPageSize?: (size: Size, pageCount: number) => void;
+}
+
+export interface PositionReadoutProps {
+  value: Fraction;
+  page: Size;
+  stamp: Size;
+}
