@@ -1,3 +1,5 @@
+import type { PickedFile } from '@/lib/types';
+import type { TestTemplate } from '@/features/systems/types';
 import type { ApiFailure } from '@/lib/api/types';
 import type { ActionQueryState } from '@/hooks/types';
 
@@ -186,6 +188,22 @@ export interface ProfileFieldsProps {
 
 export interface FirmaPeruPanelProps {
   rows: FirmaPeruRow[];
+}
+
+// Sample PDFs offered by the position editor, by origin
+export interface SampleTemplateGroup {
+  label: string;
+  templates: TestTemplate[];
+}
+
+export interface UseSampleTemplatesResult {
+  groups: SampleTemplateGroup[];
+  // False when the API can't list them (no admin access, older API)
+  available: boolean;
+  loadingId: string | null;
+  error: string | null;
+  // The template's PDF as a picked file (null on failure)
+  load: (id: string) => Promise<PickedFile | null>;
 }
 
 export interface PositionEditorProps {

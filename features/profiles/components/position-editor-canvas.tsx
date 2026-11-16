@@ -10,6 +10,7 @@ import { FileDropZone } from '@/components/ui/file-drop-zone';
 import { pickPdf } from '@/lib/pick-pdf';
 import type { PickedFile } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { useSampleTemplates } from '../hooks/use-sample-templates';
 import { useStampPlacement } from '../hooks/use-stamp-placement';
 import { A4 } from '../lib/stamp-math';
 import type { PositionEditorProps, Size } from '../types';
@@ -29,6 +30,8 @@ export const PositionEditorCanvas = ({ value, onChange, vistoBueno, onPageSize }
   const [page, setPage] = useState<Size>(A4);
   const [width, setWidth] = useState(0);
   const boxRef = useRef<HTMLDivElement>(null);
+  const samples = useSampleTemplates();
+  const [sampleId, setSampleId] = useState('');
   const placement = useStampPlacement(value, onChange, vistoBueno, page, width);
   const { stamp, shown, isDefault, rendered, scale } = placement;
   // pdf.js detaches the buffer it receives: it gets its own copy, stable while the bytes don't change
@@ -49,6 +52,17 @@ export const PositionEditorCanvas = ({ value, onChange, vistoBueno, onPageSize }
   const choosePdf = async (given?: PickedFile): Promise<void> => {
     const picked = given ?? (await pickPdf().catch(() => null));
     if (!picked) return;
+    setSampleId('');
+    setPdf({ name: picked.name, bytes: picked.bytes });
+    setPageNumber(1);
+  };
+
+  // One of the API's templates (e.g. a real SGD oficio) as the sample
+  const chooseTemplate = async (id: string): Promise<void> => {
+    setSampleId(id);
+    if (!id) return;
+    const picked = await samples.load(id);
+    if (!picked) return setSampleId('');
     setPdf({ name: picked.name, bytes: picked.bytes });
     setPageNumber(1);
   };
@@ -59,6 +73,21 @@ export const PositionEditorCanvas = ({ value, onChange, vistoBueno, onPageSize }
         <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={(): void => void choosePdf()}>
           <FileUp size={14} /> {pdf ? 'Cambiar PDF de muestra' : 'Cargar PDF de muestra'}
         </Button>
+        {samples.available && (
+          <Select className="h-8 w-auto max-w-56 text-xs" aria-label="Plantilla de muestra" value={sampleId} disabled={samples.loadingId !== null} onChange={(e): void => void chooseTemplate(e.target.value)}>
+            <option value="">{samples.loadingId ? 'Cargando plantilla…' : 'Usar una plantilla…'}</option>
+            {samples.groups.map((g) => (
+              <optgroup key={g.label} label={g.label}>
+                {g.templates.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                    {t.pages > 1 ? ` (${t.pages} pág.)` : ''}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </Select>
+        )}
         {numPages > 1 && (
           <Select className="h-8 w-auto text-xs" value={pageNumber} onChange={(e): void => setPageNumber(Number(e.target.value))}>
             {Array.from({ length: numPages }, (_, i) => (
@@ -103,6 +132,8 @@ export const PositionEditorCanvas = ({ value, onChange, vistoBueno, onPageSize }
           )}
         </div>
       </FileDropZone>
+
+      {samples.error && <p className="text-xs text-destructive">No se pudo cargar la plantilla: {samples.error}</p>}
 
       <PositionReadout value={value} page={page} stamp={stamp} />
     </div>
