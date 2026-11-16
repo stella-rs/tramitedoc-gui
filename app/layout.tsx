@@ -1,0 +1,48 @@
+import '@fontsource-variable/inter';
+import '@fontsource-variable/geist-mono';
+import type { Metadata, Viewport } from 'next';
+import type { JSX, ReactNode } from 'react';
+import './globals.css';
+import { AppProviders } from '@/components/providers/providers';
+import { ThemeScript } from '@/components/providers/theme-script';
+
+export const metadata: Metadata = {
+  title: { default: 'Tramitedoc · Consola', template: '%s · Tramitedoc' },
+  description: 'Consola de administración de Tramitedoc y firma con el agente local.',
+  applicationName: 'Tramitedoc',
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '32x32' },
+      { url: '/logo.png', type: 'image/png' },
+    ],
+    apple: '/apple-touch-icon.png',
+  },
+  robots: { index: false, follow: false },
+};
+
+// Browser chrome follows the page background in each scheme
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#17120f' },
+  ],
+  colorScheme: 'light dark',
+};
+
+interface RootLayoutProps {
+  children: ReactNode;
+}
+
+// Root shell: fonts, pre-hydration theme script and client providers
+const RootLayout = ({ children }: RootLayoutProps): JSX.Element => (
+  <html lang="es" className="h-full" suppressHydrationWarning>
+    <head>
+      <ThemeScript />
+    </head>
+    <body className="h-full">
+      <AppProviders>{children}</AppProviders>
+    </body>
+  </html>
+);
+
+export default RootLayout;
