@@ -101,7 +101,10 @@ export interface UseUploadCertificateResult {
   // Opens the file picker (several .pfx / .p12 at once)
   pick: () => Promise<void>;
   // Files dropped on the dialog
-  addDropped: (files: File[]) => Promise<void>;
+  // Adds files picked or dropped elsewhere
+  add: (files: PickedFile[]) => void;
+  // Shows a message above the list (e.g. a drop with no certificate)
+  setNotice: (message: string | null) => void;
   updateRow: (id: string, patch: UploadRowPatch) => void;
   removeRow: (id: string) => void;
   // Uploads every pending or failed row (at most UPLOAD_CONCURRENCY at a time); resolves with how many were uploaded

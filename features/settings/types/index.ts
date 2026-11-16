@@ -1,3 +1,4 @@
+import type { PickedFile } from '@/lib/types';
 import type { ReactNode } from 'react';
 
 // Logo of the normal signature stamp or of the Visto Bueno stamp
@@ -18,7 +19,10 @@ export interface LogoState extends LogoStatus {
 export interface UseLogosResult {
   firma: LogoState;
   vistoBueno: LogoState;
-  change: (kind: LogoKind) => Promise<void>;
+  // Opens the picker, or uploads `given` (a dropped PNG)
+  change: (kind: LogoKind, given?: PickedFile) => Promise<void>;
+  // A drop that brought no usable file
+  reject: (kind: LogoKind, message: string) => void;
   reset: (kind: LogoKind) => Promise<void>;
 }
 
@@ -44,6 +48,8 @@ export interface LogoCardProps {
   title: string;
   description: string;
   state: LogoState;
-  onChange: (kind: LogoKind) => void;
+  // Opens the picker, or uploads `given` (a dropped PNG)
+  onChange: (kind: LogoKind, given?: PickedFile) => void;
   onReset: (kind: LogoKind) => void;
+  onReject: (kind: LogoKind, message: string) => void;
 }

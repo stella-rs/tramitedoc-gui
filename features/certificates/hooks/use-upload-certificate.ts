@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { bytesToBase64 } from '@/lib/bytes';
-import { pickFiles, readBrowserFiles } from '@/lib/pick-pdf';
+import { pickFiles } from '@/lib/pick-pdf';
 import type { PickedFile } from '@/lib/types';
 import { uploadCertificateAction } from '../actions/upload-certificate';
 import { parseSubjects } from '../lib/subjects';
@@ -34,7 +34,6 @@ export const useUploadCertificate = (): UseUploadCertificateResult => {
   );
 
   const pick = useCallback(async (): Promise<void> => add(await pickFiles(['pfx', 'p12'], 'Certificado PKCS#12')), [add]);
-  const addDropped = useCallback(async (files: File[]): Promise<void> => add(await readBrowserFiles(files)), [add]);
 
   const setShared = useCallback((patch: Partial<SharedPassword>): void => setSharedState((s) => ({ ...s, ...patch })), []);
   // Editing a failed row makes it pending again
@@ -82,5 +81,5 @@ export const useUploadCertificate = (): UseUploadCertificateResult => {
   }, []);
 
   const summary = useMemo(() => summarize(rows), [rows]);
-  return { rows, summary, busy, notice, shared, setShared, subjects, setSubjects, pick, addDropped, updateRow, removeRow, uploadAll, retryRow, reset };
+  return { rows, summary, busy, notice, shared, setShared, subjects, setSubjects, pick, add, setNotice, updateRow, removeRow, uploadAll, retryRow, reset };
 };

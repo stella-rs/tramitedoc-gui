@@ -1,11 +1,11 @@
 'use client';
 
 import { FileKey, Loader2, Upload } from 'lucide-react';
-import { useState, type DragEvent, type JSX } from 'react';
+import type { JSX } from 'react';
 import { Button } from '@/components/ui/button';
+import { FileDropZone } from '@/components/ui/file-drop-zone';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Checkbox, Field, Input } from '@/components/ui/form';
-import { IS_TAURI } from '@/lib/env';
 import { useUploadCertificate } from '../hooks/use-upload-certificate';
 import type { CertificateUploadDialogProps } from '../types';
 import { UploadRowItem } from './upload-row-item';
@@ -14,7 +14,6 @@ import { UploadRowItem } from './upload-row-item';
 export const CertificateUploadDialog = ({ open, onOpenChange, onUploaded }: CertificateUploadDialogProps): JSX.Element => {
   const upload = useUploadCertificate();
   const { rows, summary, busy, shared } = upload;
-  const [dragging, setDragging] = useState(false);
   const toSend = summary.pending + summary.failed;
 
   // Closing forgets every row, password and file
@@ -28,12 +27,6 @@ export const CertificateUploadDialog = ({ open, onOpenChange, onUploaded }: Cert
     if ((await run()) > 0) onUploaded();
   };
 
-  const drop = (e: DragEvent): void => {
-    e.preventDefault();
-    setDragging(false);
-    if (!busy) void upload.addDropped([...e.dataTransfer.files]);
-  };
-
   return (
     <Dialog open={open} onOpenChange={(o): void => (o ? onOpenChange(true) : busy ? undefined : close())}>
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
@@ -42,21 +35,13 @@ export const CertificateUploadDialog = ({ open, onOpenChange, onUploaded }: Cert
           <DialogDescription>Elija uno o varios .pfx / .p12. Se guardan cifrados en la API; cada uno lo usa el usuario de Zitadel con el mismo DNI (o los autorizados).</DialogDescription>
         </DialogHeader>
 
-        <div
-          onDragOver={(e): void => {
-            e.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={(): void => setDragging(false)}
-          onDrop={drop}
-          className={`flex flex-col items-center gap-2 rounded-lg border border-dashed p-5 text-center transition-colors ${dragging ? 'border-brand bg-brand-soft' : 'border-border'}`}
-        >
+        <FileDropZone extensions={['pfx', 'p12']} multiple label="Suelta los certificados .pfx / .p12" disabled={busy} onFiles={upload.add} onReject={upload.setNotice} className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-input p-5 text-center">
           <FileKey size={20} className="text-muted-foreground" />
           <Button type="button" variant="outline" size="sm" onClick={(): void => void upload.pick()} disabled={busy}>
             Elegir archivos…
           </Button>
-          {!IS_TAURI && <p className="text-[11px] text-muted-foreground">o arrástrelos aquí</p>}
-        </div>
+          <p className="text-[11px] text-muted-foreground">o arrástrelos aquí</p>
+        </FileDropZone>
         {upload.notice && <p className="text-xs text-warning">{upload.notice}</p>}
 
         {rows.length > 0 && (
@@ -71,7 +56,7 @@ export const CertificateUploadDialog = ({ open, onOpenChange, onUploaded }: Cert
               ))}
             </ul>
             <Field label="Otros usuarios autorizados (opcional)" htmlFor="cert-subjects" hint="ID de usuario de Zitadel (sub), uno por línea. Se aplica a todos los certificados de esta subida; luego se puede cambiar en cada uno.">
-              <textarea id="cert-subjects" rows={2} value={upload.subjects} disabled={busy} onChange={(e): void => upload.setSubjects(e.target.value)} className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+              <textarea id="cert-subjects" rows={2} placeholder={'312345678901234567\n312345678901234568'} value={upload.subjects} disabled={busy} onChange={(e): void => upload.setSubjects(e.target.value)} className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring" />
             </Field>
             <p className="text-xs text-muted-foreground">
               {summary.total} archivo(s): {summary.uploaded} subido(s), {summary.failed} con error, {summary.pending + summary.uploading} pendiente(s).

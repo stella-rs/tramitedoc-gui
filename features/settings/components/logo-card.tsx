@@ -2,11 +2,12 @@
 import { AlertCircle, ImageIcon, RotateCcw, Upload } from 'lucide-react';
 import type { JSX } from 'react';
 import { Button } from '@/components/ui/button';
+import { FileDropZone } from '@/components/ui/file-drop-zone';
 import type { LogoCardProps } from '../types';
 
 // One stamp logo: preview, error and change/restore buttons
-export const LogoCard = ({ kind, title, description, state, onChange, onReset }: LogoCardProps): JSX.Element => (
-  <div className="flex flex-col gap-4 rounded-xl border bg-card p-6">
+export const LogoCard = ({ kind, title, description, state, onChange, onReset, onReject }: LogoCardProps): JSX.Element => (
+  <FileDropZone extensions={['png']} label={`Suelta el PNG para ${title.toLowerCase()}`} disabled={state.loading} onFiles={([file]): void => onChange(kind, file)} onReject={(m): void => onReject(kind, m)} className="flex flex-col gap-4 rounded-xl border bg-card p-6">
     <div className="space-y-1">
       <h3 className="text-sm font-bold">{title}</h3>
       <p className="text-xs text-muted-foreground">{description}</p>
@@ -20,7 +21,7 @@ export const LogoCard = ({ kind, title, description, state, onChange, onReset }:
       ) : (
         <div className="flex flex-col items-center gap-1 text-muted-foreground">
           <ImageIcon size={24} className="opacity-40" />
-          <span className="text-[11px]">Sin logo configurado</span>
+          <span className="text-[11px]">Sin logo configurado · arrastra un PNG</span>
         </div>
       )}
     </div>
@@ -39,5 +40,5 @@ export const LogoCard = ({ kind, title, description, state, onChange, onReset }:
         <RotateCcw size={13} /> Restaurar
       </Button>
     </div>
-  </div>
+  </FileDropZone>
 );

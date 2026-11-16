@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { pickFile } from '@/lib/pick-pdf';
+import type { PickedFile } from '@/lib/types';
 import { getLogoStatusAction } from '../actions/get-logo-status';
 import { resetLogoAction } from '../actions/reset-logo';
 import { saveLogoAction } from '../actions/save-logo';
@@ -45,12 +46,14 @@ export const useLogos = (): UseLogosResult => {
     else patch(kind, { loading: false, error: result.message });
   };
 
-  const change = async (kind: LogoKind): Promise<void> => {
-    const picked = await pickFile(['png'], 'Imagen (PNG)');
+  const change = async (kind: LogoKind, given?: PickedFile): Promise<void> => {
+    const picked = given ?? (await pickFile(['png'], 'Imagen (PNG)'));
     if (picked) await write(kind, () => saveLogoAction(kind, picked.bytes));
   };
 
   const reset = (kind: LogoKind): Promise<void> => write(kind, () => resetLogoAction(kind));
 
-  return { firma: logos.firma, vistoBueno: logos.visto_bueno, change, reset };
+  const reject = (kind: LogoKind, message: string): void => patch(kind, { error: message });
+
+  return { firma: logos.firma, vistoBueno: logos.visto_bueno, change, reset, reject };
 };
