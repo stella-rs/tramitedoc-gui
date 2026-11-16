@@ -1,4 +1,6 @@
 node_modules
+.next
+out
 dist
 src-tauri/target
 src-tauri/binaries
@@ -6,3 +8,4 @@ src-tauri/binaries
 .env.*
 !.env.example
 .git
+legacy/

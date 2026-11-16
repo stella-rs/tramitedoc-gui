@@ -6,18 +6,18 @@ Consola **web de administración** de la plataforma Tramitedoc (para el equipo
 de desarrollo / OTIC) y, como destino **opcional**, la app de escritorio
 **Firma** (Tauri 2) para firmar sin conexión con el agente local.
 
-Un solo código React 19 + TypeScript + Vite + Tailwind 4 + Radix, dos destinos:
+Un solo código Next.js 16 (App Router, **export estático**) + React 19 + TypeScript + Tailwind 4 + Radix, con pnpm, dos destinos:
 
 | Destino | Comando | Resultado |
 |---|---|---|
-| Web (principal) | `bun run build` / `make build/web` | `dist/` estático, desplegable en cualquier servidor con fallback SPA |
-| Escritorio | `bun run tauri build` / `make build/desktop` | Instalador Tauri (ver [Escritorio](#escritorio-tauri)) |
+| Web (principal) | `pnpm build` / `make build/web` | `out/` estático (una carpeta por página), servido por nginx (`nginx.conf`) |
+| Escritorio | `pnpm tauri build` / `make build/desktop` | Instalador Tauri con el mismo `out/` (ver [Escritorio](#escritorio-tauri)) |
 
 ## La plataforma
 
 ```
                      ┌──────────────────────────┐
- SGD, Numerador… ──► │ tramitedoc-api  (:8000)  │ ◄── consola web (este repo)
+ SGD, Numerador… ──► │ tramitedoc-api  (:8010)  │ ◄── consola web (este repo)
    (API key)         │ REST, API keys, perfiles │     login Zitadel, rol admin
                      │ de firma, auditoría      │
                      └──────────────────────────┘
@@ -39,7 +39,7 @@ equivalentes al `param` de Firma Perú (`signatureLevel`, `webTsa`,
 | Página | Login | Qué hace |
 |---|---|---|
 | Inicio | sí | Salud y versión de la API, estado del agente local, conteos (sistemas, perfiles, firmas recientes) |
-| Sistemas | sí | API keys: crear (la key en claro se muestra **una sola vez**, con botón copiar), editar nombre / validación de dominios / vencimiento, revocar, dominios permitidos |
+| Sistemas | sí | API keys: crear (la key en claro se muestra **una sola vez**, con botón copiar), editar nombre / validación de dominios / vencimiento, revocar, dominios permitidos. Detalle en `/system/<slug>/` con pruebas de firma sobre plantillas |
 | Perfiles de firma | sí | Perfiles globales o por sistema; formulario con las mismas reglas que la API; **editor visual de posición** del sello sobre un PDF de muestra; panel de equivalencias con Firma Perú |
 | Auditoría | sí | Registro paginado de firmas con badges de éxito / error y filtros |
 | Firmar / Validar | no | Prueba con el agente local (web y escritorio) |
@@ -62,12 +62,14 @@ corriendo, agrega su origen (p. ej. `https://consola.example.gob.pe` o
 
 ## Variables de entorno
 
-Copia `.env.example` a `.env.local` (ignorado por git). Vite las incrusta al
-compilar; **no son secretos** (terminan en el JavaScript público).
+Copia `.env.example` a `.env.local` (ignorado por git). `next.config.ts` incrusta al
+compilar **solo** estas cuatro (lista blanca: la API comparte el prefijo `APP__`);
+**no son secretos** (terminan en el JavaScript público). Si es escritorio o web lo decide
+la compilación: la CLI de Tauri define `TAURI_ENV_PLATFORM` y queda `APP__TARGET=desktop`.
 
 | Variable | Ejemplo | Uso |
 |---|---|---|
-| `APP__API__URL` | `http://localhost:8000` | Base de tramitedoc-api. En escritorio, activa las páginas de administración |
+| `APP__API__URL` | `http://localhost:8010` | Base de tramitedoc-api. En escritorio, activa las páginas de administración |
 | `APP__ZITADEL__ISSUER` | `https://zitadel.example.gob.pe` | Instancia de Zitadel (issuer OIDC) |
 | `APP__ZITADEL__CLIENT_ID` | `2847…@tramitedoc` | Client ID de la app de la consola |
 | `APP__ZITADEL__PROJECT_ID` | `2847…` | Proyecto con el rol `admin` |
@@ -103,23 +105,24 @@ APP__SERVER__CORS_ORIGINS=https://consola.example.gob.pe,http://localhost:1420
 
 ## Desarrollo
 
-Requisitos: [bun](https://bun.sh). Para escritorio, además Rust estable y los
+Requisitos: Node 24+ y [pnpm](https://pnpm.io) (`corepack enable`). Para escritorio, además Rust estable y los
 requisitos de Tauri de cada SO.
 
 ```bash
 cp .env.example .env.local   # completa los valores
 make dev/web                 # http://localhost:1420
-make check                   # tsc + vitest + build web
+make check                   # eslint + tsc + vitest + build web
 ```
 
-| Make | bun | |
+| Make | pnpm | |
 |---|---|---|
-| `make dev/web` | `bun run dev` | Consola web en desarrollo |
-| `make build/web` | `bun run build` | Build web en `dist/` |
-| `make test` | `bun run test` | Tests (vitest): cliente de la API, roles, matemática del sello, validación de perfiles |
-| `make typecheck` | `bun run typecheck` | `tsc --noEmit` |
-| `make dev/desktop` | `bun run tauri dev` | App de escritorio en desarrollo |
-| `make build/desktop` | `bun run tauri build` | App de escritorio para el SO actual |
+| `make dev/web` | `pnpm dev` | Consola web en desarrollo (`next dev`, puerto 1420) |
+| `make build/web` | `pnpm build` | Export estático en `out/` |
+| `make lint` | `pnpm lint` | ESLint (`eslint-config-next`) |
+| `make test` | `pnpm test` | Tests (vitest, `*.test.ts` junto a cada módulo) |
+| `make typecheck` | `pnpm typecheck` | `tsc --noEmit` |
+| `make dev/desktop` | `pnpm tauri dev` | App de escritorio en desarrollo |
+| `make build/desktop` | `pnpm tauri build` | App de escritorio para el SO actual |
 
 ### Despliegue (Docker + nginx)
 
@@ -129,21 +132,23 @@ APP__ZITADEL__CLIENT_ID=… APP__ZITADEL__PROJECT_ID=… make docker
 docker run -p 8080:80 tramitedoc-gui
 ```
 
-`nginx.conf` sirve `dist/` con fallback a `index.html` (rutas de react-router
-como `/system` o `/callback`). Cualquier otro servidor estático necesita el
-mismo fallback.
+`nginx.conf` sirve `out/`: cada página es `<ruta>/index.html` (`trailingSlash: true`) y las
+rutas desconocidas dan `404.html`. `/system/[slug]` se prerenderiza una sola vez como
+`/system/_/`; nginx sirve esa página (y los `__next.*.txt` que pide el router) para cualquier
+`/system/<slug>/` de 18 `[a-z0-9]`. Otro servidor estático necesita la misma reescritura.
 
 ## Estructura
 
+Arquitectura por *features* (reglas en [`ARCHITECTURE.md`](ARCHITECTURE.md)); sin carpeta `src/`:
+
 ```
-src/
-  api/          cliente fetch tipado: http.ts + un módulo por recurso (keys, audit, profiles, health)
-  auth/         Zitadel OIDC (oidc-client-ts), roles, RequireAuth, /callback
-  config/env.ts variables APP__* (lista blanca en vite.config.ts), isTauri()
-  layout/       sidebar + header
-  pages/        inicio, sistemas, perfiles (editor de posición, Firma Perú), auditoría, agente, ajustes
-  components/   firmador, validador, UI (Radix + Tailwind)
-  hooks/        WebSocket del agente (un solo socket compartido), tema, datos
+app/                 rutas (App Router): layout raíz, (console)/ con el shell, (console)/(admin)/ con login, /callback
+features/<módulo>/   components/ hooks/ actions/ types/index.ts  (auth, agent, home, systems, profiles,
+                     certificates, audit, signer, validate, settings)
+components/          ui/ (Radix + Tailwind), layout/ (shell, sidebar, breadcrumb, visor PDF), providers/
+lib/                 env.ts (APP__*), api/ (cliente fetch + apiRequest → ActionResult), utilidades
+hooks/               hooks genéricos (useActionQuery)
+src-tauri/           app de escritorio (Rust)
 ```
 
 ## Escritorio (Tauri)
@@ -157,8 +162,9 @@ src/
 Tauri no compila en cruz: cada `make build/<so>` se ejecuta en ese SO. Windows necesita WebView2 y
 Visual Studio Build Tools; Linux, `libwebkit2gtk-4.1-dev libssl-dev librsvg2-dev patchelf build-essential`.
 
-En escritorio el router usa hash (`#/sign`) porque Tauri sirve archivos sin
-fallback SPA. El login de administración está pensado para la web; en
+Tauri empaqueta el mismo `out/` (`frontendDist`). Su resolución de archivos ya prueba
+`<ruta>/index.html`; `src-tauri/src/system_routes.rs` añade la misma reescritura de
+`/system/<slug>/` que nginx. El login de administración está pensado para la web; en
 escritorio no está probado.
 
 ### Binario del agente (Windows)
@@ -187,7 +193,7 @@ Esa ruta es parte del contrato con el agente.
 
 ## Contratos
 
-- Agente: protocolo WebSocket en `src/hooks/agent-websocket/` (tipos en
-  `types.ts`), documentado en `docs/api-websocket.md` del repo del agente.
-- API: tipos en `src/api/types.ts`, según `crates/adapters/api-http` de
-  tramitedoc-api (errores `{"detail": "..."}` o lista estilo pydantic).
+- Agente: protocolo WebSocket en `features/agent/` (tipos en `types/index.ts`),
+  documentado en `docs/api-websocket.md` del repo del agente.
+- API: `lib/api/` (cliente y `ActionResult`) y los tipos de cada feature, según
+  `crates/adapters/api-http` de tramitedoc-api (errores `{"detail": "..."}` o lista estilo pydantic).

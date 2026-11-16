@@ -1,40 +1,34 @@
-# Logs
-logs
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# testing
+/coverage
+
+# logs
 *.log
 npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
 pnpm-debug.log*
-lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
+# editor and OS
 .vscode/*
 !.vscode/extensions.json
 .idea
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
 *.sw?
 
-# Binario del agente (sidecar), lo descarga scripts/fetch-agent.ps1
+# Agent sidecar binary, downloaded by scripts/fetch-agent.ps1
 src-tauri/binaries/
 
 # Rust
 src-tauri/target/
 
-# Variables de entorno locales (pueden tener valores reales)
+# Local environment (may hold real values)
 .env
 .env.*
 !.env.example
-
-# tsc output: a stale vite.config.js would shadow vite.config.ts
-vite.config.js
-vite.config.d.ts
-*.tsbuildinfo

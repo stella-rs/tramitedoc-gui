@@ -1,4 +1,4 @@
-# tramitedoc-gui: web console (Vite) and optional Firma desktop app (Tauri); each build/<os> runs only on that OS.
+# tramitedoc-gui: web console (Next.js static export) and optional Firma desktop app (Tauri); each build/<os> runs only on that OS.
 
 # Platform commands, image name and phony targets
 ifeq ($(OS),Windows_NT)
@@ -8,7 +8,7 @@ else
 	RM := rm -rf
 endif
 IMAGE ?= tramitedoc-gui
-.PHONY: help deps check test typecheck dev/web build/web preview/web docker \
+.PHONY: help deps check lint test typecheck dev/web build/web preview/web docker \
 	dev/desktop build/desktop fetch-agent build/windows build/macos build/linux clean
 
 # Info
@@ -17,25 +17,28 @@ help:
 
 # Dependencies and quality
 deps:
-	bun install
+	pnpm install
 
-check: typecheck test build/web
+check: lint typecheck test build/web
+
+lint: deps
+	pnpm lint
 
 test: deps
-	bun run test
+	pnpm test
 
 typecheck: deps
-	bun run typecheck
+	pnpm typecheck
 
-# Web console (http://localhost:1420, dist/ needs SPA fallback as in nginx.conf)
+# Web console (http://localhost:1420); build/web writes the static export to out/ (serve it as nginx.conf does)
 dev/web: deps
-	bun run dev
+	pnpm dev
 
 build/web: deps
-	bun run build
+	pnpm build
 
 preview/web: build/web
-	bun run preview
+	cd out && python3 -m http.server 1420
 
 docker:
 	docker build -t $(IMAGE) \
@@ -46,10 +49,10 @@ docker:
 
 # Desktop app for the current OS
 dev/desktop: deps
-	bun run tauri dev
+	pnpm tauri dev
 
 build/desktop: deps
-	bun run tauri build
+	pnpm tauri build
 
 # Per-OS installers (Tauri does not cross-compile; output in src-tauri/target/release/bundle/)
 fetch-agent:
@@ -58,24 +61,24 @@ fetch-agent:
 build/windows:
 ifeq ($(OS),Windows_NT)
 	$(MAKE) fetch-agent
-	bun install
-	bun run tauri build --config src-tauri/tauri.windows.conf.json
+	pnpm install
+	pnpm tauri build --config src-tauri/tauri.windows.conf.json
 else
 	@echo "ERROR: build/windows debe ejecutarse en Windows" && exit 1
 endif
 
 build/macos:
 ifeq ($(UNAME_S),Darwin)
-	bun install
-	bun run tauri build
+	pnpm install
+	pnpm tauri build
 else
 	@echo "ERROR: build/macos debe ejecutarse en macOS" && exit 1
 endif
 
 build/linux:
 ifeq ($(UNAME_S),Linux)
-	bun install
-	bun run tauri build
+	pnpm install
+	pnpm tauri build
 else
 	@echo "ERROR: build/linux debe ejecutarse en Linux" && exit 1
 endif
@@ -83,9 +86,10 @@ endif
 # Cleanup
 clean:
 ifeq ($(OS),Windows_NT)
-	@if exist dist $(RM) dist
+	@if exist out $(RM) out
+	@if exist .next $(RM) .next
 	@if exist src-tauri\target $(RM) src-tauri\target
 	@if exist src-tauri\binaries $(RM) src-tauri\binaries
 else
-	@$(RM) dist src-tauri/target src-tauri/binaries
+	@$(RM) out .next src-tauri/target src-tauri/binaries
 endif

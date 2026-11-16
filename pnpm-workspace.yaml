@@ -1,0 +1,3 @@
+# Dependencies allowed to run install scripts: Tauri's CLI ships a native binary, nothing else needs to build
+allowBuilds:
+  '@tauri-apps/cli': true
