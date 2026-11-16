@@ -1,0 +1,35 @@
+'use client';
+
+import { FileSearch, FolderOpen } from 'lucide-react';
+import type { JSX } from 'react';
+import { Button } from '@/components/ui/button';
+import { useValidateView } from '../hooks/use-validate-view';
+import { ValidateContent } from './validate-content';
+
+// Signature validation of a PDF with the local agent
+export const ValidateView = (): JSX.Element => {
+  const view = useValidateView();
+
+  return (
+    <div className="flex h-full min-h-0 flex-col rounded-xl border bg-card">
+      <div className="flex items-center gap-3 rounded-t-xl border-b bg-muted/20 p-4">
+        <div className="rounded-lg bg-brand-soft p-2 text-brand">
+          <FileSearch size={22} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-base leading-none font-semibold">Validar Firmas</h2>
+          <p className="mt-1 truncate text-xs text-muted-foreground">{view.filename || 'Ningún documento seleccionado'}</p>
+        </div>
+        {view.localPath && (
+          <Button variant="ghost" size="sm" className="gap-1.5 text-xs" onClick={(): void => void view.handlePickFile()}>
+            <FolderOpen size={13} /> Cambiar PDF
+          </Button>
+        )}
+      </div>
+      <div className="min-h-0 flex-1 overflow-auto p-6">
+        <ValidateContent view={view} />
+        {view.pdf.error && <p className="mt-4 text-center text-xs text-destructive">{view.pdf.error}</p>}
+      </div>
+    </div>
+  );
+};
