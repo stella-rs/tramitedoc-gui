@@ -1,8 +1,6 @@
 import { FileText } from "lucide-react";
 
-// Mismos motivos que ofrece el SGD web para "Firma Digital" — no hay una
-// lista fija en su código (son configurables por dependencia, vía su base
-// de datos), así que este set viene directo de lo que muestra su UI.
+// Same reasons the SGD web offers for "Firma Digital" (configurable in its DB, so copied from its UI).
 export const MOTIVO_OPTIONS = [
   "Soy el autor del documento",
   "En señal de conformidad",

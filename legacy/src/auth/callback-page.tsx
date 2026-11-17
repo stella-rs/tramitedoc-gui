@@ -4,7 +4,7 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getUserManager } from "./oidc";
 
-/** Destino del redirect de Zitadel: canjea el code (PKCE) por los tokens. */
+/** Zitadel redirect target: exchanges the PKCE code for tokens. */
 export function CallbackPage() {
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);

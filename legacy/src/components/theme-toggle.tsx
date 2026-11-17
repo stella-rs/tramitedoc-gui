@@ -8,7 +8,7 @@ const OPTIONS: { value: ThemePreference; icon: LucideIcon; label: string }[] = [
   { value: "dark", icon: Moon, label: "Oscuro" },
 ];
 
-/** Grupo de 3 botones fijos (Sistema / Claro / Oscuro) — el activo queda resaltado. */
+/** Three fixed buttons (System / Light / Dark); the active one is highlighted. */
 export function ThemeToggle() {
   const { preference, setPreference } = useTheme();
 

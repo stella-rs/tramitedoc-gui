@@ -19,7 +19,7 @@ import { PdfPreviewDialog } from './pdf-preview-dialog';
 import { PdfThumbnail } from './pdf-thumbnail';
 import { TestResultCard } from './test-result-card';
 
-// Pruebas tab: signs the API's bundled test PDFs as this system, with its profiles (or a chosen stamp style), and checks the result
+// Pruebas tab: signs the bundled test PDFs as this system (profiles or a stamp style) and checks the result
 export const SystemTests = ({ apiKey, profiles }: SystemTestsProps): JSX.Element => {
   const t = useSystemTests(apiKey, profiles);
 

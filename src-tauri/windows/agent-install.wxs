@@ -1,15 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-  Fragmento WiX que hace que el .msi de Firma también instale el agente
-  WebSocket headless (tramitedoc-agent), vía Custom Actions que corren los
-  scripts install-agent.bat / uninstall-agent.bat (empaquetados junto al
-  resto de la app, en INSTALLDIR).
-
-  "INSTALLDIR" es el Id de directorio que usa la plantilla WiX propia de
-  Tauri — no verificado en un build real (solo se confirmó para el bundle
-  NSIS); si el build falla porque WiX no encuentra ese Id, hay que ajustarlo
-  al que reporte el error de candle.exe.
--->
+<!-- Installs the headless agent via the .bat custom actions; INSTALLDIR Id is unverified for Tauri's WiX template. -->
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
   <Fragment>
     <DirectoryRef Id="INSTALLDIR">

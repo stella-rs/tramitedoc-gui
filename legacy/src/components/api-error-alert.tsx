@@ -9,7 +9,7 @@ export function errorMessage(error: unknown): string {
   return typeof error === "string" ? error : "Error inesperado.";
 }
 
-/** Muestra un error de la API; 401 → volver a iniciar sesión, 403 → falta rol admin. */
+/** Shows an API error; 401 -> sign in again, 403 -> missing admin role. */
 export function ApiErrorAlert({ error, className }: { error: unknown; className?: string }) {
   const { login } = useAuth();
   if (!error) return null;

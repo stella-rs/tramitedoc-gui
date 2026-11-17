@@ -3,8 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import type { ValidatedSignature } from "@/hooks/agent-websocket";
 
 function formatPdfDate(raw: string): string {
-  // Formato PDF: D:YYYYMMDDHHmmss(+/-HH'mm') — ya sin el prefijo "D:" (el
-  // agente lo recorta), pero conserva el resto tal cual.
+  // PDF date YYYYMMDDHHmmss(+/-HH'mm'); the agent already strips the "D:" prefix.
   const m = raw.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/);
   if (!m) return raw || "—";
   const [, year, month, day, hour, minute] = m;

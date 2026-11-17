@@ -1,4 +1,4 @@
-/** Error de la API (o de red, con status 0). `detail` es el cuerpo `{"detail": ...}`. */
+/** API error (or network error, status 0); `detail` is the `{"detail": ...}` body. */
 export class ApiError extends Error {
   readonly status: number;
   readonly detail: unknown;
@@ -24,7 +24,7 @@ interface ValidationItem {
   msg?: string;
 }
 
-/** Convierte `detail` (string o lista estilo pydantic) en un mensaje legible. */
+/** Turns `detail` (string or pydantic-style list) into a readable message. */
 export function formatDetail(detail: unknown, fallback: string): string {
   if (typeof detail === "string" && detail.trim()) return detail;
   if (Array.isArray(detail) && detail.length > 0) {
@@ -45,7 +45,7 @@ export interface RequestOptions {
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   query?: Query;
   body?: unknown;
-  /** Endpoint público: no envía Authorization. */
+  /** Public endpoint: no Authorization header. */
   anonymous?: boolean;
   signal?: AbortSignal;
 }
@@ -71,7 +71,7 @@ export function buildUrl(baseUrl: string, path: string, query?: Query): string {
   return `${base}${path}${qs ? `?${qs}` : ""}`;
 }
 
-/** Cliente `fetch` mínimo: JSON, Bearer token y errores tipados. */
+/** Minimal `fetch` client: JSON, Bearer token and typed errors. */
 export function createHttpClient({ baseUrl, getToken, onUnauthorized, fetch: fetchImpl }: HttpClientOptions): HttpClient {
   const doFetch = fetchImpl ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
 

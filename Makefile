@@ -1,4 +1,4 @@
-# tramitedoc-gui: web console (Next.js static export) and optional Firma desktop app (Tauri); each build/<os> runs only on that OS.
+# tramitedoc-gui: web console (Next.js static export) and Firma desktop app (Tauri); build/<os> runs on that OS only.
 
 # Platform commands, image name and phony targets
 ifeq ($(OS),Windows_NT)

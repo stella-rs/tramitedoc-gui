@@ -16,8 +16,7 @@ interface LogoState extends LogoStatus {
 
 const EMPTY_STATE: LogoState = { exists: false, data_url: null, path: "", loading: true, error: null };
 
-/** Lee/escribe logo.png y logo-vb.png en la carpeta de assets del agente —
- * ver src-tauri/src/logos.rs, que replica get_assets_path() de config.py. */
+/** Reads/writes logo.png and logo-vb.png in the agent's assets folder (see src-tauri/src/logos.rs). */
 export function useLogos() {
   const [firma, setFirma] = useState<LogoState>(EMPTY_STATE);
   const [vistoBueno, setVistoBueno] = useState<LogoState>(EMPTY_STATE);

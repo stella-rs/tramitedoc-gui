@@ -9,9 +9,7 @@ import type { PdfThumbnailProps } from '../types';
 
 const THUMB_WIDTH = 56;
 
-// First page of a PDF as a small thumbnail (a button when it has onOpen); client-only (pdf.js): import through ./pdf-thumbnail
-// suspense={false} everywhere: in Suspense mode react-pdf throws load errors to the nearest error boundary, and
-// a damaged PDF (broken-xref) then remounts and reloads forever until the tab runs out of memory
+// First-page PDF thumbnail, client-only (import via ./pdf-thumbnail); suspense={false}: a damaged PDF reloads forever
 const PdfThumbnailClient = ({ bytes, loading, failed, damaged = false, label, onOpen }: PdfThumbnailProps): JSX.Element => {
   const [renderFailed, setRenderFailed] = useState(false);
   // pdf.js detaches the buffer it receives, so it gets its own copy (and a stable object, or it reloads)

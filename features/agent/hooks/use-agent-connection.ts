@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { HEALTH_CHECK_INTERVAL, RECONNECT_INTERVAL, WS_URL } from '../lib/constants';
 import type { AgentAction, AgentApi, AgentInfo, CertError, Certificate, SignRequest, SignResponse, SigningStatus, ValidateDocumentRequest, ValidateResponse, ValidateStatus } from '../types';
 
-// One WebSocket to the local agent: reconnects, health checks and routes each reply to its request. Used by AgentProvider only
+// One WebSocket to the local agent: reconnects, health checks, routes replies. Used by AgentProvider only
 export const useAgentConnection = (): AgentApi => {
   const [agentInfo, setAgentInfo] = useState<AgentInfo>({ status: 'connecting', version: null, platform: null, documents_path: null });
 

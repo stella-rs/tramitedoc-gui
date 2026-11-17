@@ -5,8 +5,7 @@ import { A4, clampStamp, STAMP_SIZE } from './stamp-math';
 // Gap between the SGD signature block and the stamp, in points
 const GAP = 8;
 
-// Signature block ("DOCUMENTO FIRMADO DIGITALMENTE POR:" + name + cargo) of each SGD template, measured with pdf.js on
-// testdata/pdf/sgd-*.pdf: right edge and top of the block in points from the top-left. Always on page 1.
+// SGD signature block per template (pdf.js on testdata/pdf/sgd-*.pdf): right edge and top in points, page 1
 const BLOCKS: { template: string; doc: string; right: number; top: number }[] = [
   { template: 'sgd-carta', doc: 'Carta', right: 403, top: 350 },
   { template: 'sgd-informe', doc: 'Informe', right: 425, top: 531 },

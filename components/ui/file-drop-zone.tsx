@@ -23,7 +23,7 @@ interface FileDropZoneProps {
 
 const hasFiles = (e: DragEvent): boolean => [...e.dataTransfer.types].includes('Files');
 
-// Wraps an area so files can be dropped on it: highlights while dragging, filters by extension and hands back the read files
+// Drop target: highlights while dragging, filters by extension and hands back the read files
 export const FileDropZone = ({ extensions, multiple = false, disabled = false, label, onFiles, onReject, className, children }: FileDropZoneProps): JSX.Element => {
   const [dragging, setDragging] = useState(false);
   // dragenter/dragleave also fire for every child: count them so the highlight doesn't flicker

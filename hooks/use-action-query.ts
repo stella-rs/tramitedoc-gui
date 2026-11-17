@@ -4,8 +4,7 @@ import { useCallback, useEffect, useRef, useState, type DependencyList } from 'r
 import type { ActionResult } from '@/lib/api/types';
 import type { ActionQueryState } from './types';
 
-// Runs a GET-like action on mount and whenever `deps` change; keeps the last data while reloading.
-// Feature hooks wrap it (useGetKeys = () => useActionQuery(getKeysAction, []))
+// Runs a GET-like action on mount and whenever `deps` change; keeps the last data while reloading
 export const useActionQuery = <T>(action: () => Promise<ActionResult<T>>, deps: DependencyList): ActionQueryState<T> => {
   const [data, setData] = useState<T | undefined>(undefined);
   const [error, setError] = useState<ActionQueryState<T>['error']>(null);

@@ -76,7 +76,7 @@ export function useAgentConnection() {
     setValidateResponse(null);
   }, []);
 
-  /** Copia un PDF al disco del agente (open_base64_doc) y devuelve su ruta local. */
+  /** Copies a PDF to the agent's disk (open_base64_doc) and returns its local path. */
   const stageDocument = useCallback((filename: string, base64: string) => {
     return new Promise<string>((resolve, reject) => {
       if (wsRef.current?.readyState !== WebSocket.OPEN) {

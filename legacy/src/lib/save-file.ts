@@ -13,7 +13,7 @@ async function saveWithTauri(bytes: Uint8Array, filename: string, extension: str
   return path;
 }
 
-/** Guarda bytes como archivo: diálogo nativo en Tauri (devuelve la ruta) o descarga en el navegador. */
+/** Saves bytes as a file: native dialog in Tauri (returns the path) or a browser download. */
 export async function saveFile(bytes: Uint8Array, filename: string, extension = "pdf"): Promise<string | null> {
   if (IS_TAURI) return saveWithTauri(bytes, filename, extension);
   downloadBytes(bytes, filename);

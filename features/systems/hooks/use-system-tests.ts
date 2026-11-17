@@ -10,7 +10,7 @@ import { useGetTestTemplatePdfs } from './use-get-test-template-pdfs';
 import { useGetTestTemplates } from './use-get-test-templates';
 import { useTestSign } from './use-test-sign';
 
-// Signing tests of one system: bundled templates × selected profiles (or no profile with a stamp style), run one by one, with their results and previews
+// Signing tests of one system: templates × selected profiles (or a stamp style), run one by one, with results
 export const useSystemTests = (apiKey: ApiKey, profilesQuery: ActionQueryState<SystemProfileList>): UseSystemTestsResult => {
   const templatesQuery = useGetTestTemplates();
   const { testSign } = useTestSign();

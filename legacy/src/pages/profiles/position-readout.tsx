@@ -9,7 +9,7 @@ function Cell({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** Números de la posición: fracciones guardadas y su equivalente en puntos. */
+/** Position numbers: stored fractions and their equivalent in points. */
 export function PositionReadout({ value, page, stamp }: { value: Fraction; page: Size; stamp: Size }) {
   if (isDefaultPosition(value)) {
     return (

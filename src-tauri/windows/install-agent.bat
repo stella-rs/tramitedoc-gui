@@ -1,15 +1,7 @@
 @echo off
 setlocal enabledelayedexpansion
 
-rem Instala/actualiza el agente WebSocket headless (tramitedoc-agent) como
-rem parte del MSI de Firma. Invocado por la CustomAction "InstallAgentCA"
-rem definida en windows/agent-install.wxs, con INSTALLDIR como %1.
-rem
-rem La ubicacion exacta del sidecar/resources dentro de INSTALLDIR para un
-rem bundle MSI no esta confirmada (solo se verifico para el bundle NSIS, que
-rem los deja como INSTALLDIR\tramitedoc-agent.exe e INSTALLDIR\assets\) —
-rem por eso se revisan varias rutas candidatas y se deja constancia en el
-rem log de cual se uso, en vez de asumir una sola.
+rem Installs the headless agent from the MSI (InstallAgentCA, %1=INSTALLDIR); MSI layout unverified, so probe paths.
 
 set "INSTALLDIR=%~1"
 set "LOG=C:\Tramitedoc\gui-install-log.txt"
@@ -48,9 +40,7 @@ if defined ASSETS_SRC (
   echo ERROR: no se encontraron assets dentro de %INSTALLDIR% >> "%LOG%"
 )
 
-rem Misma tarea programada que installer.iss / installer-hooks.nsh: arranca
-rem en logon, Cambio Rapido de Usuario y desbloqueo de estacion, para
-rem cualquier usuario de la maquina.
+rem Same scheduled task as installer.iss/installer-hooks.nsh: logon, fast user switch and unlock, for all users.
 set "TASKXML=%TEMP%\tramitedoc-task.xml"
 > "%TASKXML%" echo ^<?xml version="1.0" encoding="UTF-16"?^>
 >> "%TASKXML%" echo ^<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task"^>

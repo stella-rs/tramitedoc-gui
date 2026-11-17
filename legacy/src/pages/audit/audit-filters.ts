@@ -10,7 +10,7 @@ export interface AuditFilters {
 
 export const EMPTY_FILTERS: AuditFilters = { text: "", status: "all", action: "" };
 
-/** Filtra la página de auditoría ya cargada (el endpoint solo pagina). */
+/** Filters the already-loaded audit page (the endpoint only paginates). */
 export function filterAudit(entries: AuditEntry[], f: AuditFilters): AuditEntry[] {
   const needle = f.text.trim().toLowerCase();
   return entries.filter((e) => {

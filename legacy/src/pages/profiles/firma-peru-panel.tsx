@@ -9,7 +9,7 @@ interface FirmaPeruPanelProps {
   pageCount: number;
 }
 
-/** Ayuda para migrar integraciones del agente automatizado de Firma Perú. */
+/** Help for migrating Firma Perú automated agent integrations. */
 export function FirmaPeruPanel({ profile, page, pageCount }: FirmaPeruPanelProps) {
   const rows = firmaPeruRows(profile, page, pageCount);
   return (

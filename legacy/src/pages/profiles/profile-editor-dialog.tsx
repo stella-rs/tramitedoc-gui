@@ -11,7 +11,7 @@ import { ProfileFields } from "./profile-fields";
 import { emptyProfile, normalizeProfile, validateProfile, type ProfileErrors } from "./profile-validation";
 import { A4, type Size } from "./stamp-math";
 
-/** `profile` = editar; `{ keyId }` = crear (con el sistema preseleccionado). */
+/** `profile` = edit; `{ keyId }` = create (with the system preselected). */
 export type EditorTarget = { profile: SigningProfile } | { keyId: string | null } | null;
 
 interface ProfileEditorDialogProps {

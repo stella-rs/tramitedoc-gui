@@ -24,7 +24,7 @@ function stampPage(p: ProfileInput, pageCount: number): { value: string; note?: 
   }
 }
 
-/** Equivalencia de un perfil con el `param` del agente automatizado de Firma Perú (PAdES). */
+/** Maps a profile to the Firma Perú automated agent's `param` (PAdES). */
 export function firmaPeruRows(p: ProfileInput, page: Size, pageCount: number): FirmaPeruRow[] {
   const f = { x: p.stamp_x, y: p.stamp_y };
   const pos = isDefaultPosition(f) ? null : toFirmaPeruPosition(f, page);

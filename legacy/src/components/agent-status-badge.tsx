@@ -3,11 +3,11 @@ import type { AgentInfo } from "@/hooks/agent-websocket";
 
 interface AgentStatusBadgeProps {
   agentInfo: AgentInfo;
-  /** En pantallas chicas muestra solo el punto de estado. */
+  /** On small screens show only the status dot. */
   compact?: boolean;
 }
 
-/** Indicador de conexión con el agente local — punto de estado + versión. */
+/** Local agent connection indicator: status dot plus version. */
 export function AgentStatusBadge({ agentInfo, compact }: AgentStatusBadgeProps) {
   const isConnected = agentInfo.status === "connected";
   const isConnecting = agentInfo.status === "connecting";

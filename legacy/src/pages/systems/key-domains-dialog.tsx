@@ -14,7 +14,7 @@ interface KeyDomainsDialogProps {
   onClose: () => void;
 }
 
-/** Dominios permitidos de una key (se aplican si check_domains está activo). */
+/** A key's allowed domains (enforced when check_domains is on). */
 export function KeyDomainsDialog({ apiKey, onClose }: KeyDomainsDialogProps) {
   const api = useApi();
   const detail = useApiQuery(() => (apiKey ? api.keys.get(apiKey.id) : Promise.resolve(null)), [apiKey?.id]);

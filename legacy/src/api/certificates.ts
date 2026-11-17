@@ -3,7 +3,7 @@ import type { ServerCertificate, ServerCertificateList, UpdateCertificateInput, 
 
 const enc = encodeURIComponent;
 
-/** /api/admin/certificates: certificados guardados (cifrados) en la API. */
+/** /api/admin/certificates: certificates stored (encrypted) in the API. */
 export function createCertificatesApi(http: HttpClient) {
   return {
     list: () => http.request<ServerCertificateList>("/api/admin/certificates"),

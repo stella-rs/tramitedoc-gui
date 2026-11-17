@@ -78,7 +78,7 @@ export function KeyCreateDialog({ open, onOpenChange, onCreated }: KeyCreateDial
   };
 
   return (
-    // Con la key a la vista no se cierra al hacer clic fuera: hay que confirmarlo.
+    // While the key is shown, clicking outside doesn't close: it must be confirmed.
     <Dialog open={open} onOpenChange={(o) => (o ? onOpenChange(true) : !result && !busy && close())}>
       <DialogContent showCloseButton={!result}>
         {result ? (

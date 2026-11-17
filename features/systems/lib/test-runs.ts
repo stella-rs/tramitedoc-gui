@@ -26,8 +26,7 @@ export const stampStyleLabel = (style: StampStyle): string => STAMP_STYLE_LABELS
 // The run was a negative case (the API must refuse the template)
 export const expectsRejection = (result: TestSignResult): boolean => result.expect === 'rejected';
 
-// Passes when the API signed it and every signature validates (an untrusted test CA is expected, not a failure);
-// a negative template passes when the API refuses it with an error
+// Pass: signed and every signature validates (untrusted test CA is fine); negative template: the API refuses it
 export const verdict = (state: RunState): Verdict => {
   if (state.status === 'running') return 'running';
   if (state.status === 'failed') return 'fail';
@@ -72,8 +71,7 @@ export const profilesForSystem = (profiles: SystemProfile[], keyId: string): Sys
 // Template size for the table: KB (at least 1) or MB
 export const formatBytes = (n: number): string => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
-// What a result card shows: the signed PDF's first page, or an icon when there is none
-// A negative template's output is never handed to pdf.js (it may be the damaged PDF)
+// Card thumbnail: the signed PDF's first page or an icon; negative outputs never reach pdf.js (may be damaged)
 export const resultThumb = (state: RunState): ResultThumb => {
   if (state.status === 'running') return { kind: 'running' };
   if (state.status === 'done' && state.pdf && !expectsRejection(state.result)) return { kind: 'pdf', bytes: state.pdf };

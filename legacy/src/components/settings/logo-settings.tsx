@@ -52,13 +52,13 @@ function LogoCard({ kind, title, description, state, onChange, onReset }: LogoCa
   );
 }
 
-/** Logos del agente (carpeta de assets local): solo en la app de escritorio. */
+/** Agent logos (local assets folder): desktop app only. */
 export function LogoSettings() {
   const { firma, vistoBueno, refreshAll, save, reset } = useLogos();
 
   useEffect(() => {
     refreshAll();
-    // Solo al montar — refreshAll es estable (useCallback).
+    // Mount only; refreshAll is stable (useCallback).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -13,11 +13,11 @@ interface PositionEditorProps {
   value: Fraction;
   onChange: (value: Fraction) => void;
   vistoBueno: boolean;
-  /** Tamaño de la página mostrada (para el panel Firma Perú). */
+  /** Size of the displayed page (for the Firma Perú panel). */
   onPageSize?: (size: Size, pageCount: number) => void;
 }
 
-/** Ubica el sello sobre un PDF de muestra (o una A4 en blanco) con clic o arrastre. */
+/** Places the stamp on a sample PDF (or a blank A4) by click or drag. */
 export function PositionEditor({ value, onChange, vistoBueno, onPageSize }: PositionEditorProps) {
   const [pdf, setPdf] = useState<{ name: string; bytes: Uint8Array } | null>(null);
   const [numPages, setNumPages] = useState(0);

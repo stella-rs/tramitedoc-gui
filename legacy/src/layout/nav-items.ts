@@ -14,7 +14,7 @@ export interface NavItem {
   to: string;
   label: string;
   icon: LucideIcon;
-  /** Requiere la API y el login de administrador. */
+  /** Needs the API and the admin login. */
   admin: boolean;
 }
 
@@ -23,7 +23,7 @@ export interface NavSection {
   items: NavItem[];
 }
 
-/** Vista principal: va sola, fuera de los grupos. */
+/** Main view, listed on its own outside the groups. */
 export const HOME_ITEM: NavItem = { to: "/", label: "Inicio", icon: Home, admin: true };
 
 export const NAV_SECTIONS: NavSection[] = [
@@ -62,7 +62,7 @@ function currentNavItem(pathname: string, adminEnabled: boolean): NavItem | unde
     .find((i) => pathname === i.to || pathname.startsWith(`${i.to}/`));
 }
 
-/** Etiqueta de la página actual para la ruta del encabezado. */
+/** Current page label for the header trail. */
 export function currentNavLabel(pathname: string, adminEnabled: boolean): string {
   return currentNavItem(pathname, adminEnabled)?.label ?? "No encontrado";
 }

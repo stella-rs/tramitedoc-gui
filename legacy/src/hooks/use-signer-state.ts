@@ -38,8 +38,7 @@ export function useSignerState({
   const [selectedCertId, setSelectedCertId] = useState("");
   const [activeTab, setActiveTab] = useState<SignerTab>(defaultTab);
 
-  // El agente arma el campo PAdES "Ubicación" (trazabilidad técnica, formato
-  // FirmaONPE) usando este nombre + versión — se pide una sola vez al montar.
+  // Name + version for the agent's PAdES "Ubicación" field (FirmaONPE format); fetched once on mount.
   const [clientVersion, setClientVersion] = useState("");
   useEffect(() => {
     if (!IS_TAURI) {
@@ -49,11 +48,11 @@ export function useSignerState({
     getVersion().then(setClientVersion).catch(() => {});
   }, []);
 
-  // Advanced — campos editables solo en firma avanzada
+  // Advanced: fields editable only in advanced signing
   const [lugar, setLugar] = useState(`${ciudad}, Peru`);
   const [motivo, setMotivo] = useState("Soy el autor del documento");
 
-  // Advanced — opciones de página / sello
+  // Advanced: page / stamp options
   const [pageMode, setPageMode] = useState<"all" | "first" | "last" | "list">(defaultPageMode);
   const [stampPos, setStampPos] = useState({ x: 0, y: 0 });
   const [isPickingPos, setIsPickingPos] = useState(false);
@@ -62,7 +61,7 @@ export function useSignerState({
 
   const [showPinModal, setShowPinModal] = useState(false);
 
-  // Auto-selecciona el primer certificado válido (no expirado)
+  // Auto-select the first non-expired certificate
   const effectiveSelectedCertId = useMemo(() => {
     const valid = certificates.filter((c) => c.is_valid && new Date(c.not_after) >= new Date());
     const pool = valid.length > 0 ? valid : certificates;
@@ -71,10 +70,7 @@ export function useSignerState({
     return pool[0].id;
   }, [certificates, selectedCertId]);
 
-  // Un certificado del Keychain de macOS no usa PIN — el propio sistema pide
-  // su propia autorización nativa (contraseña de inicio de sesión o Touch
-  // ID) al momento de firmar, así que no tiene sentido mostrarle al usuario
-  // un modal de PIN que el backend va a ignorar para este tipo de certificado.
+  // macOS Keychain certificates need no PIN: the OS prompts natively (password / Touch ID) when signing.
   const requiresPin = useMemo(() => {
     const cert = certificates.find((c) => c.id === effectiveSelectedCertId);
     return isUnix && cert?.source !== "macos-keychain";

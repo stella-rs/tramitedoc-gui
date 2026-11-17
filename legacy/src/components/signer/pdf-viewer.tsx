@@ -46,14 +46,7 @@ export function PDFViewer({
     onPagesLoaded?.(numPages);
   }
 
-  // react-pdf treats a new `file` object identity as a brand new document —
-  // an inline `{ data: fileData }` literal is recreated on every render
-  // (e.g. the ResizeObserver below updating pageWidth), which aborts the
-  // in-flight load and gets stuck showing the error state. Memoize it so
-  // it's only a "new" file when the actual bytes change.
-  // pdf.js transfers (detaches) the underlying ArrayBuffer to its worker on
-  // load, so handing it the caller's own Uint8Array would leave that buffer
-  // unusable afterwards. `.slice()` gives pdf.js its own copy to consume.
+  // Memoized: a new `file` identity makes react-pdf reload; `.slice()` because pdf.js detaches the buffer.
   const fileSource = useMemo(() => (fileData ? { data: fileData.slice() } : null), [fileData]);
 
   function onDocumentLoadError(err: Error) {

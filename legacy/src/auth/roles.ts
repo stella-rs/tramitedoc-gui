@@ -1,9 +1,9 @@
-/** Rol de Zitadel que exige tramitedoc-api para /api/admin/*. */
+/** Zitadel role tramitedoc-api requires for /api/admin/*. */
 export const ADMIN_ROLE = "admin";
 
 export type Claims = Record<string, unknown>;
 
-/** Decodifica el payload de un JWT sin verificarlo (la API es quien verifica). */
+/** Decodes a JWT payload without verifying it (the API verifies). */
 export function decodeJwtPayload(token: string): Claims | null {
   const parts = token.split(".");
   if (parts.length !== 3) return null;
@@ -20,12 +20,7 @@ export function decodeJwtPayload(token: string): Claims | null {
   }
 }
 
-/**
- * Roles del proyecto en los claims de Zitadel:
- * `urn:zitadel:iam:org:project:<id>:roles` (o el genérico
- * `urn:zitadel:iam:org:project:roles`) = `{ "<rol>": { "<orgId>": "<dominio>" } }`.
- * Devuelve `null` si no hay ningún claim de roles (no se puede saber).
- */
+/** Roles from `urn:zitadel:iam:org:project[:<id>]:roles` = `{ role: { orgId: domain } }`; null if no claim. */
 export function projectRoles(claims: Claims | null | undefined, projectId: string): string[] | null {
   if (!claims) return null;
   const keys = [`urn:zitadel:iam:org:project:${projectId}:roles`, "urn:zitadel:iam:org:project:roles"];
@@ -41,10 +36,7 @@ export function projectRoles(claims: Claims | null | undefined, projectId: strin
   return found ? [...roles] : null;
 }
 
-/**
- * ¿Tiene el rol admin? `true`/`false` si los tokens lo dicen; `null` si no
- * traen roles (p. ej. access token opaco): entonces decide la API (403).
- */
+/** Admin role from the tokens; null if they carry no roles (e.g. opaque token), so the API decides (403). */
 export function hasAdminRole(accessToken: string | undefined, idClaims: Claims | undefined, projectId: string): boolean | null {
   const fromAccess = accessToken ? projectRoles(decodeJwtPayload(accessToken), projectId) : null;
   const roles = fromAccess ?? projectRoles(idClaims, projectId);

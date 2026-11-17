@@ -3,7 +3,7 @@ import type { ProfileInput, ProfileList, ProfileScope, ProfileUpdate, SigningPro
 
 const enc = encodeURIComponent;
 
-/** /api/admin/profiles: perfiles de firma globales o por sistema. */
+/** /api/admin/profiles: global or per-system signing profiles. */
 export function createProfilesApi(http: HttpClient) {
   return {
     list: (scope?: ProfileScope) => http.request<ProfileList>("/api/admin/profiles", { query: { key_id: scope } }),

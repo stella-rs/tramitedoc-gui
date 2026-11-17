@@ -1,5 +1,4 @@
-// Tipos del contrato REST de tramitedoc-api (crates/adapters/api-http).
-// Las fechas llegan en ISO 8601 (UTC, microsegundos).
+// tramitedoc-api REST contract types (crates/adapters/api-http); dates are ISO 8601 UTC with microseconds.
 
 export interface Health {
   status: string;
@@ -7,7 +6,7 @@ export interface Health {
   service: string;
 }
 
-/** Credencial de un sistema integrado (API key). */
+/** Credential (API key) of an integrated system. */
 export interface ApiKey {
   id: string;
   /** Public 18-char [a-z0-9] identifier used in console URLs (`/system/:slug`). */
@@ -15,7 +14,7 @@ export interface ApiKey {
   name: string;
   is_active: boolean;
   check_domains: boolean;
-  /** 2.x: toda firma exige el usuario de Zitadel (`X-Signer-Token`); ausente = no. */
+  /** 2.x: every signature requires the Zitadel user (`X-Signer-Token`); absent = no. */
   require_signer?: boolean;
   created_at: string;
   last_used_at: string | null;
@@ -43,7 +42,7 @@ export interface CreateKeyInput {
   expires_at?: string;
 }
 
-/** La key en claro (`key`) solo se devuelve aquí, una vez. */
+/** The plaintext `key` is returned only here, once. */
 export interface CreateKeyResult {
   message: string;
   key: string;
@@ -56,7 +55,7 @@ export interface UpdateKeyInput {
   name?: string;
   check_domains?: boolean;
   require_signer?: boolean;
-  /** `null` quita el vencimiento. */
+  /** `null` removes the expiry. */
   expires_at?: string | null;
 }
 
@@ -76,7 +75,7 @@ export interface AuditEntry {
   success: boolean;
   error: string | null;
   ts: string;
-  /** 2.x, solo cuando existen. */
+  /** 2.x, only when present. */
   signer?: AuditSigner;
   cert_subject?: string;
   cert_serial?: string;
@@ -84,7 +83,7 @@ export interface AuditEntry {
   session_id?: string;
 }
 
-/** Usuario de Zitadel que firmó (`X-Signer-Token`). */
+/** Zitadel user who signed (`X-Signer-Token`). */
 export interface AuditSigner {
   sub: string;
   name: string;
@@ -99,14 +98,14 @@ export interface AuditPage {
   offset: number;
 }
 
-// ─── Perfiles de firma (modelo "agente automatizado" de Firma Perú) ─────────
+// ─── Signing profiles (Firma Perú "automated agent" model) ─────────
 
 export type SignatureLevel = "B" | "T" | "LT";
 export type PageMode = "first" | "last" | "all" | "list";
 
 export interface SigningProfile {
   id: string;
-  /** null = perfil global (disponible para todos los sistemas). */
+  /** null = global profile (available to every system). */
   key_id: string | null;
   name: string;
   signature_level: SignatureLevel;
@@ -116,9 +115,9 @@ export interface SigningProfile {
   lugar: string;
   page_mode: PageMode;
   pages: number[];
-  /** Esquina superior izquierda del sello, fracción del ancho (0 = default). */
+  /** Stamp top-left corner, fraction of the width (0 = default). */
   stamp_x: number;
-  /** Esquina superior izquierda del sello, fracción del alto desde arriba (0 = default). */
+  /** Stamp top-left corner, fraction of the height from the top (0 = default). */
   stamp_y: number;
   visto_bueno: boolean;
   logo_url: string;
@@ -134,23 +133,23 @@ export interface ProfileList {
   total: number;
 }
 
-/** Filtro de listado: id de una key, "global", o todos (undefined). */
+/** List filter: a key id, "global", or all (undefined). */
 export type ProfileScope = string | "global" | undefined;
 
-// ─── Certificados en el servidor (2.x) ──────────────────────────────────────
+// ─── Server-side certificates (2.x) ──────────────────────────────────────
 
-/** `.pfx` guardado cifrado en la API; nunca vuelve el archivo ni la contraseña. */
+/** `.pfx` stored encrypted in the API; the file and password are never returned. */
 export interface ServerCertificate {
   id: string;
   name: string;
   subject: string;
   issuer: string;
   serial: string;
-  /** DNI del certificado: el usuario de Zitadel con ese DNI puede usarlo. */
+  /** Certificate DNI: the Zitadel user with that DNI may use it. */
   dni: string;
   not_before: string;
   not_after: string;
-  /** `sub` de Zitadel autorizados además del dueño. */
+  /** Zitadel `sub`s authorized besides the owner. */
   allowed_subjects: string[];
   is_active: boolean;
   created_at: string;
@@ -164,7 +163,7 @@ export interface ServerCertificateList {
 
 export interface UploadCertificateInput {
   name: string;
-  /** `.pfx` en base64. */
+  /** Base64 `.pfx`. */
   pfx: string;
   password: string;
   allowed_subjects: string[];
@@ -176,9 +175,8 @@ export interface UpdateCertificateInput {
   is_active?: boolean;
 }
 
-// ─── Pruebas de firma por sistema (2.x) ─────────────────────────────────────
+// ─── Per-system signing tests (2.x) ─────────────────────────────────────
 
-/** Test PDF bundled in the API. */
 /** One bundled template's PDF, for the console thumbnail and preview. */
 export interface TestTemplatePdf {
   id: string;
@@ -213,7 +211,7 @@ export interface TestTemplateList {
 
 export interface TestSignInput {
   template: string;
-  /** null = sin perfil. */
+  /** null = no profile. */
   profile_id: string | null;
 }
 

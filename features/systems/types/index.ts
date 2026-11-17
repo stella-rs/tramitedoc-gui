@@ -14,7 +14,7 @@ export interface ApiKey {
   name: string;
   is_active: boolean;
   check_domains: boolean;
-  // 2.x: every signature needs the Zitadel user (X-Signer-Token); absent = no
+  // 2.x: every signature needs the Zitadel user (X-Signer-Token); absent = not required
   require_signer?: boolean;
   // 2.x: entity (tenant UUID) whose Zitadel its users come from; absent = global Zitadel
   tenant_id?: string;
@@ -113,7 +113,7 @@ export interface TestTemplateList {
 
 export interface TestSignInput {
   template: string;
-  // null = sin perfil
+  // null = no profile ("Sin perfil")
   profile_id: string | null;
   // Only read by the API when there is no profile
   stamp_style?: StampStyle;
@@ -205,7 +205,7 @@ export interface TestSubject {
 
 export type KeyStatus = 'active' | 'revoked' | 'expired';
 
-// One cell of the test matrix: a bundled template signed with a profile (null = sin perfil)
+// One cell of the test matrix: a bundled template signed with a profile (null = "Sin perfil")
 export interface TestCase extends TestSubject {
   template: string;
 }

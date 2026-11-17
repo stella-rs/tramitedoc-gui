@@ -14,7 +14,7 @@ import type {
 
 const enc = encodeURIComponent;
 
-/** /api/admin/keys: credenciales (API keys) de los sistemas y sus dominios. */
+/** /api/admin/keys: system credentials (API keys) and their domains. */
 export function createKeysApi(http: HttpClient) {
   return {
     list: () => http.request<ApiKeyList>("/api/admin/keys"),
@@ -23,7 +23,7 @@ export function createKeysApi(http: HttpClient) {
     create: (input: CreateKeyInput) => http.request<CreateKeyResult>("/api/admin/keys", { method: "POST", body: input }),
     update: (id: string, input: UpdateKeyInput) =>
       http.request<ApiKeyDetail>(`/api/admin/keys/${enc(id)}`, { method: "PATCH", body: input }),
-    /** Revoca la key (no se puede deshacer). */
+    /** Revokes the key (cannot be undone). */
     revoke: (id: string) => http.request<void>(`/api/admin/keys/${enc(id)}`, { method: "DELETE" }),
     addDomain: (id: string, domain: string) =>
       http.request<AddDomainResult>(`/api/admin/keys/${enc(id)}/domains`, { method: "POST", body: { domain } }),

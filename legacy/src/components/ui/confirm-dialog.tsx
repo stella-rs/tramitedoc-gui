@@ -10,7 +10,7 @@ interface ConfirmDialogProps {
   description: ReactNode;
   confirmLabel: string;
   destructive?: boolean;
-  /** Si lanza, el error se muestra y el diálogo sigue abierto. */
+  /** If it throws, the error is shown and the dialog stays open. */
   onConfirm: () => Promise<void>;
 }
 

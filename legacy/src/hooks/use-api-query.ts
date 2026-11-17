@@ -7,7 +7,7 @@ export interface QueryState<T> {
   reload: () => void;
 }
 
-/** Carga datos con una función async y permite recargarlos (sin caché). */
+/** Loads data with an async function and allows reloading (no cache). */
 export function useApiQuery<T>(fetcher: () => Promise<T>, deps: DependencyList): QueryState<T> {
   const [data, setData] = useState<T | undefined>(undefined);
   const [error, setError] = useState<unknown>(null);

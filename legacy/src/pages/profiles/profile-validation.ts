@@ -14,7 +14,7 @@ function isHttpUrl(value: string): boolean {
   }
 }
 
-/** "1, 3-5" → [1, 3, 4, 5] (ordenado, sin repetidos). Lanza si hay algo inválido. */
+/** "1, 3-5" -> [1, 3, 4, 5] (sorted, deduplicated); throws on invalid input. */
 export function parsePages(text: string): number[] {
   const pages = new Set<number>();
   for (const part of text.split(/[,;\s]+/).filter(Boolean)) {
@@ -36,7 +36,7 @@ export function formatPages(pages: number[]): string {
   return pages.join(", ");
 }
 
-/** Mismas reglas que tramitedoc-api (validate_profile), en el cliente. */
+/** Client-side copy of tramitedoc-api's validate_profile rules. */
 export function validateProfile(p: ProfileInput): ProfileErrors {
   const errors: ProfileErrors = {};
   if (!p.name.trim()) errors.name = "El nombre es obligatorio.";
@@ -64,7 +64,7 @@ export function validateProfile(p: ProfileInput): ProfileErrors {
   return errors;
 }
 
-/** Limpia el formulario antes de enviarlo a la API. */
+/** Cleans the form before sending it to the API. */
 export function normalizeProfile(p: ProfileInput): ProfileInput {
   return {
     ...p,

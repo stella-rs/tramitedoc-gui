@@ -8,8 +8,7 @@ import pkg from "./package.json";
 // @ts-expect-error process is a nodejs global
 const host = process.env.TAURI_DEV_HOST;
 
-// APP__* build variables the console may embed. Whitelisted on purpose: the API shares the APP__
-// prefix, and anything defined here ends up in the public JavaScript.
+// Whitelist of APP__* vars to embed: the API shares the prefix and these end up in public JavaScript.
 const PUBLIC_ENV = ["APP__API__URL", "APP__ZITADEL__ISSUER", "APP__ZITADEL__CLIENT_ID", "APP__ZITADEL__PROJECT_ID"] as const;
 
 // https://vite.dev/config/
@@ -29,11 +28,8 @@ export default defineConfig(async ({ mode }) => ({
     },
   },
 
-  // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
-  //
-  // 1. prevent Vite from obscuring rust errors
+  // Tauri dev: keep Rust errors visible, use a fixed port (fail if taken) and don't watch src-tauri
   clearScreen: false,
-  // 2. tauri expects a fixed port, fail if that port is not available
   server: {
     port: 1420,
     strictPort: true,
@@ -46,7 +42,6 @@ export default defineConfig(async ({ mode }) => ({
         }
       : undefined,
     watch: {
-      // 3. tell Vite to ignore watching `src-tauri`
       ignored: ["**/src-tauri/**"],
     },
   },

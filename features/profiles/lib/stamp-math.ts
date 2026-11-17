@@ -1,8 +1,6 @@
 import type { Fraction, PdfRect, Size, StampKind } from '../types';
 
-// Stamp position: the agent and the API take stamp_x / stamp_y as page fractions (0..1) of the stamp's TOP-LEFT
-// corner, origin at the top-left (y grows downwards); 0,0 = the engine's default. PDF uses points (1/72") with a
-// bottom-left origin. Page rotation is not considered.
+// stamp_x/stamp_y: page fractions of the stamp's top-left corner, top-left origin, 0,0 = default; PDF is bottom-left
 
 // A4 in points: sample page when no PDF was loaded
 export const A4: Size = { w: 595.28, h: 841.89 };

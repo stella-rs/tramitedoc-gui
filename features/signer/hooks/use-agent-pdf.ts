@@ -7,7 +7,7 @@ import { pickPdf } from '@/lib/pick-pdf';
 import type { PickedFile } from '@/lib/types';
 import type { AgentPdf, UseAgentPdfResult } from '../types';
 
-// Picks (or takes a dropped) PDF the agent can read: Tauri gives a disk path; the browser copies it to the agent's folder (open_base64_doc)
+// Picks or takes a dropped PDF: Tauri gives a disk path; the browser copies it to the agent (open_base64_doc)
 export const useAgentPdf = (): UseAgentPdfResult => {
   const { stageDocument } = useAgentWebSocket();
   const [file, setFile] = useState<AgentPdf | null>(null);

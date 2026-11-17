@@ -21,7 +21,7 @@ interface FieldProps {
   children: React.ReactNode;
 }
 
-/** Etiqueta + control + ayuda / error. */
+/** Label + control + hint / error. */
 export function Field({ label, htmlFor, hint, error, className, children }: FieldProps) {
   return (
     <div className={cn("space-y-1.5", className)}>

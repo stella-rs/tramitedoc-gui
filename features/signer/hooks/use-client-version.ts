@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { version as packageVersion } from '@/package.json';
 import { IS_TAURI } from '@/lib/env';
 
-// Version the agent puts in the PAdES "Ubicación" field: the desktop app's own version, or the console's package version
+// Version for the PAdES "Ubicación" field: the desktop app's version, or the console's package version
 export const useClientVersion = (): string => {
   const [tauriVersion, setTauriVersion] = useState('');
 

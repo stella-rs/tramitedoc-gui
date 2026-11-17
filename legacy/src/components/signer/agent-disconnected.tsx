@@ -2,7 +2,7 @@ import { AlertCircle } from "lucide-react";
 import { IS_TAURI } from "@/config/env";
 import { WS_URL } from "@/hooks/agent-websocket/constants";
 
-/** Estado "agente desconectado", con la pista de `allowed_origins` en el navegador. */
+/** "Agent disconnected" state, with the `allowed_origins` hint in the browser. */
 export function AgentDisconnected() {
   return (
     <div className="flex flex-col items-center justify-center py-10 text-center space-y-4 h-full">

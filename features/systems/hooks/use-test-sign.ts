@@ -5,8 +5,7 @@ import { base64ToBytes } from '@/lib/bytes';
 import { testSignAction } from '../actions/test-sign';
 import type { RunState, TestSignInput, UseTestSignResult } from '../types';
 
-// One test run as the state the results list shows: done (even when signing failed) or failed (the request itself);
-// the signed PDF is decoded once here so its thumbnail gets a stable buffer
+// One test run: done (even if signing failed) or failed (request error); the signed PDF is decoded once here
 export const useTestSign = (): UseTestSignResult => {
   const testSign = useCallback(async (id: string, input: TestSignInput): Promise<RunState> => {
     const result = await testSignAction(id, input);

@@ -25,7 +25,7 @@ function positionSummary(p: SigningProfile) {
 
 export function ProfilesPage() {
   const api = useApi();
-  // "" = todos, "global" = solo globales, uuid = de un sistema.
+  // "" = all, "global" = globals only, uuid = one system's.
   const [scope, setScope] = useState("");
   const keys = useApiQuery(() => api.keys.list(), []);
   const profiles = useApiQuery(() => api.profiles.list(scope || undefined), [scope]);

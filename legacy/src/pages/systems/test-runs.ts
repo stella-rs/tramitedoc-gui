@@ -1,6 +1,6 @@
 import type { TestSignResult } from "@/api";
 
-/** One cell of the test matrix: a bundled template signed with a profile (null = sin perfil). */
+/** One cell of the test matrix: a bundled template signed with a profile (null = no profile). */
 export interface TestCase {
   template: string;
   profileId: string | null;
@@ -30,10 +30,7 @@ export function expectsRejection(result: TestSignResult): boolean {
   return result.expect === "rejected";
 }
 
-/**
- * Passes when the API signed it and every signature validates (an untrusted test CA is expected, not a failure);
- * a negative template passes when the API refuses it with an error.
- */
+/** Passes if signed and every signature validates (untrusted test CA is fine); negatives pass if refused. */
 export function verdict(state: RunState): Verdict {
   if (state.status === "running") return "running";
   if (state.status === "failed") return "fail";

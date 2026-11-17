@@ -1,4 +1,4 @@
-// ─── Estado del agente ────────────────────────────────────────────────────────
+// ─── Agent state ────────────────────────────────────────────────────────
 
 export type AgentStatus = "connected" | "disconnected" | "connecting";
 
@@ -36,11 +36,7 @@ export interface Certificate {
 }
 
 // ─── sign_document ────────────────────────────────────────────────────────────
-//
-// Desktop-only difference from the web app: instead of `url` (the agent
-// downloads the document from a server the SGD web app already uploaded it
-// to), the file is already on the user's disk, picked with a native file
-// dialog — so we send `local_path` and the agent signs it in place.
+// Unlike the SGD web app (which sends `url`), the file is on local disk: send `local_path`, signed in place.
 
 export interface SignRequest {
   action: "sign_document";
@@ -58,10 +54,7 @@ export interface SignRequest {
   page_mode?: "all" | "first" | "last" | "list";
   pages?: number[];
   logo_url?: string;
-  // Identifica el cliente que pidió la firma — el agente lo usa para armar
-  // el campo PAdES "Ubicación" con trazabilidad técnica (igual al formato
-  // de FirmaONPE). Se envía "Firma Desktop" + la versión real de la app
-  // (ver App.tsx), a diferencia del SGD web que manda su propio nombre.
+  // Requesting client ("Firma Desktop" + app version); the agent builds the PAdES "Ubicación" field from it.
   client_name?: string;
   client_version?: string;
 }
@@ -79,7 +72,6 @@ export interface SignResponse {
 }
 
 // ─── validate_document ─────────────────────────────────────────────────────────
-//
 // Same desktop adaptation as sign_document: `local_path` instead of `url`.
 
 export interface ValidateDocumentRequest {
@@ -116,11 +108,7 @@ export interface ValidateResponse {
 }
 
 // ─── open_base64_doc ───────────────────────────────────────────────────────────
-//
-// En el navegador no hay rutas locales: la consola web le entrega el PDF al
-// agente en base64, el agente lo guarda en su carpeta de documentos (y lo abre
-// con el visor del sistema) y devuelve la ruta, que luego se usa como
-// `local_path` para firmar o validar.
+// Browser has no local paths: the agent saves the base64 PDF and returns a path to use as `local_path`.
 
 export interface OpenBase64DocRequest {
   action: "open_base64_doc";
@@ -129,7 +117,7 @@ export interface OpenBase64DocRequest {
   year?: string;
 }
 
-// ─── Unión de todas las acciones ───────────────────────────────────────────────
+// ─── Union of all actions ───────────────────────────────────────────────
 
 export type AgentAction =
   | HealthCheckRequest

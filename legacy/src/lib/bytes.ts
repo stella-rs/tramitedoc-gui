@@ -14,12 +14,12 @@ export function bytesToBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
-/** Nombre del archivo, sin ruta ni separador — funciona con rutas Unix o Windows. */
+/** File name without its directory; handles Unix and Windows paths. */
 export function basename(path: string): string {
   return path.split(/[\\/]/).pop() ?? path;
 }
 
-/** Descarga unos bytes como archivo desde el navegador. */
+/** Downloads bytes as a file from the browser. */
 export function downloadBytes(bytes: Uint8Array, filename: string, type = "application/pdf") {
   const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type }));
   const a = document.createElement("a");

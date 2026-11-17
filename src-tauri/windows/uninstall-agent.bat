@@ -1,6 +1,5 @@
 @echo off
-rem Deja C:\Tramitedoc intacto (config.json, logs, assets) — solo detiene el
-rem proceso y quita la tarea programada, igual que installer-hooks.nsh.
+rem Leaves C:\Tramitedoc (config.json, logs, assets) intact; only stops the agent and removes the task.
 taskkill /f /im tramitedoc-agent.exe
 schtasks /Delete /TN "TramitedocAgent" /F
 exit /b 0

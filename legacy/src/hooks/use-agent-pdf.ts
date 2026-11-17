@@ -6,15 +6,11 @@ import { pickPdf } from "@/lib/pick-pdf";
 export interface AgentPdf {
   name: string;
   bytes: Uint8Array;
-  /** Ruta que entiende el agente (`local_path`). */
+  /** Path the agent understands (`local_path`). */
   path: string;
 }
 
-/**
- * Elige un PDF y lo deja accesible para el agente: en Tauri basta la ruta del
- * diálogo nativo; en el navegador se copia al disco del agente con
- * `open_base64_doc` (que además lo abre con el visor del sistema).
- */
+/** Picks a PDF for the agent: Tauri uses the native path; the browser copies it via `open_base64_doc`. */
 export function useAgentPdf() {
   const { stageDocument } = useAgentWebSocket();
   const [file, setFile] = useState<AgentPdf | null>(null);

@@ -9,7 +9,7 @@ const MODES: { value: SignerMode; label: string; icon: typeof FileCheck }[] = [
   { value: "visto_bueno", label: "Visto Bueno", icon: CheckSquare },
 ];
 
-/** Prueba de firma con el agente local (web y escritorio). */
+/** Signing with the local agent (web and desktop). */
 export function SignPage() {
   const [mode, setMode] = useState<SignerMode>("firma");
 
@@ -30,7 +30,7 @@ export function SignPage() {
         ))}
       </div>
       <div className="flex-1 min-h-0">
-        {/* key: un modo nuevo arranca con estado limpio */}
+        {/* key: a new mode starts with clean state */}
         <SignerView key={mode} mode={mode} />
       </div>
     </div>

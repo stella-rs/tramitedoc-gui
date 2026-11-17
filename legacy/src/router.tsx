@@ -40,5 +40,5 @@ const routes: RouteObject[] = [
   },
 ];
 
-// Tauri sirve archivos estáticos sin fallback SPA: en escritorio se usa hash.
+// Tauri serves static files with no SPA fallback, so desktop uses hash routing.
 export const router = IS_TAURI ? createHashRouter(routes) : createBrowserRouter(routes);

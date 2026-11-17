@@ -7,7 +7,7 @@ import type { RequireAuthProps } from '../types';
 import { AuthLoading } from './auth-screens';
 import { RequireAuth } from './require-auth';
 
-// Admin route group guard: without admin access in this build (desktop without APP__API__URL) it sends the user to /sign
+// Admin route guard: builds without admin access (desktop without APP__API__URL) redirect to /sign
 export const AdminGate = ({ children }: RequireAuthProps): JSX.Element => {
   const router = useRouter();
 

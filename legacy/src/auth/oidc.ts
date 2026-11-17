@@ -3,7 +3,7 @@ import { config } from "@/config/env";
 
 export const CALLBACK_PATH = "/callback";
 
-/** Scopes que pide la consola a Zitadel (audiencia del proyecto + sus roles). */
+/** Scopes requested from Zitadel (project audience plus its roles). */
 export function buildScopes(projectId: string): string {
   return [
     "openid",
@@ -16,7 +16,7 @@ export function buildScopes(projectId: string): string {
 
 let manager: UserManager | null = null;
 
-/** UserManager de oidc-client-ts: Authorization Code + PKCE (sin client secret). */
+/** oidc-client-ts UserManager: Authorization Code + PKCE (no client secret). */
 export function getUserManager(): UserManager {
   if (!manager) {
     const origin = window.location.origin;
@@ -27,7 +27,7 @@ export function getUserManager(): UserManager {
       post_logout_redirect_uri: `${origin}/`,
       response_type: "code",
       scope: buildScopes(config.zitadelProjectId),
-      // Tokens en sessionStorage: se pierden al cerrar la pestaña.
+      // Tokens in sessionStorage: lost when the tab closes.
       userStore: new WebStorageStateStore({ store: window.sessionStorage }),
       automaticSilentRenew: false,
       loadUserInfo: false,

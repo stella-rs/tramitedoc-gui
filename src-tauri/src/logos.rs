@@ -1,17 +1,4 @@
-//! Comandos para configurar los logos institucionales que el agente estampa
-//! al firmar (logo.png para firma normal, logo-vb.png para Visto Bueno).
-//!
-//! El agente Python (no esta app) lee esos archivos directo de disco en cada
-//! firma — ver `get_assets_path()` en config.py — así que aquí solo hace
-//! falta escribir/leer los mismos dos archivos en la misma carpeta; no se
-//! necesita avisarle al agente ni pasar por el WebSocket para nada de esto.
-//!
-//! Se hace con comandos Rust propios (no con el plugin `fs` de Tauri) porque
-//! esa carpeta es una ruta absoluta fija y compartida con el agente
-//! (`C:\Tramitedoc\assets`, etc.), fuera de los directorios "con nombre"
-//! (appData, resourceDir…) que el plugin fs espera para poder acotar sus
-//! permisos — un comando Rust corre con los privilegios del proceso, sin
-//! ese problema de scope.
+//! Stamp logo commands; the agent reads these files from a fixed path the Tauri fs plugin can't scope.
 
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
 use std::fs;
@@ -35,7 +22,7 @@ fn assets_dir() -> PathBuf {
     }
 }
 
-/// Mismo mapeo que HORIZONTAL_LOGO / VERTICAL_LOGO en config.py.
+/// Same mapping as HORIZONTAL_LOGO / VERTICAL_LOGO in the agent's config.py.
 fn filename_for(kind: &str) -> Result<&'static str, String> {
     match kind {
         "firma" => Ok("logo.png"),
@@ -73,8 +60,7 @@ pub fn save_logo(kind: String, bytes: Vec<u8>) -> Result<(), String> {
     fs::write(&dest, &bytes).map_err(|e| format!("No se pudo guardar {}: {e}", dest.display()))
 }
 
-/// Restaura el logo original empaquetado con la app (ver bundle.resources en
-/// tauri.conf.json, que copia configs/assets tal cual bajo "assets/").
+/// Restores the logo bundled with the app (bundle.resources in tauri.conf.json, under "assets/").
 #[tauri::command]
 pub fn reset_logo(app: tauri::AppHandle, kind: String) -> Result<(), String> {
     let filename = filename_for(&kind)?;

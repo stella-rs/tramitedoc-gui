@@ -6,7 +6,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { router } from "./router";
 
 function App() {
-  // Aplica el tema guardado desde el arranque (no solo cuando hay un ThemeToggle montado).
+  // Apply the saved theme at startup, not only while a ThemeToggle is mounted.
   useTheme();
   return (
     <AuthProvider>

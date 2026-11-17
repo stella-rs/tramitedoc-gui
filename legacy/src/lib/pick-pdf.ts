@@ -4,7 +4,7 @@ import { basename } from "./bytes";
 export interface PickedFile {
   name: string;
   bytes: Uint8Array;
-  /** Ruta en disco: solo en Tauri (en el navegador no hay acceso a rutas). */
+  /** Disk path: Tauri only (the browser has no path access). */
   path: string | null;
 }
 
@@ -38,7 +38,7 @@ function pickWithBrowser(accept: string): Promise<PickedFile | null> {
   });
 }
 
-/** Elige un archivo con el diálogo nativo (Tauri) o un `<input type=file>` (web). */
+/** Picks a file with the native dialog (Tauri) or an `<input type=file>` (web). */
 export function pickFile(extensions: string[], label: string): Promise<PickedFile | null> {
   if (IS_TAURI) return pickWithTauri(extensions, label);
   return pickWithBrowser(extensions.map((e) => `.${e}`).join(","));

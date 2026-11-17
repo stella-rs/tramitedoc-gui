@@ -22,10 +22,7 @@ export const config: AppConfig = {
 /** True when running inside the Tauri desktop shell. */
 export const IS_TAURI: boolean = isTauri();
 
-/**
- * Admin pages (login + API) are part of the web console. The desktop build
- * only shows them when it was built with APP__API__URL.
- */
+/** Admin pages (login + API) are web-console only; desktop shows them only if built with APP__API__URL. */
 export const ADMIN_ENABLED: boolean = !IS_TAURI || config.apiUrl !== "";
 
 /** Every OIDC value needed for login is present. */

@@ -5,18 +5,18 @@ import { getUserManager } from "./oidc";
 import { hasAdminRole } from "./roles";
 
 export interface AuthState {
-  /** Hay issuer/client/proyecto configurados. */
+  /** Issuer, client and project are configured. */
   configured: boolean;
   loading: boolean;
   user: User | null;
-  /** true/false según los roles del token; null = el token no trae roles. */
+  /** From the token's roles; null = the token carries no roles. */
   isAdmin: boolean | null;
   error: string | null;
   login: (returnTo?: string) => Promise<void>;
   logout: () => Promise<void>;
-  /** Access token vigente, o null si hay que volver a iniciar sesión. */
+  /** Current access token, or null if the user must sign in again. */
   getAccessToken: () => string | null;
-  /** Llamado por el cliente de la API ante un 401. */
+  /** Called by the API client on a 401. */
   handleUnauthorized: () => void;
 }
 
@@ -73,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   const handleUnauthorized = useCallback(() => {
-    // Token vencido o rechazado: se descarta y RequireAuth vuelve a pedir login.
+    // Expired or rejected token: drop it so RequireAuth asks for login again.
     getUserManager().removeUser().catch(() => {});
     setUser(null);
   }, []);

@@ -10,7 +10,7 @@ function Centered({ children }: { children: React.ReactNode }) {
   return <div className="flex flex-col items-center justify-center py-10 text-center space-y-4 h-full">{children}</div>;
 }
 
-/** Validación de firmas de un PDF con el agente local (embebida en el layout). */
+/** Validates a PDF's signatures with the local agent (embedded in the layout). */
 export function ValidateView() {
   const { agentInfo, validateStatus, validateResponse, validateDocument, resetValidateStatus } = useAgentWebSocket();
   const isConnected = agentInfo.status === "connected";
@@ -20,7 +20,7 @@ export function ValidateView() {
 
   useEffect(() => {
     if (localPath && isConnected) validateDocument({ local_path: localPath, filename });
-    // Solo al cambiar el archivo — validateDocument es estable (useCallback).
+    // Only when the file changes; validateDocument is stable (useCallback).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [localPath, isConnected]);
 

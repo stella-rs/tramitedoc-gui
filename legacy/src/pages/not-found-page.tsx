@@ -22,7 +22,7 @@ function BlueprintGrid() {
 export function NotFoundPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  // "default" = se entró directo a esta URL: no hay página anterior dentro de la consola.
+  // "default" = URL opened directly: no previous page inside the console.
   const canGoBack = location.key !== "default";
 
   return (

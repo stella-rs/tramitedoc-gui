@@ -21,7 +21,7 @@ interface SignerViewProps {
   mode: SignerMode;
 }
 
-/** Firma / Visto Bueno de un PDF con el agente local (embebido en el layout). */
+/** Signs (Firma / Visto Bueno) a PDF with the local agent (embedded in the layout). */
 export function SignerView({ mode }: SignerViewProps) {
   const agent = useAgentWebSocket();
   const { agentInfo, certificates, signingStatus, signResponse, listCertificates, resetSigningStatus } = agent;
@@ -73,7 +73,7 @@ export function SignerView({ mode }: SignerViewProps) {
   };
 
   const handleAccept = () => {
-    // El agente ya dejó el firmado en disco junto al original (local_path).
+    // The agent already wrote the signed file next to the original (local_path).
     state.resetState();
     resetSigningStatus();
     pdf.clear();

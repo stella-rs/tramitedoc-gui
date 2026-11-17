@@ -5,10 +5,10 @@ import { createApi, createHttpClient, type TramitedocApi } from "./index";
 
 const ApiContext = createContext<TramitedocApi | null>(null);
 
-/** Cliente de tramitedoc-api con el access token del usuario actual. */
+/** tramitedoc-api client using the current user's access token. */
 export function ApiProvider({ children }: { children: ReactNode }) {
   const auth = useAuth();
-  // El cliente se crea una vez; el token se lee en cada request.
+  // Client is created once; the token is read on every request.
   const authRef = useRef(auth);
   authRef.current = auth;
 

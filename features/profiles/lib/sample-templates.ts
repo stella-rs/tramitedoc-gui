@@ -1,7 +1,7 @@
 import type { TestTemplate } from '@/features/systems/types';
 import type { SampleTemplateGroup } from '../types';
 
-// Usable sample PDFs grouped for the picker: the SGD's real templates, then the synthetic ones; damaged files are left out
+// Sample PDFs for the picker: real SGD templates, then synthetic ones; damaged files are left out
 export const sampleTemplateGroups = (templates: TestTemplate[]): SampleTemplateGroup[] => {
   const usable = templates.filter((t) => t.expect !== 'rejected');
   const sgd = usable.filter((t) => t.id.startsWith('sgd-'));

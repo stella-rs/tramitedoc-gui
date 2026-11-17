@@ -15,7 +15,7 @@ interface CertificateUploadDialogProps {
   onUploaded: () => void;
 }
 
-/** Sube un .pfx: la API lo valida (vigencia, confianza, revocación) y lo guarda cifrado. */
+/** Uploads a .pfx: the API validates it (validity, trust, revocation) and stores it encrypted. */
 export function CertificateUploadDialog({ open, onOpenChange, onUploaded }: CertificateUploadDialogProps) {
   const api = useApi();
   const [name, setName] = useState("");

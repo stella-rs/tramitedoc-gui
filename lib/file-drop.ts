@@ -6,7 +6,7 @@ export const fileExtension = (name: string): string => {
   return dot > 0 ? name.slice(dot + 1).toLowerCase() : '';
 };
 
-// Splits dropped names into accepted and rejected by extension; with `multiple` false only the first accepted one is kept
+// Splits dropped names into accepted/rejected by extension; without `multiple` keeps only the first accepted
 export const splitDropped = <T extends { name: string }>(files: T[], extensions: string[], multiple: boolean): { accepted: T[]; rejected: T[] } => {
   const allowed = extensions.map((e) => e.toLowerCase());
   const accepted = files.filter((f) => allowed.includes(fileExtension(f.name)));

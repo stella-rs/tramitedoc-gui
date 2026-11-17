@@ -39,11 +39,7 @@ function setStoredPreference(next: ThemePreference) {
   listeners.forEach((l) => l());
 }
 
-/**
- * Tracks the user's theme preference (system / light / dark), applies it as
- * the `.dark` class Tailwind's `dark:` variant expects, and — while set to
- * "system" — follows the OS theme live.
- */
+/** Theme preference (system/light/dark) applied as Tailwind's `.dark` class; "system" follows the OS live. */
 export function useTheme() {
   const preference = useSyncExternalStore(subscribe, () => current);
 
