@@ -1,4 +1,4 @@
-import { ClipboardList, FileCheck, FileSearch, Home, KeyRound, Settings, ShieldCheck, Stamp } from 'lucide-react';
+import { Building2, ClipboardList, FileCheck, FileSearch, Home, KeyRound, Settings, ShieldCheck, Stamp } from 'lucide-react';
 import type { Breadcrumb, NavItem, NavSection } from './types';
 
 // Home stands alone, outside the groups
@@ -8,6 +8,7 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     title: 'Administración',
     items: [
+      { to: '/tenant', label: 'Entidades', icon: Building2, admin: true },
       { to: '/system', label: 'Sistemas', icon: KeyRound, admin: true },
       { to: '/profile', label: 'Perfiles de firma', icon: Stamp, admin: true },
       { to: '/certificate', label: 'Certificados', icon: ShieldCheck, admin: true },
