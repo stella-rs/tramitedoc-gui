@@ -14,7 +14,7 @@ import { SystemIdentifier } from './system-identifier';
 import { SystemStatTile } from './system-stat-tile';
 
 // Resumen tab: what the system is, how it is protected, and shortcuts to its logos, profiles and tests
-export const SystemOverview = ({ apiKey, logoCount, profileRows, onTab, onDomains }: SystemOverviewProps): JSX.Element => {
+export const SystemOverview = ({ apiKey, tenantName, logoCount, profileRows, onTab, onDomains }: SystemOverviewProps): JSX.Element => {
   const scopes = countByScope(profileRows);
 
   return (
@@ -45,6 +45,9 @@ export const SystemOverview = ({ apiKey, logoCount, profileRows, onTab, onDomain
             </Button>
           }
         >
+          <SystemFact label="Entidad">
+            {tenantName || apiKey.tenant_id || <span className="text-muted-foreground">Ninguna (Zitadel global)</span>}
+          </SystemFact>
           <SystemFact label="Firmante">
             <Badge variant={apiKey.require_signer ? 'default' : 'outline'}>{apiKey.require_signer ? 'Exige usuario de Zitadel' : 'Opcional'}</Badge>
           </SystemFact>

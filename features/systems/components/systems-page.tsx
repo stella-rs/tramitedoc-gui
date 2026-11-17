@@ -52,6 +52,7 @@ export const SystemsPage = (): JSX.Element => {
         <THead>
           <tr>
             <Th>Sistema</Th>
+            <Th>Entidad</Th>
             <Th>Estado</Th>
             <Th>Dominios</Th>
             <Th>Firmante</Th>
@@ -63,11 +64,11 @@ export const SystemsPage = (): JSX.Element => {
         </THead>
         <tbody>
           {page.loading && !page.loaded ? (
-            <EmptyRow colSpan={8}>
+            <EmptyRow colSpan={9}>
               <Loader2 size={18} className="mx-auto animate-spin text-brand" />
             </EmptyRow>
           ) : page.keys.length === 0 ? (
-            <EmptyRow colSpan={8}>Aún no hay sistemas registrados.</EmptyRow>
+            <EmptyRow colSpan={9}>Aún no hay sistemas registrados.</EmptyRow>
           ) : (
             page.keys.map((k) => {
               const openable = !!systemPath(k);
@@ -93,6 +94,7 @@ export const SystemsPage = (): JSX.Element => {
                       {k.slug || 'sin slug'}
                     </p>
                   </Td>
+                  <Td className="text-xs">{page.tenantName(k) || <span className="text-muted-foreground">Zitadel global</span>}</Td>
                   <Td>
                     <KeyStatusBadge apiKey={k} />
                   </Td>

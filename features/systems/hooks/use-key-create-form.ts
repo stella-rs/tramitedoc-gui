@@ -5,7 +5,7 @@ import { localInputToIso } from '@/lib/format';
 import type { CreateKeyResult, KeyFormValues, UseKeyCreateFormResult } from '../types';
 import { useCreateKey } from './use-create-key';
 
-const EMPTY: KeyFormValues = { name: '', checkDomains: true, requireSigner: false, expires: '' };
+const EMPTY: KeyFormValues = { name: '', checkDomains: true, requireSigner: false, expires: '', tenantId: '' };
 
 // New system form: validates the name, builds the payload and keeps the one-time plaintext key
 export const useKeyCreateForm = (onCreated: () => void): UseKeyCreateFormResult => {
@@ -28,7 +28,7 @@ export const useKeyCreateForm = (onCreated: () => void): UseKeyCreateFormResult 
     const name = values.name.trim();
     if (!name) return setLocalError('El nombre es obligatorio.');
     setLocalError(null);
-    const created = await createKey({ name, check_domains: values.checkDomains, require_signer: values.requireSigner, expires_at: localInputToIso(values.expires) });
+    const created = await createKey({ name, check_domains: values.checkDomains, require_signer: values.requireSigner, expires_at: localInputToIso(values.expires), ...(values.tenantId ? { tenant_id: values.tenantId } : {}) });
     if (!created) return;
     setResult(created);
     onCreated();

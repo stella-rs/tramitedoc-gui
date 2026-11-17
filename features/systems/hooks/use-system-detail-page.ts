@@ -7,6 +7,7 @@ import { countLogos, LOGO_KINDS } from '../lib/logos';
 import { systemPath } from '../lib/slug';
 import { systemProfileRows } from '../lib/system-profiles';
 import type { UseSystemDetailPageResult } from '../types';
+import { useTenantOptions } from '@/features/tenants/hooks/use-tenant-options';
 import { useGetKey } from './use-get-key';
 import { useGetLogos } from './use-get-logos';
 import { useGetProfiles } from './use-get-profiles';
@@ -19,6 +20,7 @@ export const useSystemDetailPage = (): UseSystemDetailPageResult => {
   const slug = useSystemSlug();
   const router = useRouter();
   const query = useGetKey(slug || null);
+  const { nameOf } = useTenantOptions();
   const { tab, setTab } = useSystemTab();
   const { revokeKey } = useRevokeKey();
   const [editing, setEditing] = useState(false);
@@ -63,6 +65,7 @@ export const useSystemDetailPage = (): UseSystemDetailPageResult => {
   return {
     slug,
     apiKey,
+    tenantName: nameOf(apiKey?.tenant_id),
     loading: query.loading,
     error: query.error,
     notFound: !slug || query.error?.status === 404 || query.error?.status === 422,

@@ -59,7 +59,7 @@ export const SystemDetailPage = (): JSX.Element => {
         </TabsList>
 
         <TabsContent value="resumen">
-          <SystemOverview apiKey={key} logoCount={page.logoCount} profileRows={page.profileRows} onTab={page.setTab} onDomains={page.openDomains} />
+          <SystemOverview apiKey={key} tenantName={page.tenantName} logoCount={page.logoCount} profileRows={page.profileRows} onTab={page.setTab} onDomains={page.openDomains} />
         </TabsContent>
         <TabsContent value="logos">
           <SystemLogos apiKey={key} logos={page.logos} />

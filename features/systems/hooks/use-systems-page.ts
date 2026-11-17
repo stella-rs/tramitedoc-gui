@@ -6,6 +6,7 @@ import { sortKeys } from '../lib/key-status';
 import { systemPath } from '../lib/slug';
 import type { ApiKey, UseSystemsPageResult } from '../types';
 import { useGetKeys } from './use-get-keys';
+import { useTenantOptions } from '@/features/tenants/hooks/use-tenant-options';
 import { useRevokeKey } from './use-revoke-key';
 
 // The systems list: sorted keys, dialogs and revocation
@@ -13,6 +14,8 @@ export const useSystemsPage = (): UseSystemsPageResult => {
   const router = useRouter();
   const query = useGetKeys();
   const { revokeKey } = useRevokeKey();
+  const { nameOf } = useTenantOptions();
+  const tenantName = useCallback((key: ApiKey): string => nameOf(key.tenant_id), [nameOf]);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<ApiKey | null>(null);
   const [domainsOf, setDomainsOf] = useState<ApiKey | null>(null);
@@ -37,6 +40,7 @@ export const useSystemsPage = (): UseSystemsPageResult => {
 
   return {
     keys,
+    tenantName,
     total: query.data?.total ?? null,
     loading: query.loading,
     loaded: !!query.data,

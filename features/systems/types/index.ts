@@ -16,6 +16,8 @@ export interface ApiKey {
   check_domains: boolean;
   // 2.x: every signature needs the Zitadel user (X-Signer-Token); absent = no
   require_signer?: boolean;
+  // 2.x: entity (tenant UUID) whose Zitadel its users come from; absent = global Zitadel
+  tenant_id?: string;
   created_at: string;
   last_used_at: string | null;
   expires_at: string | null;
@@ -40,6 +42,8 @@ export interface CreateKeyInput {
   check_domains: boolean;
   require_signer?: boolean;
   expires_at?: string;
+  // Entity UUID or slug
+  tenant_id?: string;
 }
 
 // The plaintext key (`key`) is returned only here, once
@@ -57,6 +61,8 @@ export interface UpdateKeyInput {
   require_signer?: boolean;
   // null removes the expiration
   expires_at?: string | null;
+  // null detaches the key from its entity
+  tenant_id?: string | null;
 }
 
 export interface AddDomainResult {
@@ -271,6 +277,8 @@ export interface KeyFormValues {
   requireSigner: boolean;
   // datetime-local value ('' = no expiration)
   expires: string;
+  // Entity id ('' = none, global Zitadel)
+  tenantId: string;
 }
 
 export interface UseKeyCreateFormResult {
@@ -307,6 +315,8 @@ export interface UseKeyDomainsResult {
 
 export interface UseSystemsPageResult {
   keys: ApiKey[];
+  // Entity name of a key ('' = none or unknown)
+  tenantName: (key: ApiKey) => string;
   total: number | null;
   loading: boolean;
   loaded: boolean;
@@ -376,6 +386,8 @@ export interface SystemProfileRow {
 export interface UseSystemDetailPageResult {
   slug: string;
   apiKey: ApiKeyDetail | undefined;
+  // Entity name of the key ('' = none)
+  tenantName: string;
   loading: boolean;
   error: ApiFailure | null;
   notFound: boolean;
@@ -530,6 +542,8 @@ export interface SystemHeaderProps {
 
 export interface SystemOverviewProps {
   apiKey: ApiKeyDetail;
+  // Entity name ('' = none: global Zitadel)
+  tenantName: string;
   logoCount: number | null;
   profileRows: SystemProfileRow[];
   onTab: (tab: SystemTab) => void;
