@@ -1,5 +1,6 @@
 import type { ActionQueryState } from '@/hooks/types';
 import type { PickedFile } from '@/lib/types';
+import type { Tenant } from '@/features/tenants/types';
 
 // `.pfx` stored encrypted in the API; neither the file nor its password ever come back
 export interface ServerCertificate {
@@ -14,6 +15,8 @@ export interface ServerCertificate {
   not_after: string;
   // Zitadel `sub`s allowed besides the owner
   allowed_subjects: string[];
+  // 2.x: entity (tenant UUID) whose users may use it; null/absent = global Zitadel
+  tenant_id?: string | null;
   is_active: boolean;
   created_at: string;
   last_used_at: string | null;
@@ -32,6 +35,8 @@ export interface UploadCertificateInput {
   pfx: string;
   password: string;
   allowed_subjects: string[];
+  // Entity UUID or slug
+  tenant_id?: string;
 }
 
 // PATCH /api/admin/certificates/{id} body
@@ -39,6 +44,8 @@ export interface UpdateCertificateInput {
   name?: string;
   allowed_subjects?: string[];
   is_active?: boolean;
+  // null = global Zitadel
+  tenant_id?: string | null;
 }
 
 // Raw edit form as the dialog holds it
@@ -46,6 +53,8 @@ export interface EditCertificateForm {
   name: string;
   subjects: string;
   active: boolean;
+  // Entity id ('' = none)
+  tenantId: string;
 }
 
 // Upload state of one row of the bulk dialog
@@ -98,6 +107,9 @@ export interface UseUploadCertificateResult {
   // Allowed users applied to every certificate of the batch, one per line
   subjects: string;
   setSubjects: (text: string) => void;
+  // Entity applied to every certificate of the batch ('' = none)
+  tenantId: string;
+  setTenantId: (id: string) => void;
   // Opens the file picker (several .pfx / .p12 at once)
   pick: () => Promise<void>;
   // Files dropped on the dialog
@@ -117,7 +129,8 @@ export interface UseUploadCertificateResult {
 export interface UseUpdateCertificateResult {
   busy: boolean;
   error: string | null;
-  update: (id: string, form: EditCertificateForm) => Promise<boolean>;
+  // The entity is sent only when it differs from the certificate's
+  update: (certificate: ServerCertificate, form: EditCertificateForm) => Promise<boolean>;
   reset: () => void;
 }
 
@@ -139,6 +152,8 @@ export interface CertificateFilters {
   // Matches name, subject or DNI (case and accents ignored)
   search: string;
   status: CertificateStatusFilter;
+  // 'all', 'none' (global Zitadel) or an entity id
+  tenant: string;
 }
 
 export type ValidityCounts = Record<CertificateValidity, number>;
@@ -150,6 +165,10 @@ export interface UseCertificatesPageResult {
   counts: ValidityCounts;
   filters: CertificateFilters;
   setFilter: (patch: Partial<CertificateFilters>) => void;
+  // Entity name of a certificate ('' = none or unknown)
+  tenantName: (c: ServerCertificate) => string;
+  // Entities for the filter (empty on an API without entities)
+  tenants: Tenant[];
 }
 
 export interface UploadRowItemProps {

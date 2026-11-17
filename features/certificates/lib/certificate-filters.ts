@@ -1,7 +1,7 @@
 import type { CertificateFilters, ServerCertificate, ValidityCounts } from '../types';
 import { certificateValidity } from './subjects';
 
-export const EMPTY_FILTERS: CertificateFilters = { search: '', status: 'all' };
+export const EMPTY_FILTERS: CertificateFilters = { search: '', status: 'all', tenant: 'all' };
 
 // Lowercase without accents, so "perez" finds "Pérez"
 const fold = (s: string): string =>
@@ -16,10 +16,13 @@ export const matchesSearch = (c: ServerCertificate, search: string): boolean => 
   return !q || [c.name, c.subject, c.dni].some((f) => fold(f).includes(q));
 };
 
-// Filtered by search and status, soonest expiry first
+// 'all', 'none' (no entity) or that entity id
+export const matchesTenant = (c: ServerCertificate, tenant: string): boolean => tenant === 'all' || (tenant === 'none' ? !c.tenant_id : c.tenant_id === tenant);
+
+// Filtered by search, status and entity, soonest expiry first
 export const filterCertificates = (certs: ServerCertificate[], filters: CertificateFilters, now = Date.now()): ServerCertificate[] =>
   certs
-    .filter((c) => (filters.status === 'all' || certificateValidity(c, now).state === filters.status) && matchesSearch(c, filters.search))
+    .filter((c) => (filters.status === 'all' || certificateValidity(c, now).state === filters.status) && matchesTenant(c, filters.tenant) && matchesSearch(c, filters.search))
     .sort((a, b) => Date.parse(a.not_after) - Date.parse(b.not_after) || a.name.localeCompare(b.name));
 
 // How many certificates fall in each status

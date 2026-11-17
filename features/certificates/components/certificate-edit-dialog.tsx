@@ -5,6 +5,7 @@ import { useState, type FormEvent, type JSX } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Checkbox, Field, Input } from '@/components/ui/form';
+import { TenantSelect } from '@/features/tenants/components/tenant-select';
 import { useUpdateCertificate } from '../hooks/use-update-certificate';
 import type { CertificateEditDialogProps } from '../types';
 
@@ -14,6 +15,7 @@ export const CertificateEditDialog = ({ certificate, onClose, onSaved }: Certifi
   const [name, setName] = useState('');
   const [subjects, setSubjects] = useState('');
   const [active, setActive] = useState(true);
+  const [tenantId, setTenantId] = useState('');
   // Form reset when another certificate opens (state adjusted during render, not in an effect)
   const [shownId, setShownId] = useState<string | null>(null);
   if (certificate && certificate.id !== shownId) {
@@ -21,6 +23,7 @@ export const CertificateEditDialog = ({ certificate, onClose, onSaved }: Certifi
     setName(certificate.name);
     setSubjects(certificate.allowed_subjects.join('\n'));
     setActive(certificate.is_active);
+    setTenantId(certificate.tenant_id ?? '');
     reset();
   }
 
@@ -32,7 +35,7 @@ export const CertificateEditDialog = ({ certificate, onClose, onSaved }: Certifi
   const submit = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
     if (!certificate) return;
-    if (await update(certificate.id, { name, subjects, active })) {
+    if (await update(certificate, { name, subjects, active, tenantId })) {
       onSaved();
       close();
     }
@@ -48,6 +51,9 @@ export const CertificateEditDialog = ({ certificate, onClose, onSaved }: Certifi
           </DialogHeader>
           <Field label="Nombre" htmlFor="cert-edit-name">
             <Input id="cert-edit-name" placeholder="Ej.: Firma de Gerencia General" value={name} onChange={(e): void => setName(e.target.value)} />
+          </Field>
+          <Field label="Entidad" htmlFor="cert-edit-tenant" hint="Solo los usuarios del Zitadel de esta entidad pueden usarlo.">
+            <TenantSelect id="cert-edit-tenant" value={tenantId} onChange={setTenantId} />
           </Field>
           <Field label="Otros usuarios autorizados" htmlFor="cert-edit-subjects" hint="ID de usuario de Zitadel (sub), uno por línea.">
             <textarea id="cert-edit-subjects" rows={3} placeholder={'312345678901234567\n312345678901234568'} value={subjects} onChange={(e): void => setSubjects(e.target.value)} className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring" />

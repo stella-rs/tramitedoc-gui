@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ServerCertificate } from '../types';
-import { EMPTY_FILTERS, countByValidity, filterCertificates, matchesSearch, ownerHint } from './certificate-filters';
+import { EMPTY_FILTERS, countByValidity, filterCertificates, matchesSearch, matchesTenant, ownerHint } from './certificate-filters';
 
 const now = Date.parse('2026-11-10T00:00:00Z');
 const cert = (over: Partial<ServerCertificate>): ServerCertificate => ({ id: '1', name: 'x', subject: '', issuer: '', serial: '', dni: '', not_before: '2026-01-01T00:00:00Z', not_after: '2027-11-10T00:00:00Z', allowed_subjects: [], is_active: true, created_at: '2026-01-01T00:00:00Z', last_used_at: null, ...over });
@@ -24,13 +24,21 @@ describe('matchesSearch', () => {
 describe('filterCertificates', () => {
   it('sorts by expiry, soonest first', () => expect(filterCertificates(all, EMPTY_FILTERS, now).map((c) => c.id)).toEqual(['o', 'j', 'a', 'd']));
   it('filters by status bucket', () => {
-    const ids = (status: (typeof EMPTY_FILTERS)['status']): string[] => filterCertificates(all, { search: '', status }, now).map((c) => c.id);
+    const ids = (status: (typeof EMPTY_FILTERS)['status']): string[] => filterCertificates(all, { ...EMPTY_FILTERS, status }, now).map((c) => c.id);
     expect(ids('valid')).toEqual(['a']);
     expect(ids('expiring')).toEqual(['j']);
     expect(ids('expired')).toEqual(['o']);
     expect(ids('inactive')).toEqual(['d']);
   });
-  it('combines search and status', () => expect(filterCertificates(all, { search: '1234', status: 'valid' }, now)).toEqual([]));
+  it('combines search and status', () => expect(filterCertificates(all, { ...EMPTY_FILTERS, search: '1234', status: 'valid' }, now)).toEqual([]));
+  it('filters by entity', () => {
+    const gra = cert({ id: 'g', tenant_id: 't-gra' });
+    expect(matchesTenant(gra, 'all')).toBe(true);
+    expect(matchesTenant(gra, 't-gra')).toBe(true);
+    expect(matchesTenant(gra, 'none')).toBe(false);
+    expect(matchesTenant(ana, 'none')).toBe(true);
+    expect(filterCertificates([gra, ana], { ...EMPTY_FILTERS, tenant: 't-gra' }, now).map((c) => c.id)).toEqual(['g']);
+  });
 });
 
 describe('countByValidity', () => {

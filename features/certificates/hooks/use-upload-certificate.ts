@@ -16,6 +16,7 @@ export const useUploadCertificate = (): UseUploadCertificateResult => {
   const [rows, setRows] = useState<UploadRow[]>([]);
   const [shared, setSharedState] = useState<SharedPassword>(DEFAULT_SHARED);
   const [subjects, setSubjects] = useState('');
+  const [tenantId, setTenantId] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const nextId = useRef(0);
@@ -52,7 +53,7 @@ export const useUploadCertificate = (): UseUploadCertificateResult => {
         const problem = rowProblem(row);
         if (problem) return patchRow(row.id, { status: 'error', error: problem });
         patchRow(row.id, { status: 'uploading', error: null });
-        const result = await uploadCertificateAction({ name: row.name.trim(), pfx: bytesToBase64(row.file.bytes), password: rowPassword(row, shared), allowed_subjects: allowed });
+        const result = await uploadCertificateAction({ name: row.name.trim(), pfx: bytesToBase64(row.file.bytes), password: rowPassword(row, shared), allowed_subjects: allowed, ...(tenantId ? { tenant_id: tenantId } : {}) });
         if (gen !== generation.current) return;
         if (result.ok) {
           uploaded++;
@@ -65,7 +66,7 @@ export const useUploadCertificate = (): UseUploadCertificateResult => {
       if (gen === generation.current) setBusy(false);
       return uploaded;
     },
-    [patchRow, shared, subjects],
+    [patchRow, shared, subjects, tenantId],
   );
 
   const uploadAll = useCallback((): Promise<number> => send(rows.filter(isUploadable)), [rows, send]);
@@ -76,10 +77,11 @@ export const useUploadCertificate = (): UseUploadCertificateResult => {
     setRows([]);
     setSharedState(DEFAULT_SHARED);
     setSubjects('');
+    setTenantId('');
     setNotice(null);
     setBusy(false);
   }, []);
 
   const summary = useMemo(() => summarize(rows), [rows]);
-  return { rows, summary, busy, notice, shared, setShared, subjects, setSubjects, pick, add, setNotice, updateRow, removeRow, uploadAll, retryRow, reset };
+  return { rows, summary, busy, notice, shared, setShared, subjects, setSubjects, tenantId, setTenantId, pick, add, setNotice, updateRow, removeRow, uploadAll, retryRow, reset };
 };

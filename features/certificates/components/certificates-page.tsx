@@ -20,7 +20,7 @@ import { CertificateValidity } from './certificate-validity';
 
 // /certificate: certificates stored encrypted in the API
 export const CertificatesPage = (): JSX.Element => {
-  const { query, rows, counts, filters, setFilter } = useCertificatesPage();
+  const { query, rows, counts, filters, setFilter, tenantName, tenants } = useCertificatesPage();
   const { remove } = useDeleteCertificate();
   const [uploading, setUploading] = useState(false);
   const [editing, setEditing] = useState<ServerCertificate | null>(null);
@@ -55,6 +55,17 @@ export const CertificatesPage = (): JSX.Element => {
           <option value="expired">Vencidos ({counts.expired})</option>
           <option value="inactive">Desactivados ({counts.inactive})</option>
         </Select>
+        {tenants.length > 0 && (
+          <Select className="h-8 w-auto text-xs" aria-label="Entidad" value={filters.tenant} onChange={(e): void => setFilter({ tenant: e.target.value })}>
+            <option value="all">Todas las entidades</option>
+            <option value="none">Sin entidad (Zitadel global)</option>
+            {tenants.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </Select>
+        )}
       </div>
 
       <Table>
@@ -62,6 +73,7 @@ export const CertificatesPage = (): JSX.Element => {
           <tr>
             <Th>Certificado</Th>
             <Th>DNI</Th>
+            <Th>Entidad</Th>
             <Th>Estado</Th>
             <Th>Vence</Th>
             <Th>Quién lo usa</Th>
@@ -71,11 +83,11 @@ export const CertificatesPage = (): JSX.Element => {
         </THead>
         <tbody>
           {query.loading && !query.data ? (
-            <EmptyRow colSpan={7}>
+            <EmptyRow colSpan={8}>
               <Loader2 size={18} className="mx-auto animate-spin text-brand" />
             </EmptyRow>
           ) : rows.length === 0 ? (
-            <EmptyRow colSpan={7}>{total ? 'Ningún certificado coincide con la búsqueda o el filtro.' : 'Aún no hay certificados en el servidor.'}</EmptyRow>
+            <EmptyRow colSpan={8}>{total ? 'Ningún certificado coincide con la búsqueda o el filtro.' : 'Aún no hay certificados en el servidor.'}</EmptyRow>
           ) : (
             rows.map((c) => (
               <Tr key={c.id}>
@@ -86,6 +98,7 @@ export const CertificatesPage = (): JSX.Element => {
                   </p>
                 </Td>
                 <Td className="font-mono text-xs">{c.dni || '—'}</Td>
+                <Td className="text-xs">{tenantName(c) || <span className="text-muted-foreground">Zitadel global</span>}</Td>
                 <Td>
                   <CertificateValidity certificate={c} />
                 </Td>
