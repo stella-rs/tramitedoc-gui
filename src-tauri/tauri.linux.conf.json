@@ -1,0 +1,11 @@
+{
+  "bundle": {
+    "targets": ["deb", "appimage"],
+    "externalBin": ["binaries/tramitedoc-agent"],
+    "linux": {
+      "deb": {
+        "depends": ["pcscd", "libpcsclite1"]
+      }
+    }
+  }
+}
