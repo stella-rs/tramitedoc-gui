@@ -33,16 +33,21 @@ jobs:
             triple: x86_64-pc-windows-msvc
             asset: tramitedoc-agent.exe
             dest: tramitedoc-agent-x86_64-pc-windows-msvc.exe
+            # MSI: agent-install.wxs can't find install-agent.bat (relative Source); NSIS installs the agent
+            bundles: nsis
           - platform: linux_amd64
             os: ubuntu-22.04
             triple: x86_64-unknown-linux-gnu
             asset: tramitedoc-agent-linux-amd64
             dest: tramitedoc-agent-x86_64-unknown-linux-gnu
+            # AppImage: linuxdeploy fails on the runner; .deb is enough for testers
+            bundles: deb
           - platform: darwin_arm64
             os: macos-latest
             triple: aarch64-apple-darwin
             asset: tramitedoc-agent-darwin-arm64
             dest: tramitedoc-agent-aarch64-apple-darwin
+            bundles: dmg
     steps:
       - uses: actions/checkout@v4
 
@@ -73,7 +78,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       # tauri.<os>.conf.json is merged automatically
-      - run: pnpm tauri build
+      - run: pnpm tauri build --bundles ${{ matrix.bundles }}
 
       - name: Subir instaladores
         uses: actions/upload-artifact@v4
