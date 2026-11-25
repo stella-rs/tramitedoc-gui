@@ -32,3 +32,6 @@ src-tauri/target/
 .env
 .env.*
 !.env.example
+
+# Desktop installers downloaded from CI
+/dist-desktop/
