@@ -38,28 +38,34 @@ equivalentes al `param` de Firma Perú (`signatureLevel`, `webTsa`,
 
 | Página | Login | Qué hace |
 |---|---|---|
-| Inicio | sí | Salud y versión de la API, conteos (credenciales SGD, certificados, perfiles, firmas recientes); estado del agente local solo en escritorio |
+| Inicio | sí | Salud y versión de la API, conteos (credenciales SGD, certificados, perfiles, firmas recientes) y estado del agente local |
 | Entidades | sí | Entidades con su Zitadel. Detalle en `/tenant/<slug>/`: resumen, **SGD** (su credencial/API key: crear —la key en claro se muestra **una sola vez**, con las variables `APP__TRAMITEDOC__API_KEY` / `APP__TRAMITEDOC__API_URL` del sgd-api—, editar, dominios, revocar, rotar), logos (el único lugar para los logos del sello), plantillas de prueba generadas por su SGD (cada una con su perfil o tipo de sello), certificados de prueba y pruebas de firma |
 | Perfiles de firma | sí | Perfiles globales o por entidad («SGD de <entidad>»; en la API siguen siendo por `key_id`); formulario con las mismas reglas que la API; **editor visual de posición** del sello sobre un PDF de muestra; panel de equivalencias con Firma Perú |
 | Auditoría | sí | Registro paginado de firmas (por entidad / SGD) con badges de éxito / error y filtros |
-| Firmar / Validar | no | Prueba con el agente local (**solo escritorio**: la consola web es solo de administración y redirige estas rutas a `/`) |
+| Firmar / Validar | no (las opciones de servidor sí) | Sección «Firma», en web y escritorio. **Firmar**: con *Mi certificado (agente)* —DNIe, token o almacén del equipo vía el agente local— o con *Certificado de prueba (servidor)* (`POST /api/admin/test-sign-pdf`, solo para ver la posición del sello; «Firma de prueba: no tiene validez»). Logo PNG solo para esa firma (no se guarda) o el por defecto; posición con un perfil de firma (guía) o haciendo clic en el PDF, y páginas (primera, última, todas, lista). **Validar**: con el agente o en el servidor (`POST /api/admin/validate-pdf`); sin agente conectado y con sesión, usa el servidor |
 | Ajustes | no | Tema, configuración de la compilación; logos del agente **solo en escritorio** |
 
 En la app de escritorio solo aparecen Firmar / Validar / Ajustes, salvo que se
-compile con `APP__API__URL`. La consola web no incluye el agente (`AGENT_ENABLED` en `lib/env.ts`):
-ni la sección «Agente local», ni su estado en la cabecera, ni la conexión WebSocket.
+compile con `APP__API__URL`. Web y escritorio incluyen el agente (`AGENT_ENABLED` en `lib/env.ts`):
+la sección «Firma», su estado en la cabecera y la conexión WebSocket.
 
 ### Firmar / Validar en el navegador
 
 El navegador no tiene rutas de archivo: la consola envía el PDF al agente con
 `open_base64_doc` (el agente lo guarda en su carpeta de documentos y lo abre con
 el visor del sistema) y luego firma / valida esa ruta. El firmado se puede
-descargar desde la consola.
+descargar desde la consola. Un logo PNG subido para la firma viaja igual (`logo_path`, que
+entienden los agentes ya instalados; el agente también lo abre al recibirlo) y además en línea
+(`logo_base64`, para los agentes nuevos).
 
 El agente rechaza (HTTP 403) a los navegadores cuyo `Origin` no esté en
-`allowed_origins` de su configuración. Si la consola no conecta con el agente
-corriendo, agrega su origen (p. ej. `https://consola.example.gob.pe` o
-`http://localhost:1420`) y reinicia el agente.
+`allowed_origins`. La pantalla «Agente desconectado» muestra el comando de instalación con
+el SGD de la entidad y esta consola en `ORIGINS`:
+
+```bash
+curl -fsSL https://sign.stella.org.pe/install.sh | ORIGINS="https://sgd.entidad.gob.pe,https://consola.example.gob.pe" bash
+tramitedoc-agent-setup-windows.exe /ORIGINS="https://sgd.entidad.gob.pe,https://consola.example.gob.pe"
+```
 
 ## Variables de entorno
 

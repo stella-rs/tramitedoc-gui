@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { HOME_ITEM, NAV_SECTIONS, breadcrumbTrail, currentNavLabel, visibleSections } from './nav-items';
 import type { NavAccess } from './types';
 
-// Web console (admin only), desktop with the API (everything) and desktop without it (agent only)
+// A build without the agent (not shipped today), desktop/web with the API (everything) and desktop without it (agent only)
 const WEB: NavAccess = { admin: true, agent: false };
 const FULL: NavAccess = { admin: true, agent: true };
 const AGENT_ONLY: NavAccess = { admin: false, agent: true };
@@ -28,7 +28,7 @@ describe('currentNavLabel', () => {
     expect(currentNavLabel('/sign', AGENT_ONLY)).toBe('Firmar');
   });
 
-  it('hides the agent pages on the admin-only web console', () => {
+  it('hides the agent pages in a build without the agent', () => {
     expect(currentNavLabel('/sign', WEB)).toBe('No encontrado');
     expect(currentNavLabel('/validate/', WEB)).toBe('No encontrado');
     expect(currentNavLabel('/tenant/abc', WEB)).toBe('Entidades');
@@ -51,16 +51,16 @@ describe('breadcrumbTrail', () => {
 describe('visibleSections', () => {
   const titles = (access: NavAccess): string[] => visibleSections(access).map((s) => s.title);
 
-  it('drops the "Agente local" section on the web', () => {
+  it('drops the "Firma" section in a build without the agent', () => {
     expect(titles(WEB)).toEqual(['Administración', 'Consola']);
   });
 
   it('keeps every section on desktop with the API', () => {
-    expect(titles(FULL)).toEqual(['Administración', 'Agente local', 'Consola']);
+    expect(titles(FULL)).toEqual(['Administración', 'Firma', 'Consola']);
   });
 
   it('shows only the agent and settings on desktop without the API', () => {
-    expect(titles(AGENT_ONLY)).toEqual(['Agente local', 'Consola']);
+    expect(titles(AGENT_ONLY)).toEqual(['Firma', 'Consola']);
   });
 });
 

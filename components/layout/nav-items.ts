@@ -16,7 +16,7 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    title: 'Agente local',
+    title: 'Firma',
     items: [
       { to: '/sign', label: 'Firmar', icon: FileCheck, admin: false, agent: true },
       { to: '/validate', label: 'Validar', icon: FileSearch, admin: false, agent: true },

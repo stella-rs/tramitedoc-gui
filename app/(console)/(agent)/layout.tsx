@@ -5,7 +5,7 @@ interface AgentLayoutProps {
   children: ReactNode;
 }
 
-// Local agent pages (sign, validate): desktop only; the web build redirects them to /
+// Firmar / Validar (local agent, plus the server test options): every build
 const AgentLayout = ({ children }: AgentLayoutProps): JSX.Element => <AgentGate>{children}</AgentGate>;
 
 export default AgentLayout;
