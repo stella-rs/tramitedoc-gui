@@ -1,52 +1,59 @@
 import { Building2, ClipboardList, FileCheck, FileSearch, Home, KeyRound, Settings, ShieldCheck, Stamp } from 'lucide-react';
-import type { Breadcrumb, NavItem, NavSection } from './types';
+import { ADMIN_ENABLED, AGENT_ENABLED } from '@/lib/env';
+import type { Breadcrumb, NavAccess, NavItem, NavSection } from './types';
 
 // Home stands alone, outside the groups
-export const HOME_ITEM: NavItem = { to: '/', label: 'Inicio', icon: Home, admin: true };
+export const HOME_ITEM: NavItem = { to: '/', label: 'Inicio', icon: Home, admin: true, agent: false };
 
 export const NAV_SECTIONS: NavSection[] = [
   {
     title: 'Administración',
     items: [
-      { to: '/tenant', label: 'Entidades', icon: Building2, admin: true },
-      { to: '/system', label: 'Sistemas', icon: KeyRound, admin: true },
-      { to: '/profile', label: 'Perfiles de firma', icon: Stamp, admin: true },
-      { to: '/certificate', label: 'Certificados', icon: ShieldCheck, admin: true },
-      { to: '/audit', label: 'Auditoría', icon: ClipboardList, admin: true },
+      { to: '/tenant', label: 'Entidades', icon: Building2, admin: true, agent: false },
+      { to: '/system', label: 'Sistemas', icon: KeyRound, admin: true, agent: false },
+      { to: '/profile', label: 'Perfiles de firma', icon: Stamp, admin: true, agent: false },
+      { to: '/certificate', label: 'Certificados', icon: ShieldCheck, admin: true, agent: false },
+      { to: '/audit', label: 'Auditoría', icon: ClipboardList, admin: true, agent: false },
     ],
   },
   {
     title: 'Agente local',
     items: [
-      { to: '/sign', label: 'Firmar', icon: FileCheck, admin: false },
-      { to: '/validate', label: 'Validar', icon: FileSearch, admin: false },
+      { to: '/sign', label: 'Firmar', icon: FileCheck, admin: false, agent: true },
+      { to: '/validate', label: 'Validar', icon: FileSearch, admin: false, agent: true },
     ],
   },
   {
     title: 'Consola',
-    items: [{ to: '/settings', label: 'Ajustes', icon: Settings, admin: false }],
+    items: [{ to: '/settings', label: 'Ajustes', icon: Settings, admin: false, agent: false }],
   },
 ];
 
 // trailingSlash: true serves /system/ — compare without the trailing slash
 export const normalizePath = (pathname: string): string => (pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname);
 
-export const visibleSections = (adminEnabled: boolean): NavSection[] => NAV_SECTIONS.map((s) => ({ ...s, items: s.items.filter((i) => adminEnabled || !i.admin) })).filter((s) => s.items.length > 0);
+// What this build offers: admin pages (API + login) and the local agent pages (desktop only)
+export const BUILD_NAV_ACCESS: NavAccess = { admin: ADMIN_ENABLED, agent: AGENT_ENABLED };
 
-export const currentNavItem = (pathname: string, adminEnabled: boolean): NavItem | undefined => {
+// An item is shown when the build has what it needs
+const allowed = (item: NavItem, access: NavAccess): boolean => (access.admin || !item.admin) && (access.agent || !item.agent);
+
+export const visibleSections = (access: NavAccess): NavSection[] => NAV_SECTIONS.map((s) => ({ ...s, items: s.items.filter((i) => allowed(i, access)) })).filter((s) => s.items.length > 0);
+
+export const currentNavItem = (pathname: string, access: NavAccess): NavItem | undefined => {
   const path = normalizePath(pathname);
-  if (adminEnabled && path === HOME_ITEM.to) return HOME_ITEM;
-  return visibleSections(adminEnabled)
+  if (access.admin && path === HOME_ITEM.to) return HOME_ITEM;
+  return visibleSections(access)
     .flatMap((s) => s.items)
     .find((i) => path === i.to || path.startsWith(`${i.to}/`));
 };
 
 // Label of the current page for the header breadcrumb
-export const currentNavLabel = (pathname: string, adminEnabled: boolean): string => currentNavItem(pathname, adminEnabled)?.label ?? 'No encontrado';
+export const currentNavLabel = (pathname: string, access: NavAccess): string => currentNavItem(pathname, access)?.label ?? 'No encontrado';
 
 // Header trail: the section, plus the sub-page (`detail` or the raw path segment) under it
-export const breadcrumbTrail = (pathname: string, adminEnabled: boolean, detail?: string | null): Breadcrumb[] => {
-  const item = currentNavItem(pathname, adminEnabled);
+export const breadcrumbTrail = (pathname: string, access: NavAccess, detail?: string | null): Breadcrumb[] => {
+  const item = currentNavItem(pathname, access);
   if (!item) return [{ label: 'No encontrado' }];
   const rest = normalizePath(pathname)
     .slice(item.to.length)

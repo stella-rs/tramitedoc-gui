@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import type { JSX } from 'react';
 import { ADMIN_ENABLED } from '@/lib/env';
 import { cn } from '@/lib/utils';
-import { HOME_ITEM, normalizePath, visibleSections } from './nav-items';
+import { BUILD_NAV_ACCESS, HOME_ITEM, normalizePath, visibleSections } from './nav-items';
 import type { NavItemLinkProps, SidebarProps } from './types';
 
 const NavItemLink = ({ item, nested, onNavigate }: NavItemLinkProps): JSX.Element => {
@@ -21,7 +21,7 @@ const NavItemLink = ({ item, nested, onNavigate }: NavItemLinkProps): JSX.Elemen
   );
 };
 
-// Brand plus the navigation groups (admin pages only when the build has admin access)
+// Brand plus the navigation groups (admin pages with admin access, agent pages only on desktop)
 export const Sidebar = ({ onNavigate }: SidebarProps): JSX.Element => (
   <aside className="flex h-full w-60 shrink-0 flex-col bg-sidebar">
     <div className="flex items-center gap-3 px-4 py-4">
@@ -35,7 +35,7 @@ export const Sidebar = ({ onNavigate }: SidebarProps): JSX.Element => (
 
     <nav className="flex-1 space-y-4 overflow-y-auto px-2 py-2">
       {ADMIN_ENABLED && <NavItemLink item={HOME_ITEM} onNavigate={onNavigate} />}
-      {visibleSections(ADMIN_ENABLED).map((section): JSX.Element => (
+      {visibleSections(BUILD_NAV_ACCESS).map((section): JSX.Element => (
         <div key={section.title}>
           <p className="flex h-8 items-center px-2 text-[13px] font-medium text-foreground/70">{section.title}</p>
           <ul className="ml-[15px] flex flex-col gap-0.5 border-l py-0.5 pl-2">
