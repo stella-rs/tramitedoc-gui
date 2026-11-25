@@ -133,6 +133,8 @@ export interface TenantSample {
   // Linked guide: a signing profile (global or of one of the entity's systems) or a stamp style; both null = none
   profile_id: string | null;
   stamp_style: StampStyle | null;
+  // SGD document type the PDF was generated for (one sample per type); null = a free sample
+  doc_type_code?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -153,6 +155,8 @@ export interface CreateSampleInput {
   filename?: string;
   profile_id?: string;
   stamp_style?: StampStyle;
+  // SGD document type (must be in its catalog: 422; one sample per type: 409)
+  doc_type_code?: string;
 }
 
 export interface UpdateSampleInput {
@@ -161,6 +165,8 @@ export interface UpdateSampleInput {
   // null clears the link
   profile_id?: string | null;
   stamp_style?: StampStyle | null;
+  // null unlinks the sample from its document type
+  doc_type_code?: string | null;
 }
 
 // Guide select value: '' (none), 'profile:<id>' or 'style:<stamp style>'
@@ -202,6 +208,10 @@ export interface UseTenantDetailPageResult {
   reloadSystems: () => void;
   profiles: ActionQueryState<SystemProfileList>;
   samples: ActionQueryState<TenantSampleList | null>;
+  // The SGD catalog with each type's template, test PDF and guide
+  documentTypes: ActionQueryState<DocumentTypeList | null>;
+  // Document type name of each linked sample id (Pruebas tab)
+  sampleTypeNames: Map<string, string>;
   logos: ActionQueryState<SystemLogoList | null>;
   // Every certificate of the entity: the real ones feed Certificados, the test ones Certificados de prueba
   certificates: ActionQueryState<ServerCertificateList | null>;
@@ -214,12 +224,6 @@ export interface UseTenantDetailPageResult {
   tabCounts: Partial<Record<TenantTab, string>>;
   editing: boolean;
   setEditing: (open: boolean) => void;
-}
-
-export interface SampleRow {
-  sample: TenantSample;
-  pdf: TemplatePdf | undefined;
-  guideLabel: string;
 }
 
 export interface UseSampleFormResult {
@@ -235,29 +239,10 @@ export interface UseSampleFormResult {
   submit: (e: FormEvent) => Promise<void>;
 }
 
-export interface UseTenantSamplesResult {
-  rows: SampleRow[];
-  loading: boolean;
-  loaded: boolean;
-  // The API has no sample endpoints (404)
-  outdated: boolean;
-  error: ApiFailure | null;
-  guideGroups: GuideOptionGroup[];
-  creating: boolean;
-  setCreating: (open: boolean) => void;
-  editing: TenantSample | null;
-  setEditing: (sample: TenantSample | null) => void;
-  deleting: TenantSample | null;
-  setDeleting: (sample: TenantSample | null) => void;
-  confirmDelete: () => Promise<string | null>;
-  preview: PreviewDoc | null;
-  openPreview: (row: SampleRow) => void;
-  closePreview: () => void;
-  reload: () => void;
-}
-
 export interface TenantTestRow {
   template: TestTemplate;
+  // The sample's SGD document type when linked, else its own name
+  name: string;
   guideLabel: string;
 }
 
@@ -336,18 +321,13 @@ export interface TenantLogosProps {
   logos: ActionQueryState<SystemLogoList | null>;
 }
 
-export interface TenantSamplesProps {
-  tenant: Tenant;
-  samples: ActionQueryState<TenantSampleList | null>;
-  profiles: SystemProfile[];
-  systems: ApiKey[];
-}
-
 export interface SampleDialogProps {
   tenant: Tenant;
   open: boolean;
   // null = upload a new sample
   sample: TenantSample | null;
+  // New sample for this SGD document type (its name is the default)
+  docType?: Pick<DocumentType, 'code' | 'name'> | null;
   guideGroups: GuideOptionGroup[];
   onClose: () => void;
   onSaved: () => void;
@@ -367,6 +347,8 @@ export interface TenantTestsProps {
   profiles: SystemProfile[];
   // Opens the SGD tab to create the credential
   onCreateSgd: () => void;
+  // Document type name of each linked sample id
+  typeNames: Map<string, string>;
 }
 
 // ─── SGD tab: the entity's SGD credentials ───
@@ -460,4 +442,128 @@ export interface SgdSyncBadgeProps {
 
 export interface SgdSyncDetailsProps {
   report: SgdReport | undefined;
+}
+
+// ─── SGD templates (GET /api/admin/tenants/{ref}/document-types) ───
+
+// A .docx template stored in tramitedoc for one document type
+export interface TemplateMeta {
+  // Present in orphans (and harmless elsewhere)
+  code?: string;
+  sha256: string;
+  size_bytes: number;
+  filename: string;
+  // 'console': uploaded here; 'sgd': imported from the SGD
+  source: 'console' | 'sgd';
+  updated_at: string;
+}
+
+export interface TemplateFile extends TemplateMeta {
+  docx_base64: string;
+}
+
+// One document type of the SGD catalog, with its template, test PDF and guide
+export interface DocumentType {
+  code: string;
+  name: string;
+  group: string;
+  active: boolean;
+  // Hash of the template the SGD has ('' / null = none)
+  sgd_template_sha256: string | null;
+  template: TemplateMeta | null;
+  in_sync: boolean;
+  sample: TenantSample | null;
+  guide: { profile_id: string | null; profile_name: string | null; stamp_style: StampStyle | null } | null;
+}
+
+export interface DocumentTypeList {
+  types: DocumentType[];
+  // Templates whose code is no longer in the SGD catalog
+  orphans: TemplateMeta[];
+  // null (and no types) = the SGD never sent its catalog
+  catalog_updated_at: string | null;
+}
+
+export type TemplateSyncState = 'synced' | 'pending' | 'sgd_only' | 'none';
+
+export interface UseTemplateFileMutationResult {
+  // Resolves with an error message, or null on success
+  run: (tenantRef: string, code: string, file?: PickedFile) => Promise<string | null>;
+}
+
+export interface TemplateRow {
+  type: DocumentType;
+  sync: TemplateSyncState;
+  // The type's test PDF (from the samples list, fresher than the catalog's copy)
+  sample: TenantSample | null;
+  pdf: TemplatePdf | undefined;
+  guide: GuideValue;
+  busy: boolean;
+  error: string | null;
+  result: ResultRow | null;
+}
+
+export interface UseTenantTemplatesResult {
+  loading: boolean;
+  loaded: boolean;
+  // The API has no document types yet (404)
+  outdated: boolean;
+  error: ApiFailure | null;
+  // The SGD never sent its catalog
+  emptyCatalog: boolean;
+  catalogUpdatedAt: string | null;
+  rows: TemplateRow[];
+  orphans: TemplateMeta[];
+  // Samples without a document type, and the types they can still be linked to
+  freeSamples: TenantSample[];
+  linkableTypes: DocumentType[];
+  guideGroups: GuideOptionGroup[];
+  uploadDocx: (code: string, given?: PickedFile) => void;
+  rejectDocx: (code: string, message: string) => void;
+  downloadDocx: (code: string) => void;
+  askDeleteDocx: (code: string) => void;
+  deletingDocx: string | null;
+  cancelDeleteDocx: () => void;
+  confirmDeleteDocx: () => Promise<string | null>;
+  // Test PDF dialog: a new one for a type, or editing one
+  dialog: { sample: TenantSample | null; docType: Pick<DocumentType, 'code' | 'name'> | null } | null;
+  openPdfDialog: (type: DocumentType, sample: TenantSample | null) => void;
+  closePdfDialog: () => void;
+  askDeleteSample: (sample: TenantSample) => void;
+  deletingSample: TenantSample | null;
+  cancelDeleteSample: () => void;
+  confirmDeleteSample: () => Promise<string | null>;
+  setGuide: (code: string, guide: GuideValue) => void;
+  linkSample: (sampleId: string, code: string) => void;
+  linkError: string | null;
+  preview: PreviewDoc | null;
+  previewSample: (row: TemplateRow) => void;
+  closePreview: () => void;
+  // "Probar": signs the type's PDF with its guide as the SGD in use
+  canTest: boolean;
+  testHint: string | null;
+  test: (code: string) => void;
+  previewResult: (row: ResultRow) => void;
+  downloadResult: (row: ResultRow) => void;
+  reload: () => void;
+}
+
+export interface TenantTemplatesProps {
+  tenant: Tenant;
+  types: ActionQueryState<DocumentTypeList | null>;
+  samples: ActionQueryState<TenantSampleList | null>;
+  profiles: SystemProfile[];
+  systems: ApiKey[];
+}
+
+export interface TemplateDocxCellProps {
+  row: TemplateRow;
+  onUpload: (given?: PickedFile) => void;
+  onReject: (message: string) => void;
+  onDownload: () => void;
+  onDelete: () => void;
+}
+
+export interface TemplateSyncBadgeProps {
+  state: TemplateSyncState;
 }

@@ -7,7 +7,7 @@ export const TENANT_TABS: { value: TenantTab; label: string }[] = [
   { value: 'sgd', label: 'SGD' },
   { value: 'certificados', label: 'Certificados' },
   { value: 'logos', label: 'Logos' },
-  { value: 'plantillas', label: 'Plantillas de prueba' },
+  { value: 'plantillas', label: 'Plantillas' },
   { value: 'certificados-prueba', label: 'Certificados de prueba' },
   { value: 'pruebas', label: 'Pruebas' },
 ];
@@ -15,4 +15,7 @@ export const TENANT_TABS: { value: TenantTab; label: string }[] = [
 export const DEFAULT_TENANT_TAB: TenantTab = 'resumen';
 
 // The tab in the URL hash (#plantillas); anything else is the summary
-export const parseTenantTab = (hash: string): TenantTab => parseHashTab(hash, TENANT_TABS, DEFAULT_TENANT_TAB);
+// Old hashes that moved to another tab
+const TAB_ALIASES: Record<string, TenantTab> = { 'plantillas-prueba': 'plantillas' };
+
+export const parseTenantTab = (hash: string): TenantTab => TAB_ALIASES[hash.replace(/^#/, '').toLowerCase()] ?? parseHashTab(hash, TENANT_TABS, DEFAULT_TENANT_TAB);

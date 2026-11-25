@@ -4,17 +4,18 @@ import { useCallback, useState, type FormEvent } from 'react';
 import { pickFile } from '@/lib/pick-pdf';
 import type { PickedFile } from '@/lib/types';
 import { EMPTY_SAMPLE_FORM, nameFromPdf, sampleFormProblem, sampleToForm, toCreateSampleInput, toUpdateSampleInput, validateSamplePdf } from '../lib/sample-form';
-import type { SampleFormValues, TenantSample, UseSampleFormResult } from '../types';
+import type { DocumentType, SampleFormValues, TenantSample, UseSampleFormResult } from '../types';
 import { useCreateSample } from './use-create-sample';
 import { useUpdateSample } from './use-update-sample';
 
-const fromSample = (sample: TenantSample | null): SampleFormValues => (sample ? sampleToForm(sample) : EMPTY_SAMPLE_FORM);
+// An existing sample's values; a new one for a document type starts with the type's name
+const fromSample = (sample: TenantSample | null, docType?: Pick<DocumentType, 'code' | 'name'> | null): SampleFormValues => (sample ? sampleToForm(sample) : { ...EMPTY_SAMPLE_FORM, name: docType?.name ?? '' });
 
 // Upload (sample = null) or edit form of an entity sample; `open` changes whenever the dialog opens
-export const useSampleForm = (tenantId: string, sample: TenantSample | null, open: boolean, onSaved: () => void): UseSampleFormResult => {
+export const useSampleForm = (tenantId: string, sample: TenantSample | null, open: boolean, onSaved: () => void, docType?: Pick<DocumentType, 'code' | 'name'> | null): UseSampleFormResult => {
   const create = useCreateSample();
   const update = useUpdateSample();
-  const [values, setAll] = useState<SampleFormValues>(() => fromSample(sample));
+  const [values, setAll] = useState<SampleFormValues>(() => fromSample(sample, docType));
   const [file, setFileState] = useState<PickedFile | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
   const [formFor, setFormFor] = useState<{ sample: TenantSample | null; open: boolean }>({ sample, open });
@@ -22,7 +23,7 @@ export const useSampleForm = (tenantId: string, sample: TenantSample | null, ope
   // Another sample (or the dialog reopened): start over, forgetting the picked PDF
   if (formFor.sample !== sample || formFor.open !== open) {
     setFormFor({ sample, open });
-    setAll(fromSample(sample));
+    setAll(fromSample(sample, docType));
     setFileState(null);
     setLocalError(null);
     create.clearError();
@@ -57,7 +58,7 @@ export const useSampleForm = (tenantId: string, sample: TenantSample | null, ope
     const problem = sampleFormProblem(values, file, !sample);
     setLocalError(problem);
     if (problem) return;
-    const saved = sample ? await update.update(tenantId, sample.id, toUpdateSampleInput(sample, values)) : !!file && (await create.create(tenantId, toCreateSampleInput(values, file)));
+    const saved = sample ? await update.update(tenantId, sample.id, toUpdateSampleInput(sample, values)) : !!file && (await create.create(tenantId, toCreateSampleInput(values, file, docType?.code)));
     if (saved) onSaved();
   };
 

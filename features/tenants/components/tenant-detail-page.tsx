@@ -14,7 +14,7 @@ import { TenantHeader } from './tenant-header';
 import { TenantLogos } from './tenant-logos';
 import { TenantNotFound } from './tenant-not-found';
 import { TenantOverview } from './tenant-overview';
-import { TenantSamples } from './tenant-samples';
+import { TenantTemplates } from './tenant-templates';
 import { TenantSgd } from './tenant-sgd';
 import { TenantTests } from './tenant-tests';
 
@@ -28,7 +28,7 @@ const TAB_ICONS: Record<TenantTab, ReactNode> = {
   pruebas: <FlaskConical size={15} />,
 };
 
-// /tenant/<slug>: header with the entity's actions, then tabs (summary, SGD credential, logos, samples, test certificates, tests)
+// /tenant/<slug>: header with the entity's actions, then tabs (summary, SGD credential, certificates, logos, templates, test certificates, tests)
 export const TenantDetailPage = (): JSX.Element => {
   const page = useTenantDetailPage();
   const tenant = page.tenant;
@@ -71,7 +71,7 @@ export const TenantDetailPage = (): JSX.Element => {
           <TenantLogos tenant={tenant} logos={page.logos} />
         </TabsContent>
         <TabsContent value="plantillas">
-          <TenantSamples tenant={tenant} samples={page.samples} profiles={profiles} systems={page.systems} />
+          <TenantTemplates tenant={tenant} types={page.documentTypes} samples={page.samples} profiles={profiles} systems={page.systems} />
         </TabsContent>
         <TabsContent value="certificados">
           <TenantCertificatesPanel tenant={tenant} query={page.certificates} />
@@ -80,7 +80,7 @@ export const TenantDetailPage = (): JSX.Element => {
           <TestCertificatesPanel tenant={tenant} query={page.certificates} />
         </TabsContent>
         <TabsContent value="pruebas">
-          <TenantTests tenant={tenant} systems={page.systems} profiles={profiles} onCreateSgd={(): void => page.setTab('sgd')} />
+          <TenantTests tenant={tenant} systems={page.systems} profiles={profiles} onCreateSgd={(): void => page.setTab('sgd')} typeNames={page.sampleTypeNames} />
         </TabsContent>
       </Tabs>
 

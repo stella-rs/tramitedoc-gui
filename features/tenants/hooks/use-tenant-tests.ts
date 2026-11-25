@@ -15,7 +15,7 @@ import { tenantTestPlan } from '../lib/tenant-tests';
 import type { Tenant, TenantTestRow, UseTenantTestsResult } from '../types';
 
 // Pruebas tab of an entity: signs every sample (with its guide) and optionally the SGD templates, as its SGD credential
-export const useTenantTests = (tenant: Tenant, systems: ApiKey[], allProfiles: SystemProfile[]): UseTenantTestsResult => {
+export const useTenantTests = (tenant: Tenant, systems: ApiKey[], allProfiles: SystemProfile[], typeNames: Map<string, string> = new Map()): UseTenantTestsResult => {
   const templatesQuery = useGetTestTemplates(tenant.id);
   const { testSign } = useTestSign();
   const [pickedSystem, setSystemId] = useState<string | null>(null);
@@ -40,8 +40,10 @@ export const useTenantTests = (tenant: Tenant, systems: ApiKey[], allProfiles: S
   const busy = progress !== null;
 
   const profileName = useCallback((id: string | null): string | undefined => allProfiles.find((p) => p.id === id)?.name, [allProfiles]);
+  const nameOf = (t: { id: string; name: string; source?: string }): string => (t.source === 'tenant' ? (typeNames.get(t.id) ?? t.name) : t.name);
   const plan: TenantTestRow[] = planned.map(({ template, testCase }) => ({
     template,
+    name: nameOf(template),
     guideLabel: template.source === 'tenant' ? guideLabel({ profile_id: template.profile_id ?? null, stamp_style: template.stamp_style ?? null }, allProfiles, systems) : testCase.profileId ? `Perfil: ${profileName(testCase.profileId) ?? testCase.profileId}` : `Sello: ${STAMP_STYLE_LABELS.firma}`,
   }));
 
@@ -61,7 +63,7 @@ export const useTenantTests = (tenant: Tenant, systems: ApiKey[], allProfiles: S
     setProgress(null);
   };
 
-  const results: ResultRow[] = planned.filter(({ testCase }) => !!runs[caseKey(testCase)]).map(({ template, testCase }) => resultRow(testCase, runs[caseKey(testCase)], { templateName: template.name, profile: allProfiles.find((p) => p.id === testCase.profileId), logos }));
+  const results: ResultRow[] = planned.filter(({ testCase }) => !!runs[caseKey(testCase)]).map(({ template, testCase }) => resultRow(testCase, runs[caseKey(testCase)], { templateName: nameOf(template), profile: allProfiles.find((p) => p.id === testCase.profileId), logos }));
 
   return {
     systemOptions,

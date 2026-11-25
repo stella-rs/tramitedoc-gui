@@ -7,6 +7,7 @@ describe('parseTenantTab', () => {
     expect(parseTenantTab('#CERTIFICADOS')).toBe('certificados');
     expect(parseTenantTab('#otra')).toBe('resumen');
     expect(parseTenantTab('#sgd')).toBe('sgd');
+    expect(parseTenantTab('#plantillas-prueba')).toBe('plantillas');
     expect(parseTenantTab('#certificados-prueba')).toBe('certificados-prueba');
   });
 

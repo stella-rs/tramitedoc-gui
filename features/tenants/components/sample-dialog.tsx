@@ -12,11 +12,17 @@ import type { SampleDialogProps } from '../types';
 import { GuideSelect } from './guide-select';
 
 // Upload a sample PDF of the entity (sample = null) or edit its name, description and linked guide
-export const SampleDialog = ({ tenant, open, sample, guideGroups, onClose, onSaved }: SampleDialogProps): JSX.Element => {
-  const f = useSampleForm(tenant.id, sample, open, (): void => {
-    onSaved();
-    onClose();
-  });
+export const SampleDialog = ({ tenant, open, sample, docType, guideGroups, onClose, onSaved }: SampleDialogProps): JSX.Element => {
+  const f = useSampleForm(
+    tenant.id,
+    sample,
+    open,
+    (): void => {
+      onSaved();
+      onClose();
+    },
+    docType,
+  );
   const creating = !sample;
 
   return (
@@ -24,7 +30,7 @@ export const SampleDialog = ({ tenant, open, sample, guideGroups, onClose, onSav
       <DialogContent className="sm:max-w-xl">
         <form onSubmit={f.submit} className="space-y-4">
           <DialogHeader>
-            <DialogTitle>{creating ? 'Subir plantilla de prueba' : 'Editar plantilla de prueba'}</DialogTitle>
+            <DialogTitle>{creating ? (docType ? `PDF de prueba · ${docType.name}` : 'Subir PDF de prueba') : 'Editar PDF de prueba'}</DialogTitle>
             <DialogDescription>Genera el PDF desde el SGD de la entidad (la plantilla del tipo de documento) y súbelo aquí. Las pruebas lo firman con la guía que elijas.</DialogDescription>
           </DialogHeader>
 

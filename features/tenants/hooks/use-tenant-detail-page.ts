@@ -14,6 +14,8 @@ import { findTenant, tenantPath } from '../lib/tenant-slug';
 import { parseTenantTab } from '../lib/tenant-tabs';
 import type { SgdReport, UseTenantDetailPageResult } from '../types';
 import { useGetTenantLogos } from './use-get-tenant-logos';
+import { sampleTypeNames } from '../lib/document-templates';
+import { useGetDocumentTypes } from './use-get-document-types';
 import { useGetTenantSamples } from './use-get-tenant-samples';
 import { useGetTenantSgdStatus } from './use-get-tenant-sgd-status';
 import { useGetTenants } from './use-get-tenants';
@@ -22,7 +24,7 @@ import { useTenantSlug } from './use-tenant-slug';
 // Stable empty list while nothing is loaded or the API has no sync (404)
 const NO_REPORTS: SgdReport[] = [];
 
-// /tenant/<slug>: the entity (from the list), its SGD credentials, profiles, samples and logos, the tabs and the edit dialog
+// /tenant/<slug>: the entity (from the list), its SGD credentials, profiles, SGD templates, samples and logos, the tabs and the edit dialog
 export const useTenantDetailPage = (): UseTenantDetailPageResult => {
   const slug = useTenantSlug();
   const router = useRouter();
@@ -34,6 +36,7 @@ export const useTenantDetailPage = (): UseTenantDetailPageResult => {
 
   const tenant = findTenant(tenantsQuery.data?.tenants ?? [], slug);
   const samples = useGetTenantSamples(tenant?.id ?? null);
+  const documentTypes = useGetDocumentTypes(tenant?.id ?? null);
   const logos = useGetTenantLogos(tenant?.id ?? null);
   const certificates = useGetTenantCertificates(tenant?.id ?? null);
   const sgdStatus = useGetTenantSgdStatus(tenant?.id ?? null);
@@ -52,6 +55,7 @@ export const useTenantDetailPage = (): UseTenantDetailPageResult => {
   const { reload: reloadKeys } = keysQuery;
   const { reload: reloadProfiles } = profiles;
   const { reload: reloadSamples } = samples;
+  const { reload: reloadDocumentTypes } = documentTypes;
   const { reload: reloadLogos } = logos;
   const { reload: reloadCertificates } = certificates;
   const { reload: reloadSgdStatus } = sgdStatus;
@@ -60,13 +64,16 @@ export const useTenantDetailPage = (): UseTenantDetailPageResult => {
     reloadKeys();
     reloadProfiles();
     reloadSamples();
+    reloadDocumentTypes();
     reloadLogos();
     reloadCertificates();
     reloadSgdStatus();
-  }, [reloadTenants, reloadKeys, reloadProfiles, reloadSamples, reloadLogos, reloadCertificates, reloadSgdStatus]);
+  }, [reloadTenants, reloadKeys, reloadProfiles, reloadSamples, reloadDocumentTypes, reloadLogos, reloadCertificates, reloadSgdStatus]);
 
   const logoCount = logos.data ? countLogos(logos.data.logos) : null;
   const sampleCount = samples.data ? samples.data.total : null;
+  const catalog = documentTypes.data?.types;
+  const sampleTypeNamesMap = useMemo(() => sampleTypeNames(catalog ?? [], samples.data?.samples ?? []), [catalog, samples.data]);
   const testCertificateCount = certificates.data ? certificates.data.certificates.filter((c) => c.is_test).length : null;
   const realCertificateCount = certificates.data ? certificates.data.certificates.filter((c) => !c.is_test).length : null;
   const error = tenantsQuery.error?.status === 404 ? 'Esta versión de tramitedoc-api no tiene entidades: actualízala.' : tenantsQuery.error;
@@ -85,6 +92,8 @@ export const useTenantDetailPage = (): UseTenantDetailPageResult => {
     reloadSystems: reloadKeys,
     profiles,
     samples,
+    documentTypes,
+    sampleTypeNames: sampleTypeNamesMap,
     logos,
     logoCount,
     certificates,
@@ -94,7 +103,7 @@ export const useTenantDetailPage = (): UseTenantDetailPageResult => {
     tabCounts: {
       sgd: keysQuery.data ? String(usableSgdKeys(systems).length) : undefined,
       logos: logoCount === null ? undefined : `${logoCount}/${LOGO_KINDS.length}`,
-      plantillas: sampleCount === null ? undefined : String(sampleCount),
+      plantillas: catalog?.length ? `${catalog.filter((t) => t.template).length}/${catalog.length}` : undefined,
       certificados: realCertificateCount === null ? undefined : String(realCertificateCount),
       'certificados-prueba': testCertificateCount === null ? undefined : String(testCertificateCount),
     },

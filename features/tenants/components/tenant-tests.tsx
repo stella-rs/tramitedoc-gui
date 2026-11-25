@@ -14,8 +14,8 @@ import { useTenantTests } from '../hooks/use-tenant-tests';
 import type { TenantTestsProps } from '../types';
 
 // Pruebas tab of an entity: signs its samples (each with its guide) and, optionally, the SGD templates as its SGD
-export const TenantTests = ({ tenant, systems, profiles, onCreateSgd }: TenantTestsProps): JSX.Element => {
-  const t = useTenantTests(tenant, systems, profiles);
+export const TenantTests = ({ tenant, systems, profiles, onCreateSgd, typeNames }: TenantTestsProps): JSX.Element => {
+  const t = useTenantTests(tenant, systems, profiles, typeNames);
 
   return (
     <section aria-label="Pruebas de firma de la entidad" className="space-y-5">
@@ -77,12 +77,12 @@ export const TenantTests = ({ tenant, systems, profiles, onCreateSgd }: TenantTe
         {t.loading ? (
           <Loader2 size={18} className="animate-spin text-brand" />
         ) : t.plan.length === 0 ? (
-          <p className="text-xs text-muted-foreground">No hay plantillas: sube las de la entidad en «Plantillas de prueba» o incluye las del SGD.</p>
+          <p className="text-xs text-muted-foreground">No hay PDF de prueba: súbelos en «Plantillas» o incluye las plantillas del SGD de la API.</p>
         ) : (
           <ul className="flex flex-wrap gap-2">
             {t.plan.map((row) => (
               <li key={`${row.template.source ?? 'builtin'}:${row.template.id}`} className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs">
-                <span className="font-medium">{row.template.name}</span>
+                <span className="font-medium">{row.name}</span>
                 <span className="text-muted-foreground">· {row.guideLabel}</span>
                 {row.template.source !== 'tenant' && <Badge variant="outline">API</Badge>}
               </li>

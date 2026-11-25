@@ -21,14 +21,14 @@ const isPdf = (bytes: Uint8Array): boolean => bytes.length >= 5 && String.fromCh
 
 // Why a picked file can't be a sample (Spanish), or null
 export const validateSamplePdf = (file: Pick<PickedFile, 'name' | 'bytes'>): string | null => {
-  if (!/\.pdf$/i.test(file.name) || !isPdf(file.bytes)) return 'La plantilla debe ser un PDF.';
+  if (!/\.pdf$/i.test(file.name) || !isPdf(file.bytes)) return 'El PDF de prueba debe ser un PDF.';
   if (file.bytes.length > MAX_SAMPLE_BYTES) return `El PDF pesa ${(file.bytes.length / 1024 / 1024).toFixed(1)} MB; el máximo es 10 MB.`;
   return null;
 };
 
 // First problem of the form, or null; a new sample also needs its PDF
 export const sampleFormProblem = (values: SampleFormValues, file: PickedFile | null, creating: boolean): string | null => {
-  if (creating && !file) return 'Elige el PDF de la plantilla.';
+  if (creating && !file) return 'Elige el PDF de prueba.';
   if (creating && file) {
     const problem = validateSamplePdf(file);
     if (problem) return problem;
@@ -37,7 +37,7 @@ export const sampleFormProblem = (values: SampleFormValues, file: PickedFile | n
 };
 
 // POST body: the PDF in base64 and at most one guide (profile or stamp style)
-export const toCreateSampleInput = (values: SampleFormValues, file: PickedFile): CreateSampleInput => {
+export const toCreateSampleInput = (values: SampleFormValues, file: PickedFile, docTypeCode?: string): CreateSampleInput => {
   const guide = parseGuide(values.guide);
   const description = values.description.trim();
   return {
@@ -47,6 +47,7 @@ export const toCreateSampleInput = (values: SampleFormValues, file: PickedFile):
     filename: file.name,
     ...(guide.profile_id ? { profile_id: guide.profile_id } : {}),
     ...(guide.stamp_style ? { stamp_style: guide.stamp_style } : {}),
+    ...(docTypeCode ? { doc_type_code: docTypeCode } : {}),
   };
 };
 
@@ -64,4 +65,5 @@ export const toUpdateSampleInput = (sample: TenantSample, values: SampleFormValu
 };
 
 // 409 from the API: the name is already used in this entity
-export const sampleSaveError = (status: number, message: string): string => (status === 409 ? 'Ya existe una plantilla con ese nombre en esta entidad.' : message);
+// (a 409 about the document type keeps the API's "Ese tipo ya tiene un PDF de prueba")
+export const sampleSaveError = (status: number, message: string): string => (status === 409 && !/tipo/i.test(message) ? 'Ya existe un PDF de prueba con ese nombre en esta entidad.' : message);

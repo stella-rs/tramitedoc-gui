@@ -33,6 +33,7 @@ describe('payloads', () => {
   it('sends one guide at most on create', () => {
     expect(toCreateSampleInput({ name: ' Oficio ', description: '', guide: 'style:recibido' }, file)).toEqual({ name: 'Oficio', pdf_base64: 'JVBERi0AAAAAAAAAAAAAAA==', filename: 'Oficio 2026.pdf', stamp_style: 'recibido' });
     expect(toCreateSampleInput({ name: 'Oficio', description: 'De mesa', guide: 'profile:p1' }, file)).toMatchObject({ description: 'De mesa', profile_id: 'p1' });
+    expect(toCreateSampleInput({ name: 'Oficio', description: '', guide: '' }, file, 'OFI').doc_type_code).toBe('OFI');
   });
 
   it('patches only what changed and clears the other guide', () => {
@@ -43,6 +44,7 @@ describe('payloads', () => {
 
   it('explains a duplicate name', () => {
     expect(sampleSaveError(409, 'conflict')).toMatch(/Ya existe/);
+    expect(sampleSaveError(409, 'Ese tipo ya tiene un PDF de prueba')).toBe('Ese tipo ya tiene un PDF de prueba');
     expect(sampleSaveError(422, 'bad')).toBe('bad');
   });
 });
