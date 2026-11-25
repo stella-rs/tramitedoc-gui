@@ -10,8 +10,8 @@ import { PinModal } from './pin-modal';
 import { SignerContent } from './signer-content';
 
 // Firma / Visto Bueno of a PDF with the local agent
-export const SignerView = ({ mode }: SignerViewProps): JSX.Element => {
-  const view = useSignerView(mode);
+export const SignerView = ({ mode, session }: SignerViewProps): JSX.Element => {
+  const view = useSignerView(mode, session);
   const { state, signingStatus } = view;
 
   return (
@@ -29,14 +29,7 @@ export const SignerView = ({ mode }: SignerViewProps): JSX.Element => {
         )}
       </div>
 
-      <FileDropZone
-        extensions={['pdf']}
-        label="Suelta el PDF para firmarlo"
-        disabled={!view.isConnected || view.pdf.preparing || view.signingStatus === 'signing'}
-        onFiles={([file]): void => void view.handlePickFile(file)}
-        onReject={view.pdf.reject}
-        className="min-h-0 flex-1 overflow-auto p-6"
-      >
+      <FileDropZone extensions={['pdf']} label="Suelta el PDF para firmarlo" disabled={!view.isConnected || view.pdf.preparing || view.signingStatus === 'signing'} onFiles={([file]): void => void view.handlePickFile(file)} onReject={view.pdf.reject} className="min-h-0 flex-1 overflow-auto p-6">
         <SignerContent mode={mode} view={view} />
       </FileDropZone>
 

@@ -7,12 +7,14 @@ import { IS_TAURI } from '@/lib/env';
 import { saveFile } from '@/lib/save-file';
 import type { PickedFile } from '@/lib/types';
 import { BUTTON_LABEL, STAMP_SIZE } from '../lib/signer-options';
-import type { SaveMessage, SignerMode, SignerViewModel } from '../types';
+import type { AdminSession, SaveMessage, SignerMode, SignerViewModel } from '../types';
 import { useAgentPdf } from './use-agent-pdf';
+import { useProfileGuides } from './use-profile-guides';
+import { useSignLogo } from './use-sign-logo';
 import { useSignerState } from './use-signer-state';
 
-// One signing with the local agent: the picked PDF, the signer choices, the signed result and saving it
-export const useSignerView = (mode: SignerMode): SignerViewModel => {
+// One signing with the local agent: the picked PDF, logo and profile, the signer choices, the signed result and saving it
+export const useSignerView = (mode: SignerMode, session: AdminSession): SignerViewModel => {
   const agent = useAgentWebSocket();
   const { agentInfo, certificates, signingStatus, signResponse, listCertificates, resetSigningStatus } = agent;
   const isConnected = agentInfo.status === 'connected';
@@ -24,7 +26,12 @@ export const useSignerView = (mode: SignerMode): SignerViewModel => {
   // Save outcome of the signed PDF it belongs to (a new signature hides it)
   const [saved, setSaved] = useState<{ data: string; message: SaveMessage } | null>(null);
 
-  const state = useSignerState({ mode, isUnix, certificates, signDocument: agent.signDocument, localPath, filename, defaultTab: 'quick', defaultPageMode: 'all' });
+  const logo = useSignLogo(true);
+  const guides = useProfileGuides(session.available);
+  const [profileId, setProfileId] = useState('');
+  const profile = profileId ? guides.find(profileId) : null;
+
+  const state = useSignerState({ mode, isUnix, certificates, signDocument: agent.signDocument, localPath, filename, defaultTab: 'quick', defaultPageMode: 'all', logo: logo.logo, profile });
 
   useEffect(() => {
     if (isConnected) listCertificates();
@@ -65,6 +72,11 @@ export const useSignerView = (mode: SignerMode): SignerViewModel => {
 
   return {
     isConnected,
+    logo,
+    session,
+    guides,
+    profileId,
+    setProfileId,
     signingStatus,
     signErrorMessage: signResponse?.message,
     pdf,
