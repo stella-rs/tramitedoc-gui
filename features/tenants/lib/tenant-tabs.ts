@@ -5,9 +5,10 @@ import type { TenantTab } from '../types';
 export const TENANT_TABS: { value: TenantTab; label: string }[] = [
   { value: 'resumen', label: 'Resumen' },
   { value: 'sgd', label: 'SGD' },
+  { value: 'certificados', label: 'Certificados' },
   { value: 'logos', label: 'Logos' },
   { value: 'plantillas', label: 'Plantillas de prueba' },
-  { value: 'certificados', label: 'Certificados de prueba' },
+  { value: 'certificados-prueba', label: 'Certificados de prueba' },
   { value: 'pruebas', label: 'Pruebas' },
 ];
 

@@ -13,12 +13,12 @@ import type { TenantOverviewProps } from '../types';
 import { SgdStatusCard } from './sgd-status-card';
 
 // Resumen tab: the entity's Zitadel, its SGD credential and shortcuts to its logos, samples and test certificates
-export const TenantOverview = ({ tenant, systems, systemsLoading, sampleCount, testCertificateCount, logoCount, onTab }: TenantOverviewProps): JSX.Element => (
+export const TenantOverview = ({ tenant, systems, systemsLoading, sampleCount, testCertificateCount, logoCount, sgdReports, onTab }: TenantOverviewProps): JSX.Element => (
   <div className="space-y-6">
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <SystemStatTile label="Logos" icon={<ImageIcon size={18} />} value={logoCount === null ? '—' : `${logoCount} de ${LOGO_KINDS.length}`} hint={logoCountHint(logoCount)} onClick={(): void => onTab('logos')} />
       <SystemStatTile label="Plantillas de prueba" icon={<FileText size={18} />} value={sampleCount ?? '—'} hint="PDF generados por su SGD" onClick={(): void => onTab('plantillas')} />
-      <SystemStatTile label="Certificados de prueba" icon={<ShieldCheck size={18} />} value={testCertificateCount ?? '—'} hint={testCertificateCount ? 'Solo para pruebas' : 'Se usa el interno'} onClick={(): void => onTab('certificados')} />
+      <SystemStatTile label="Certificados de prueba" icon={<ShieldCheck size={18} />} value={testCertificateCount ?? '—'} hint={testCertificateCount ? 'Solo para pruebas' : 'Se usa el interno'} onClick={(): void => onTab('certificados-prueba')} />
       <SystemStatTile label="Pruebas de firma" icon={<FlaskConical size={18} />} value="Probar firma" hint="Con el SGD de la entidad" onClick={(): void => onTab('pruebas')} />
     </div>
 
@@ -49,7 +49,7 @@ export const TenantOverview = ({ tenant, systems, systemsLoading, sampleCount, t
         <SystemFact label="Actualizada">{formatDateTime(tenant.updated_at)}</SystemFact>
       </SystemFactCard>
 
-      <SgdStatusCard keys={systems} loading={systemsLoading} onManage={(): void => onTab('sgd')} />
+      <SgdStatusCard keys={systems} reports={sgdReports} loading={systemsLoading} onManage={(): void => onTab('sgd')} />
     </div>
   </div>
 );

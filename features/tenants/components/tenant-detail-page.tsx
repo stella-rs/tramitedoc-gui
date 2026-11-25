@@ -1,9 +1,10 @@
 'use client';
 
-import { FileText, FlaskConical, ImageIcon, KeyRound, LayoutDashboard, Loader2, ShieldCheck } from 'lucide-react';
+import { FileKey, FileText, FlaskConical, ImageIcon, KeyRound, LayoutDashboard, Loader2, ShieldCheck } from 'lucide-react';
 import type { JSX, ReactNode } from 'react';
 import { ApiErrorAlert } from '@/components/layout/api-error-alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { TenantCertificatesPanel } from '@/features/certificates/components/tenant-certificates-panel';
 import { TestCertificatesPanel } from '@/features/certificates/components/test-certificates-panel';
 import { useTenantDetailPage } from '../hooks/use-tenant-detail-page';
 import { TENANT_TABS } from '../lib/tenant-tabs';
@@ -22,7 +23,8 @@ const TAB_ICONS: Record<TenantTab, ReactNode> = {
   sgd: <KeyRound size={15} />,
   logos: <ImageIcon size={15} />,
   plantillas: <FileText size={15} />,
-  certificados: <ShieldCheck size={15} />,
+  certificados: <FileKey size={15} />,
+  'certificados-prueba': <ShieldCheck size={15} />,
   pruebas: <FlaskConical size={15} />,
 };
 
@@ -60,10 +62,10 @@ export const TenantDetailPage = (): JSX.Element => {
         </TabsList>
 
         <TabsContent value="resumen">
-          <TenantOverview tenant={tenant} systems={page.systems} systemsLoading={page.systemsLoading} sampleCount={page.sampleCount} testCertificateCount={page.testCertificateCount} logoCount={page.logoCount} onTab={page.setTab} />
+          <TenantOverview tenant={tenant} systems={page.systems} systemsLoading={page.systemsLoading} sampleCount={page.sampleCount} testCertificateCount={page.testCertificateCount} logoCount={page.logoCount} sgdReports={page.sgdReports} onTab={page.setTab} />
         </TabsContent>
         <TabsContent value="sgd">
-          <TenantSgd tenant={tenant} keys={page.systems} loading={page.systemsLoading} onChanged={page.reloadSystems} />
+          <TenantSgd tenant={tenant} keys={page.systems} loading={page.systemsLoading} onChanged={page.reloadSystems} reports={page.sgdReports} />
         </TabsContent>
         <TabsContent value="logos">
           <TenantLogos tenant={tenant} logos={page.logos} />
@@ -72,6 +74,9 @@ export const TenantDetailPage = (): JSX.Element => {
           <TenantSamples tenant={tenant} samples={page.samples} profiles={profiles} systems={page.systems} />
         </TabsContent>
         <TabsContent value="certificados">
+          <TenantCertificatesPanel tenant={tenant} query={page.certificates} />
+        </TabsContent>
+        <TabsContent value="certificados-prueba">
           <TestCertificatesPanel tenant={tenant} query={page.certificates} />
         </TabsContent>
         <TabsContent value="pruebas">

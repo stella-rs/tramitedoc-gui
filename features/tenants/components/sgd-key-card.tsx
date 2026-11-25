@@ -10,9 +10,10 @@ import { SystemFact } from '@/features/systems/components/system-fact';
 import { formatDateTime } from '@/lib/format';
 import { useSgdKeyCard } from '../hooks/use-sgd-key-card';
 import type { SgdKeyCardProps } from '../types';
+import { SgdSyncDetails } from './sgd-sync-details';
 
 // One SGD credential of the entity: status, signer, domains, dates, its actions and a notice when it overrides the entity logos
-export const SgdKeyCard = ({ apiKey, current, onEdit, onDomains, onRevoke }: SgdKeyCardProps): JSX.Element => {
+export const SgdKeyCard = ({ apiKey, current, report, onEdit, onDomains, onRevoke }: SgdKeyCardProps): JSX.Element => {
   const c = useSgdKeyCard(apiKey);
 
   return (
@@ -63,6 +64,8 @@ export const SgdKeyCard = ({ apiKey, current, onEdit, onDomains, onRevoke }: Sgd
         <SystemFact label="Último uso">{apiKey.last_used_at ? formatDateTime(apiKey.last_used_at) : 'Nunca'}</SystemFact>
         <SystemFact label="Vence">{apiKey.expires_at ? formatDateTime(apiKey.expires_at) : 'No vence'}</SystemFact>
       </dl>
+
+      <SgdSyncDetails report={report} />
 
       {!!c.ownLogoCount && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning/20 bg-warning/10 p-3 text-xs text-warning">

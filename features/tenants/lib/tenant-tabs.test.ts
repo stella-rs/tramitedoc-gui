@@ -7,9 +7,10 @@ describe('parseTenantTab', () => {
     expect(parseTenantTab('#CERTIFICADOS')).toBe('certificados');
     expect(parseTenantTab('#otra')).toBe('resumen');
     expect(parseTenantTab('#sgd')).toBe('sgd');
+    expect(parseTenantTab('#certificados-prueba')).toBe('certificados-prueba');
   });
 
   it('keeps the tabs in display order', () => {
-    expect(TENANT_TABS.map((t) => t.value)).toEqual(['resumen', 'sgd', 'logos', 'plantillas', 'certificados', 'pruebas']);
+    expect(TENANT_TABS.map((t) => t.value)).toEqual(['resumen', 'sgd', 'certificados', 'logos', 'plantillas', 'certificados-prueba', 'pruebas']);
   });
 });

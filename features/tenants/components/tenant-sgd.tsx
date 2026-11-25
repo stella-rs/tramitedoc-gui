@@ -9,10 +9,11 @@ import { KeyDomainsDialog } from '@/features/systems/components/key-domains-dial
 import { KeyEditDialog } from '@/features/systems/components/key-edit-dialog';
 import { useTenantSgd } from '../hooks/use-tenant-sgd';
 import type { TenantSgdProps } from '../types';
+import { reportFor } from '../lib/sgd-sync';
 import { SgdKeyCard } from './sgd-key-card';
 
 // SGD tab: the credential (API key) the entity's sgd-api signs with; another one can be created to rotate it
-export const TenantSgd = ({ tenant, keys, loading, onChanged }: TenantSgdProps): JSX.Element => {
+export const TenantSgd = ({ tenant, keys, loading, onChanged, reports }: TenantSgdProps): JSX.Element => {
   const s = useTenantSgd(keys, onChanged);
   const sgdOf = { id: tenant.id, name: tenant.name };
 
@@ -43,7 +44,7 @@ export const TenantSgd = ({ tenant, keys, loading, onChanged }: TenantSgdProps):
           </div>
           <div className="space-y-3">
             {s.keys.map((k) => (
-              <SgdKeyCard key={k.id} apiKey={k} current={k.id === s.currentId} onEdit={(): void => s.setEditing(k)} onDomains={(): void => s.setDomainsOf(k)} onRevoke={(): void => s.setRevoking(k)} />
+              <SgdKeyCard key={k.id} apiKey={k} current={k.id === s.currentId} report={reportFor(reports, k.id)} onEdit={(): void => s.setEditing(k)} onDomains={(): void => s.setDomainsOf(k)} onRevoke={(): void => s.setRevoking(k)} />
             ))}
           </div>
         </>

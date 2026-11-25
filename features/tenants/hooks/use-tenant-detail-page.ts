@@ -12,11 +12,15 @@ import { SLUG_PLACEHOLDER } from '@/features/systems/lib/slug';
 import { sortSgdKeys, usableSgdKeys } from '../lib/sgd-keys';
 import { findTenant, tenantPath } from '../lib/tenant-slug';
 import { parseTenantTab } from '../lib/tenant-tabs';
-import type { UseTenantDetailPageResult } from '../types';
+import type { SgdReport, UseTenantDetailPageResult } from '../types';
 import { useGetTenantLogos } from './use-get-tenant-logos';
 import { useGetTenantSamples } from './use-get-tenant-samples';
+import { useGetTenantSgdStatus } from './use-get-tenant-sgd-status';
 import { useGetTenants } from './use-get-tenants';
 import { useTenantSlug } from './use-tenant-slug';
+
+// Stable empty list while nothing is loaded or the API has no sync (404)
+const NO_REPORTS: SgdReport[] = [];
 
 // /tenant/<slug>: the entity (from the list), its SGD credentials, profiles, samples and logos, the tabs and the edit dialog
 export const useTenantDetailPage = (): UseTenantDetailPageResult => {
@@ -32,6 +36,7 @@ export const useTenantDetailPage = (): UseTenantDetailPageResult => {
   const samples = useGetTenantSamples(tenant?.id ?? null);
   const logos = useGetTenantLogos(tenant?.id ?? null);
   const certificates = useGetTenantCertificates(tenant?.id ?? null);
+  const sgdStatus = useGetTenantSgdStatus(tenant?.id ?? null);
   useBreadcrumbTitle(tenant?.name ?? null);
 
   // The URL is always the slug: an old link with the UUID moves to /tenant/<slug>
@@ -49,6 +54,7 @@ export const useTenantDetailPage = (): UseTenantDetailPageResult => {
   const { reload: reloadSamples } = samples;
   const { reload: reloadLogos } = logos;
   const { reload: reloadCertificates } = certificates;
+  const { reload: reloadSgdStatus } = sgdStatus;
   const reloadAll = useCallback((): void => {
     reloadTenants();
     reloadKeys();
@@ -56,11 +62,13 @@ export const useTenantDetailPage = (): UseTenantDetailPageResult => {
     reloadSamples();
     reloadLogos();
     reloadCertificates();
-  }, [reloadTenants, reloadKeys, reloadProfiles, reloadSamples, reloadLogos, reloadCertificates]);
+    reloadSgdStatus();
+  }, [reloadTenants, reloadKeys, reloadProfiles, reloadSamples, reloadLogos, reloadCertificates, reloadSgdStatus]);
 
   const logoCount = logos.data ? countLogos(logos.data.logos) : null;
   const sampleCount = samples.data ? samples.data.total : null;
   const testCertificateCount = certificates.data ? certificates.data.certificates.filter((c) => c.is_test).length : null;
+  const realCertificateCount = certificates.data ? certificates.data.certificates.filter((c) => !c.is_test).length : null;
   const error = tenantsQuery.error?.status === 404 ? 'Esta versión de tramitedoc-api no tiene entidades: actualízala.' : tenantsQuery.error;
 
   return {
@@ -80,13 +88,15 @@ export const useTenantDetailPage = (): UseTenantDetailPageResult => {
     logos,
     logoCount,
     certificates,
+    sgdReports: sgdStatus.data?.systems ?? NO_REPORTS,
     sampleCount,
     testCertificateCount,
     tabCounts: {
       sgd: keysQuery.data ? String(usableSgdKeys(systems).length) : undefined,
       logos: logoCount === null ? undefined : `${logoCount}/${LOGO_KINDS.length}`,
       plantillas: sampleCount === null ? undefined : String(sampleCount),
-      certificados: testCertificateCount === null ? undefined : String(testCertificateCount),
+      certificados: realCertificateCount === null ? undefined : String(realCertificateCount),
+      'certificados-prueba': testCertificateCount === null ? undefined : String(testCertificateCount),
     },
     editing,
     setEditing,

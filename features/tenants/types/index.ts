@@ -185,7 +185,7 @@ export interface SampleFormValues {
 
 // ─── Entity detail page ───
 
-export type TenantTab = 'resumen' | 'sgd' | 'logos' | 'plantillas' | 'certificados' | 'pruebas';
+export type TenantTab = 'resumen' | 'sgd' | 'certificados' | 'logos' | 'plantillas' | 'certificados-prueba' | 'pruebas';
 
 export interface UseTenantDetailPageResult {
   slug: string;
@@ -203,8 +203,10 @@ export interface UseTenantDetailPageResult {
   profiles: ActionQueryState<SystemProfileList>;
   samples: ActionQueryState<TenantSampleList | null>;
   logos: ActionQueryState<SystemLogoList | null>;
-  // Every certificate of the entity; the test ones feed the Certificados de prueba tab
+  // Every certificate of the entity: the real ones feed Certificados, the test ones Certificados de prueba
   certificates: ActionQueryState<ServerCertificateList | null>;
+  // What each SGD credential last reported ([] = never, or an API without sync)
+  sgdReports: SgdReport[];
   // Uploaded logos / known kinds, samples and test certificates; null while unknown
   logoCount: number | null;
   sampleCount: number | null;
@@ -325,6 +327,7 @@ export interface TenantOverviewProps {
   sampleCount: number | null;
   testCertificateCount: number | null;
   logoCount: number | null;
+  sgdReports: SgdReport[];
   onTab: (tab: TenantTab) => void;
 }
 
@@ -400,11 +403,14 @@ export interface TenantSgdProps {
   keys: ApiKey[];
   loading: boolean;
   onChanged: () => void;
+  // Latest sync report of each credential (GET sgd-status), newest first
+  reports: SgdReport[];
 }
 
 export interface SgdKeyCardProps {
   apiKey: ApiKey;
   current: boolean;
+  report: SgdReport | undefined;
   onEdit: () => void;
   onDomains: () => void;
   onRevoke: () => void;
@@ -412,6 +418,46 @@ export interface SgdKeyCardProps {
 
 export interface SgdStatusCardProps {
   keys: ApiKey[];
+  reports: SgdReport[];
   loading: boolean;
   onManage: () => void;
+}
+
+// ─── SGD ↔ tramitedoc sync (GET /api/admin/tenants/{ref}/sgd-status) ───
+
+// What one SGD credential last reported about its installation
+export interface SgdReport {
+  key_id: string;
+  key_name: string;
+  version: string;
+  app_url: string;
+  // Health of the SGD's integrations: booleans, strings or objects (templates: { with_template, total })
+  checks: Record<string, unknown>;
+  remote_ip: string;
+  reported_at: string;
+}
+
+export interface SgdStatusList {
+  // Newest first; [] when the SGD never reported
+  systems: SgdReport[];
+}
+
+// 'synced' < 26 h, 'stale' older, 'never' no report
+export type SgdSyncState = 'synced' | 'stale' | 'never';
+
+// One check of the SGD report, ready to list
+export interface SgdCheckRow {
+  key: string;
+  label: string;
+  // ok / warning icon for booleans and templates; info for any other value
+  tone: 'ok' | 'warning' | 'info';
+  value: string;
+}
+
+export interface SgdSyncBadgeProps {
+  state: SgdSyncState;
+}
+
+export interface SgdSyncDetailsProps {
+  report: SgdReport | undefined;
 }

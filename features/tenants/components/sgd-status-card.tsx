@@ -8,12 +8,16 @@ import { KeyStatusBadge } from '@/features/systems/components/key-status-badge';
 import { SystemFact } from '@/features/systems/components/system-fact';
 import { SystemFactCard } from '@/features/systems/components/system-fact-card';
 import { formatDateTime } from '@/lib/format';
+import { timeAgo } from '@/features/home/lib/home-stats';
 import { currentSgdKey } from '../lib/sgd-keys';
+import { reportFor, syncState } from '../lib/sgd-sync';
 import type { SgdStatusCardProps } from '../types';
+import { SgdSyncBadge } from './sgd-sync-badge';
 
 // Summary of the entity's SGD credential: the one in use, or a call to create it
-export const SgdStatusCard = ({ keys, loading, onManage }: SgdStatusCardProps): JSX.Element => {
+export const SgdStatusCard = ({ keys, reports, loading, onManage }: SgdStatusCardProps): JSX.Element => {
   const current = currentSgdKey(keys);
+  const report = current ? reportFor(reports, current.id) : undefined;
   return (
     <SystemFactCard
       title="Credencial del SGD"
@@ -37,6 +41,17 @@ export const SgdStatusCard = ({ keys, loading, onManage }: SgdStatusCardProps): 
           </SystemFact>
           <SystemFact label="Firmante">
             <Badge variant={current.require_signer ? 'default' : 'outline'}>{current.require_signer ? 'Exige usuario de Zitadel' : 'No exigido'}</Badge>
+          </SystemFact>
+          <SystemFact label="Sincronización">
+            <span className="flex flex-wrap items-center gap-1.5">
+              <SgdSyncBadge state={syncState(report)} />
+              {report && (
+                <span className="text-xs text-muted-foreground" title={formatDateTime(report.reported_at)}>
+                  {timeAgo(report.reported_at)}
+                  {report.version && ` · v${report.version}`}
+                </span>
+              )}
+            </span>
           </SystemFact>
           <SystemFact label="Último uso">{current.last_used_at ? formatDateTime(current.last_used_at) : 'Nunca'}</SystemFact>
           <SystemFact label="Vence">{current.expires_at ? formatDateTime(current.expires_at) : 'No vence'}</SystemFact>
