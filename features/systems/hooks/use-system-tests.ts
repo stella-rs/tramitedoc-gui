@@ -4,25 +4,32 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import type { ActionQueryState } from '@/hooks/types';
 import type { StampStyle } from '@/features/profiles/types';
 import { saveFile } from '@/lib/save-file';
-import { allSubjects, buildCases, caseKey, caseStampStyle, expectedRejection, failureReason, NO_PROFILE_LABEL, profilesForSystem, resultPreview, resultThumb, selectedSubjects, signedFilename, stampStyleLabel, summarize } from '../lib/test-runs';
-import type { ApiKey, PreviewDoc, ProfileChip, ResultRow, RunState, SystemProfileList, TemplateRow, TestCase, TestTemplate, UseSystemTestsResult } from '../types';
+import { allSubjects, buildCases, caseKey, NO_PROFILE_LABEL, profilesForSystem, resultPreview, resultRow, selectedSubjects, signedFilename, summarize } from '../lib/test-runs';
+import { certificateOptions, testSignBody, validCertificateChoice } from '../lib/test-sign-body';
+import type { ApiKey, CertificateChoice, PreviewDoc, ProfileChip, ResultRow, RunState, SystemLogoList, SystemProfileList, TemplateRow, TestCase, TestTemplate, UseSystemTestsResult } from '../types';
 import { useGetTestTemplatePdfs } from './use-get-test-template-pdfs';
 import { useGetTestTemplates } from './use-get-test-templates';
 import { useTestSign } from './use-test-sign';
 
-// Signing tests of one system: templates × selected profiles (or a stamp style), run one by one, with results
-export const useSystemTests = (apiKey: ApiKey, profilesQuery: ActionQueryState<SystemProfileList>): UseSystemTestsResult => {
-  const templatesQuery = useGetTestTemplates();
+// Signing tests of one system: templates (bundled + its entity's samples) × selected profiles (or a stamp style), run one by one
+export const useSystemTests = (apiKey: ApiKey, profilesQuery: ActionQueryState<SystemProfileList>, logosQuery: ActionQueryState<SystemLogoList | null>): UseSystemTestsResult => {
+  const tenantRef = apiKey.tenant_id ?? null;
+  const templatesQuery = useGetTestTemplates(tenantRef);
   const { testSign } = useTestSign();
   const [selected, setSelected] = useState<(string | null)[]>([null]);
   const [noProfileStyle, setNoProfileStyle] = useState<StampStyle>('firma');
   const [runs, setRuns] = useState<Record<string, RunState>>({});
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [preview, setPreview] = useState<PreviewDoc | null>(null);
+  const [choice, setChoice] = useState<CertificateChoice | null>(null);
   const cancelRef = useRef(false);
 
   const templates = useMemo(() => templatesQuery.data?.templates ?? [], [templatesQuery.data]);
-  const pdfs = useGetTestTemplatePdfs(useMemo(() => templates.map((t) => t.id), [templates]));
+  const tenantCerts = useMemo(() => templatesQuery.data?.tenant_certificates ?? [], [templatesQuery.data]);
+  const certificateChoice = validCertificateChoice(choice, tenantCerts);
+  const pdfs = useGetTestTemplatePdfs(templates, tenantRef);
+  const logos = useMemo(() => (logosQuery.data ? { own: logosQuery.data.logos, inherited: logosQuery.data.tenant_logos ?? [] } : null), [logosQuery.data]);
+  const sourceOf = useCallback((id: string): TestTemplate['source'] => templates.find((t) => t.id === id)?.source, [templates]);
   const profiles = useMemo(() => profilesForSystem(profilesQuery.data?.profiles ?? [], apiKey.id), [profilesQuery.data, apiKey.id]);
   const subjects = useMemo(() => selectedSubjects(selected, noProfileStyle), [selected, noProfileStyle]);
   const templateName = useCallback((id: string): string => templates.find((t) => t.id === id)?.name ?? id, [templates]);
@@ -34,7 +41,7 @@ export const useSystemTests = (apiKey: ApiKey, profilesQuery: ActionQueryState<S
   const runCase = async (c: TestCase): Promise<void> => {
     const key = caseKey(c);
     setRuns((r) => ({ ...r, [key]: { status: 'running' } }));
-    const state = await testSign(apiKey.id, { template: c.template, profile_id: c.profileId, ...(c.profileId === null && c.stampStyle ? { stamp_style: c.stampStyle } : {}) });
+    const state = await testSign(apiKey.id, testSignBody({ ...c, source: sourceOf(c.template) }, certificateChoice));
     setRuns((r) => ({ ...r, [key]: state }));
   };
 
@@ -56,7 +63,11 @@ export const useSystemTests = (apiKey: ApiKey, profilesQuery: ActionQueryState<S
   const templateRows: TemplateRow[] = templates.map((t) => ({
     template: t,
     pdf: pdfs[t.id],
-    summary: summarize(buildCases([t.id], subjects).map((c) => runs[caseKey(c)]).filter((s): s is RunState => !!s)),
+    summary: summarize(
+      buildCases([t.id], subjects)
+        .map((c) => runs[caseKey(c)])
+        .filter((s): s is RunState => !!s),
+    ),
   }));
 
   // Results in matrix order (templates × every subject), only for cases that ran
@@ -65,28 +76,11 @@ export const useSystemTests = (apiKey: ApiKey, profilesQuery: ActionQueryState<S
     allSubjects(profiles.map((p) => p.id)),
   )
     .filter((c) => !!runs[caseKey(c)])
-    .map((c) => {
-      const state = runs[caseKey(c)];
-      const result = state.status === 'done' ? state.result : null;
-      const profile = profiles.find((p) => p.id === c.profileId);
-      const thumb = resultThumb(state);
-      return {
-        testCase: c,
-        state,
-        templateName: templateName(c.template),
-        profileName: c.profileId === null ? NO_PROFILE_LABEL : (profile?.name ?? c.profileId),
-        stampLabel: stampStyleLabel(caseStampStyle(c, result, profile)),
-        thumb,
-        previewable: state.status === 'done' && !!state.pdf,
-        result,
-        reason: failureReason(state),
-        rejectedOk: expectedRejection(state),
-      };
-    });
+    .map((c) => resultRow({ ...c, source: sourceOf(c.template) }, runs[caseKey(c)], { templateName: templateName(c.template), profile: profiles.find((p) => p.id === c.profileId), logos }));
 
   const previewTemplate = (t: TestTemplate): void => {
     const pdf = pdfs[t.id];
-    if (pdf?.status === 'ready') setPreview({ title: t.name, description: t.description, filename: `${t.id}.pdf`, bytes: pdf.bytes, damaged: t.expect === 'rejected' });
+    if (pdf?.status === 'ready') setPreview({ title: t.name, description: t.description, filename: t.source === 'tenant' ? `${t.name}.pdf` : `${t.id}.pdf`, bytes: pdf.bytes, damaged: t.expect === 'rejected' });
   };
 
   const previewResult = (row: ResultRow): void => {
@@ -103,6 +97,9 @@ export const useSystemTests = (apiKey: ApiKey, profilesQuery: ActionQueryState<S
 
   return {
     certificate: templatesQuery.data?.certificate,
+    certificateOptions: certificateOptions(tenantCerts),
+    certificateChoice,
+    setCertificateChoice: setChoice,
     templatesLoading: templatesQuery.loading,
     templatesLoaded: !!templatesQuery.data,
     templatesOutdated,

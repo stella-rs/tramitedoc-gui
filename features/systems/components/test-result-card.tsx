@@ -40,6 +40,12 @@ export const TestResultCard = ({ row, onOpen, onDownload }: TestResultCardProps)
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge variant="outline">Sello: {row.stampLabel}</Badge>
+          {row.logoLabel && <Badge variant="outline">{row.logoLabel}</Badge>}
+          {row.certificateLabel && (
+            <Badge variant="outline" className="max-w-56 truncate" title={row.certificateLabel}>
+              Cert.: {row.certificateLabel}
+            </Badge>
+          )}
           {row.result && (
             <span className="text-[11px] text-muted-foreground">
               {row.result.duration_ms} ms · {row.result.pages_stamped} pág. sellada(s)

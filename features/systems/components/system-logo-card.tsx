@@ -8,7 +8,7 @@ import { formatDateTime } from '@/lib/format';
 import { formatBytes } from '../lib/test-runs';
 import type { SystemLogoCardProps } from '../types';
 
-// One logo kind of the system: what it's for, its image (or an empty state), and replace/delete
+// One logo kind: what it's for, its image (own, inherited from the entity, or none), and upload/override/delete
 export const SystemLogoCard = ({ card, disabled, onUpload, onReject, onDelete }: SystemLogoCardProps): JSX.Element => (
   <FileDropZone extensions={['png']} label={`Suelta el PNG para «${card.label}»`} disabled={disabled || card.busy} onFiles={([file]): void => onUpload(file)} onReject={onReject} className="flex flex-col gap-4 rounded-xl border bg-background p-5">
     <div className="flex items-start justify-between gap-2">
@@ -16,7 +16,7 @@ export const SystemLogoCard = ({ card, disabled, onUpload, onReject, onDelete }:
         <h3 className="text-sm font-semibold">{card.label}</h3>
         <p className="text-xs leading-5 text-muted-foreground">{card.usage}</p>
       </div>
-      {card.logo ? <Badge variant="success">Configurado</Badge> : <Badge variant="outline">Sin logo</Badge>}
+      {card.origin === 'own' ? <Badge variant="success">Configurado</Badge> : card.origin === 'inherited' ? <Badge variant="secondary">Heredado de la entidad</Badge> : <Badge variant="outline">Sin logo</Badge>}
     </div>
 
     <div className="flex h-36 items-center justify-center rounded-lg border border-dashed bg-[image:repeating-conic-gradient(var(--muted)_0_25%,transparent_0_50%)] bg-[length:16px_16px] p-3">
@@ -39,6 +39,7 @@ export const SystemLogoCard = ({ card, disabled, onUpload, onReject, onDelete }:
 
     {card.logo && (
       <p className="text-[11px] text-muted-foreground">
+        {card.origin === 'inherited' && 'Logo de la entidad · '}
         {card.logo.width}×{card.logo.height} px · {formatBytes(card.logo.size_bytes)} · {formatDateTime(card.logo.updated_at)}
       </p>
     )}
@@ -50,9 +51,9 @@ export const SystemLogoCard = ({ card, disabled, onUpload, onReject, onDelete }:
 
     <div className="mt-auto flex gap-2">
       <Button variant="outline" size="sm" className="flex-1 gap-1.5" disabled={disabled || card.busy} onClick={(): void => onUpload()}>
-        {card.busy ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />} {card.logo ? 'Reemplazar' : 'Subir PNG'}
+        {card.busy ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />} {card.origin === 'own' ? 'Reemplazar' : card.origin === 'inherited' ? 'Usar uno propio' : 'Subir PNG'}
       </Button>
-      {card.logo && (
+      {card.origin === 'own' && (
         <Button variant="ghost" size="sm" className="gap-1.5 text-destructive" disabled={disabled || card.busy} onClick={onDelete} title={`Eliminar el logo de ${card.label}`}>
           <Trash2 size={13} /> Eliminar
         </Button>

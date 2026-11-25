@@ -17,6 +17,7 @@ import { SystemNotFound } from './system-not-found';
 import { SystemOverview } from './system-overview';
 import { SystemProfiles } from './system-profiles';
 import { SystemTests } from './system-tests';
+import { tenantPath } from '@/features/tenants/lib/tenant-slug';
 
 const TAB_ICONS: Record<SystemTab, ReactNode> = {
   resumen: <LayoutDashboard size={15} />,
@@ -59,13 +60,13 @@ export const SystemDetailPage = (): JSX.Element => {
         </TabsList>
 
         <TabsContent value="resumen">
-          <SystemOverview apiKey={key} tenantName={page.tenantName} logoCount={page.logoCount} profileRows={page.profileRows} onTab={page.setTab} onDomains={page.openDomains} />
+          <SystemOverview apiKey={key} tenantName={page.tenantName} tenantHref={page.tenant ? tenantPath(page.tenant) : null} logoCount={page.logoCount} profileRows={page.profileRows} onTab={page.setTab} onDomains={page.openDomains} />
         </TabsContent>
         <TabsContent value="logos">
           <SystemLogos apiKey={key} logos={page.logos} />
         </TabsContent>
         <TabsContent value="pruebas">
-          <SystemTests apiKey={key} profiles={page.profiles} />
+          <SystemTests apiKey={key} profiles={page.profiles} logos={page.logos} />
         </TabsContent>
         <TabsContent value="perfiles">
           <SystemProfiles apiKey={key} rows={page.profileRows} loading={page.profiles.loading} loaded={!!page.profiles.data} error={page.profiles.error} onCreated={page.profiles.reload} />

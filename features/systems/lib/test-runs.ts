@@ -1,6 +1,8 @@
 import { profileStampStyle, STAMP_STYLE_LABELS, STAMP_STYLES } from '@/features/profiles/lib/stamp-style';
 import type { StampStyle } from '@/features/profiles/types';
-import type { PreviewDoc, ResultRow, ResultThumb, RunState, RunSummary, SystemProfile, TestCase, TestSignResult, TestSubject, Verdict } from '../types';
+import type { PreviewDoc, ResultRow, ResultRowContext, ResultThumb, RunState, RunSummary, SystemProfile, TestCase, TestSignResult, TestSubject, Verdict } from '../types';
+import { LOGO_ORIGIN_LABELS, resolveLogo } from './logos';
+import { resultCertificateLabel } from './test-sign-body';
 
 const NO_PROFILE = '-';
 
@@ -65,8 +67,7 @@ export const summarize = (states: RunState[]): RunSummary => {
 };
 
 // The system's own profiles first, then the global ones, each by name; other systems' profiles are left out
-export const profilesForSystem = (profiles: SystemProfile[], keyId: string): SystemProfile[] =>
-  profiles.filter((p) => p.key_id === keyId || p.key_id === null).sort((a, b) => Number(a.key_id === null) - Number(b.key_id === null) || a.name.localeCompare(b.name));
+export const profilesForSystem = (profiles: SystemProfile[], keyId: string): SystemProfile[] => profiles.filter((p) => p.key_id === keyId || p.key_id === null).sort((a, b) => Number(a.key_id === null) - Number(b.key_id === null) || a.name.localeCompare(b.name));
 
 // Template size for the table: KB (at least 1) or MB
 export const formatBytes = (n: number): string => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
@@ -85,4 +86,24 @@ export const signedFilename = (row: Pick<ResultRow, 'result' | 'testCase'>): str
 export const resultPreview = (row: Pick<ResultRow, 'state' | 'result' | 'testCase' | 'templateName' | 'profileName' | 'stampLabel'>): PreviewDoc | null => {
   if (row.state.status !== 'done' || !row.state.pdf) return null;
   return { title: `${row.templateName} · firmado`, description: `${row.profileName} · Sello: ${row.stampLabel}`, filename: signedFilename(row), bytes: row.state.pdf, damaged: expectsRejection(row.state.result) };
+};
+
+// One result card's data, shared by the system and entity test tabs
+export const resultRow = (c: TestCase, state: RunState, ctx: ResultRowContext): ResultRow => {
+  const result = state.status === 'done' ? state.result : null;
+  const style = caseStampStyle(c, result, ctx.profile);
+  return {
+    testCase: c,
+    state,
+    templateName: ctx.templateName,
+    profileName: c.profileId === null ? NO_PROFILE_LABEL : (ctx.profile?.name ?? c.profileId),
+    stampLabel: stampStyleLabel(style),
+    certificateLabel: resultCertificateLabel(result),
+    logoLabel: ctx.logos ? LOGO_ORIGIN_LABELS[resolveLogo(style, ctx.logos.own, ctx.logos.inherited).origin] : '',
+    thumb: resultThumb(state),
+    previewable: state.status === 'done' && !!state.pdf,
+    result,
+    reason: failureReason(state),
+    rejectedOk: expectedRejection(state),
+  };
 };

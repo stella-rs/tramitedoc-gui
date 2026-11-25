@@ -14,19 +14,20 @@ import { cn } from '@/lib/utils';
 import { useSystemTests } from '../hooks/use-system-tests';
 import { caseKey, formatBytes } from '../lib/test-runs';
 import type { SystemTestsProps } from '../types';
+import { CertificateSelect } from './certificate-select';
 import { OutdatedApiNotice } from './outdated-api-notice';
 import { PdfPreviewDialog } from './pdf-preview-dialog';
 import { PdfThumbnail } from './pdf-thumbnail';
 import { TestResultCard } from './test-result-card';
 
-// Pruebas tab: signs the bundled test PDFs as this system (profiles or a stamp style) and checks the result
-export const SystemTests = ({ apiKey, profiles }: SystemTestsProps): JSX.Element => {
-  const t = useSystemTests(apiKey, profiles);
+// Pruebas tab: signs the bundled test PDFs and the entity's samples as this system (profiles or a stamp style) and checks the result
+export const SystemTests = ({ apiKey, profiles, logos }: SystemTestsProps): JSX.Element => {
+  const t = useSystemTests(apiKey, profiles, logos);
 
   return (
     <section aria-label="Pruebas de firma" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <p className="max-w-2xl text-sm text-muted-foreground">Firma las plantillas de prueba de la API como este sistema, con sus perfiles y logos, y valida el PDF resultante. No usa la API key ni se registra en la auditoría.</p>
+        <p className="max-w-2xl text-sm text-muted-foreground">Firma las plantillas de prueba de la API{apiKey.tenant_id ? ' y las de su entidad' : ''} como este sistema, con sus perfiles y logos, y valida el PDF resultante. No usa la API key ni se registra en la auditoría.</p>
         <div className="flex items-center gap-2">
           {t.busy ? (
             <Button variant="outline" size="sm" className="gap-1.5" onClick={t.stop}>
@@ -55,7 +56,7 @@ export const SystemTests = ({ apiKey, profiles }: SystemTestsProps): JSX.Element
         <div className="flex items-start gap-3 rounded-lg border bg-surface p-3 text-xs">
           <ShieldAlert size={16} className="mt-0.5 shrink-0 text-warning" />
           <div className="min-w-0 space-y-0.5">
-            <p className="font-medium text-foreground">Certificado de prueba (sin valor legal)</p>
+            <p className="font-medium text-foreground">Certificado interno de prueba (sin valor legal)</p>
             <p className="truncate text-muted-foreground" title={t.certificate.subject}>
               {t.certificate.subject}
             </p>
@@ -66,18 +67,19 @@ export const SystemTests = ({ apiKey, profiles }: SystemTestsProps): JSX.Element
         </div>
       )}
 
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <label htmlFor="test-certificate" className="text-muted-foreground">
+          Certificado
+        </label>
+        <CertificateSelect id="test-certificate" options={t.certificateOptions} value={t.certificateChoice} disabled={t.busy} onChange={t.setCertificateChoice} />
+        <span className="text-muted-foreground">{t.certificateOptions.length > 1 ? 'Por defecto, el certificado de prueba más reciente de la entidad. El interno solo se usa si la entidad no tiene ninguno.' : 'La entidad no tiene certificados de prueba: se usa el interno.'}</span>
+      </div>
+
       <fieldset className="space-y-3 rounded-xl border bg-background p-4">
         <legend className="px-1 text-sm font-medium">Firmar con</legend>
         <div className="flex flex-wrap gap-2">
           {t.profileChips.map((chip) => (
-            <button
-              key={chip.id ?? 'none'}
-              type="button"
-              aria-pressed={chip.selected}
-              disabled={t.busy}
-              onClick={(): void => t.toggleProfile(chip.id)}
-              className={cn('inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60', chip.selected ? 'border-brand/40 bg-brand-soft text-brand' : 'text-foreground/80 hover:bg-accent')}
-            >
+            <button key={chip.id ?? 'none'} type="button" aria-pressed={chip.selected} disabled={t.busy} onClick={(): void => t.toggleProfile(chip.id)} className={cn('inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60', chip.selected ? 'border-brand/40 bg-brand-soft text-brand' : 'text-foreground/80 hover:bg-accent')}>
               {chip.selected ? <CheckCircle2 size={13} /> : <span aria-hidden="true" className="size-[13px] rounded-full border" />}
               {chip.name}
               {chip.scope && <span className="text-[10px] text-muted-foreground">{chip.scope}</span>}
@@ -141,6 +143,11 @@ export const SystemTests = ({ apiKey, profiles }: SystemTestsProps): JSX.Element
                         <div className="min-w-0">
                           <p className="font-medium group-hover:underline">{template.name}</p>
                           <p className="text-xs text-muted-foreground">{template.description}</p>
+                          {template.source === 'tenant' && (
+                            <Badge variant="secondary" className="mt-1">
+                              Plantilla de la entidad
+                            </Badge>
+                          )}
                           {template.expect === 'rejected' && (
                             <Badge variant="outline" className="mt-1">
                               Prueba negativa: debe rechazarse

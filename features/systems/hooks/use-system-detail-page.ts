@@ -20,7 +20,7 @@ export const useSystemDetailPage = (): UseSystemDetailPageResult => {
   const slug = useSystemSlug();
   const router = useRouter();
   const query = useGetKey(slug || null);
-  const { nameOf } = useTenantOptions();
+  const { tenants, nameOf } = useTenantOptions();
   const { tab, setTab } = useSystemTab();
   const { revokeKey } = useRevokeKey();
   const [editing, setEditing] = useState(false);
@@ -59,13 +59,15 @@ export const useSystemDetailPage = (): UseSystemDetailPageResult => {
     reloadLogos();
   }, [reload, reloadProfiles, reloadLogos]);
 
-  const logoCount = logos.data ? countLogos(logos.data.logos) : null;
+  // Kinds with a logo when signing: the system's own or its entity's
+  const logoCount = logos.data ? countLogos([...logos.data.logos, ...(logos.data.tenant_logos ?? [])]) : null;
   const profileRows = useMemo(() => (apiKey ? systemProfileRows(profiles.data?.profiles ?? [], apiKey.id) : []), [profiles.data, apiKey]);
 
   return {
     slug,
     apiKey,
     tenantName: nameOf(apiKey?.tenant_id),
+    tenant: tenants.find((t) => t.id === apiKey?.tenant_id),
     loading: query.loading,
     error: query.error,
     notFound: !slug || query.error?.status === 404 || query.error?.status === 422,

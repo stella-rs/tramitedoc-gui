@@ -1,6 +1,7 @@
 'use client';
 
 import { Activity, FlaskConical, Globe, ImageIcon, ShieldCheck, Stamp } from 'lucide-react';
+import Link from 'next/link';
 import type { JSX } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -14,7 +15,7 @@ import { SystemIdentifier } from './system-identifier';
 import { SystemStatTile } from './system-stat-tile';
 
 // Resumen tab: what the system is, how it is protected, and shortcuts to its logos, profiles and tests
-export const SystemOverview = ({ apiKey, tenantName, logoCount, profileRows, onTab, onDomains }: SystemOverviewProps): JSX.Element => {
+export const SystemOverview = ({ apiKey, tenantName, tenantHref, logoCount, profileRows, onTab, onDomains }: SystemOverviewProps): JSX.Element => {
   const scopes = countByScope(profileRows);
 
   return (
@@ -46,7 +47,13 @@ export const SystemOverview = ({ apiKey, tenantName, logoCount, profileRows, onT
           }
         >
           <SystemFact label="Entidad">
-            {tenantName || apiKey.tenant_id || <span className="text-muted-foreground">Ninguna (Zitadel global)</span>}
+            {tenantHref ? (
+              <Link href={tenantHref} className="rounded-sm text-brand underline-offset-2 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50">
+                {tenantName || apiKey.tenant_id}
+              </Link>
+            ) : (
+              tenantName || apiKey.tenant_id || <span className="text-muted-foreground">Ninguna (Zitadel global)</span>
+            )}
           </SystemFact>
           <SystemFact label="Firmante">
             <Badge variant={apiKey.require_signer ? 'default' : 'outline'}>{apiKey.require_signer ? 'Exige usuario de Zitadel' : 'Opcional'}</Badge>
