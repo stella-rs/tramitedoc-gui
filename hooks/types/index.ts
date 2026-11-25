@@ -7,3 +7,9 @@ export interface ActionQueryState<T> {
   loading: boolean;
   reload: () => void;
 }
+
+// Tab of a detail page kept in the URL hash (useHashTab)
+export interface HashTabState<T extends string> {
+  tab: T;
+  setTab: (tab: T) => void;
+}

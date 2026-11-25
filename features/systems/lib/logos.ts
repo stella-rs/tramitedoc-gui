@@ -1,5 +1,5 @@
 import { STAMP_STYLE_LABELS } from '@/features/profiles/lib/stamp-style';
-import type { LogoKindInfo, SystemLogo, SystemLogoKind } from '../types';
+import type { LogoKindInfo, LogoOrigin, ResolvedLogo, SystemLogo, SystemLogoKind } from '../types';
 
 // Same limits as the API (PUT /api/admin/keys/{id}/logos/{kind})
 export const MAX_LOGO_BYTES = 512 * 1024;
@@ -51,3 +51,18 @@ export const countLogos = (logos: Pick<SystemLogo, 'kind'>[]): number => LOGO_KI
 
 // Hint under the summary's logo count
 export const logoCountHint = (count: number | null): string => (count === null ? 'Sin datos de la API' : count >= LOGO_KINDS.length ? 'Todos configurados' : count === 0 ? 'Aún no hay logos' : `Faltan ${LOGO_KINDS.length - count}`);
+
+// Signing order: the system's own logo, else its entity's, else the default
+export const resolveLogo = (kind: SystemLogoKind, own: SystemLogo[], inherited: SystemLogo[]): ResolvedLogo => {
+  const mine = own.find((l) => l.kind === kind);
+  if (mine) return { logo: mine, origin: 'own' };
+  const parent = inherited.find((l) => l.kind === kind);
+  return parent ? { logo: parent, origin: 'inherited' } : { logo: null, origin: 'none' };
+};
+
+// Where a system's stamp logo comes from, for the test results
+export const LOGO_ORIGIN_LABELS: Record<LogoOrigin, string> = {
+  own: 'Logo del sistema',
+  inherited: 'Logo de la entidad',
+  none: 'Logo por defecto',
+};

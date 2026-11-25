@@ -1,77 +1,31 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import type { ActionQueryState } from '@/hooks/types';
-import { bytesToBase64 } from '@/lib/bytes';
-import { pickFile } from '@/lib/pick-pdf';
-import type { PickedFile } from '@/lib/types';
-import { LOGO_KINDS, logoImageKey, logoKindInfo, validateLogoFile } from '../lib/logos';
-import type { ApiKey, LogoCardData, SystemLogoKind, SystemLogoList, UseSystemLogosResult } from '../types';
+import type { ApiKey, SystemLogoKind, SystemLogoList, UseSystemLogosResult } from '../types';
 import { useDeleteLogo } from './use-delete-logo';
 import { useGetLogoImages } from './use-get-logo-images';
+import { useLogoCards } from './use-logo-cards';
 import { useUploadLogo } from './use-upload-logo';
 
-// The Logos tab: one card per kind, PNG pick + client validation + upload, and delete with confirmation
+// The system's Logos tab: its own logos, and its entity's where it has none (signing: system > entity > default)
 export const useSystemLogos = (apiKey: ApiKey, query: ActionQueryState<SystemLogoList | null>): UseSystemLogosResult => {
   const { upload } = useUploadLogo();
   const { remove } = useDeleteLogo();
-  const [busy, setBusy] = useState<SystemLogoKind | null>(null);
-  const [errors, setErrors] = useState<Partial<Record<SystemLogoKind, string>>>({});
-  const [deleting, setDeleting] = useState<SystemLogoKind | null>(null);
-  const logos = useMemo(() => query.data?.logos ?? [], [query.data]);
-  const images = useGetLogoImages(apiKey.id, logos);
-  const { reload } = query;
+  const own = useMemo(() => query.data?.logos ?? [], [query.data]);
+  const inherited = useMemo(() => query.data?.tenant_logos ?? [], [query.data]);
+  const ownImages = useGetLogoImages({ type: 'system', id: apiKey.id }, own);
+  const inheritedImages = useGetLogoImages(apiKey.tenant_id ? { type: 'tenant', id: apiKey.tenant_id } : null, inherited);
+  const keyId = apiKey.id;
 
-  const setError = (kind: SystemLogoKind, error: string | null): void => setErrors((cur) => ({ ...cur, [kind]: error ?? undefined }));
-
-  const pickAndUpload = async (kind: SystemLogoKind, given?: PickedFile): Promise<void> => {
-    setError(kind, null);
-    let picked;
-    try {
-      picked = given ?? (await pickFile(['png'], 'Imagen PNG'));
-    } catch (err) {
-      setError(kind, err instanceof Error ? err.message : 'No se pudo leer el archivo.');
-      return;
-    }
-    if (!picked) return;
-    const problem = validateLogoFile(picked.name, picked.bytes);
-    if (problem) {
-      setError(kind, problem);
-      return;
-    }
-    setBusy(kind);
-    const failure = await upload(apiKey.id, kind, bytesToBase64(picked.bytes));
-    setBusy(null);
-    setError(kind, failure);
-    if (!failure) reload();
-  };
-
-  const confirmDelete = useCallback(async (): Promise<string | null> => {
-    if (!deleting) return null;
-    const failure = await remove(apiKey.id, deleting);
-    reload();
-    return failure;
-  }, [deleting, remove, apiKey.id, reload]);
-
-  const cards: LogoCardData[] = LOGO_KINDS.map((info) => {
-    const logo = logos.find((l) => l.kind === info.kind) ?? null;
-    return { ...info, logo, image: logo ? (images[logoImageKey(logo)] ?? { status: 'loading' }) : null, busy: busy === info.kind, error: errors[info.kind] ?? null };
+  return useLogoCards({
+    query,
+    own,
+    ownImages,
+    inherited,
+    inheritedImages,
+    locked: apiKey.is_active ? null : 'Este sistema está revocado: sus logos no se pueden cambiar.',
+    upload: useCallback((kind: SystemLogoKind, pngBase64: string) => upload(keyId, kind, pngBase64), [upload, keyId]),
+    remove: useCallback((kind: SystemLogoKind) => remove(keyId, kind), [remove, keyId]),
   });
-
-  const outdated = query.error?.status === 404;
-
-  return {
-    cards,
-    loading: query.loading,
-    loaded: !!query.data,
-    outdated,
-    error: outdated ? null : query.error,
-    revoked: !apiKey.is_active,
-    upload: (kind: SystemLogoKind, given?: PickedFile): void => void pickAndUpload(kind, given),
-    reject: (kind: SystemLogoKind, message: string): void => setError(kind, message),
-    askDelete: setDeleting,
-    deleting: deleting ? logoKindInfo(deleting) : null,
-    cancelDelete: (): void => setDeleting(null),
-    confirmDelete,
-  };
 };

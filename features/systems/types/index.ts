@@ -1,8 +1,9 @@
 import type { PickedFile } from '@/lib/types';
 import type { FormEvent, ReactNode } from 'react';
-import type { ActionQueryState } from '@/hooks/types';
+import type { ActionQueryState, HashTabState } from '@/hooks/types';
 import type { ApiFailure } from '@/lib/api/types';
 import type { SigningProfile, StampStyle } from '@/features/profiles/types';
+import type { Tenant } from '@/features/tenants/types';
 
 // ─── tramitedoc-api contract (crates/adapters/api-http): dates in ISO 8601 ───
 
@@ -87,7 +88,10 @@ export interface TestTemplatePdf {
 
 export type TestExpectation = 'signed' | 'rejected';
 
-// Test PDF bundled in the API
+// 'builtin': bundled in the API; 'tenant': a sample PDF uploaded to the system's entity
+export type TestTemplateSource = 'builtin' | 'tenant';
+
+// Test PDF bundled in the API, or (source 'tenant', id = sample uuid) one of the entity's samples
 export interface TestTemplate {
   id: string;
   name: string;
@@ -96,6 +100,11 @@ export interface TestTemplate {
   size_bytes: number;
   // What a correct run produces: a signed PDF, or (negative case) a clear rejection. Absent = 'signed'
   expect?: TestExpectation;
+  // Absent (older API) = 'builtin'
+  source?: TestTemplateSource;
+  // Entity samples only: the guide linked to the sample (profile, or stamp style without profile)
+  profile_id?: string | null;
+  stamp_style?: StampStyle | null;
 }
 
 // Bundled test certificate (issued by the test CA, never trusted in production)
@@ -106,17 +115,37 @@ export interface TestCertificate {
   password_note: string;
 }
 
+// A test certificate (is_test) of the entity, offered by GET /api/admin/test-templates?tenant=
+export interface TenantTestCertificate {
+  id: string;
+  subject: string;
+  not_after: string;
+}
+
 export interface TestTemplateList {
   templates: TestTemplate[];
   certificate: TestCertificate;
+  // Only with ?tenant=: the entity's test certificates (newest first)
+  tenant_certificates?: TenantTestCertificate[];
 }
 
+// POST /api/admin/keys/{id}/test-sign body: exactly one of `template` (bundled) or `sample_id` (entity sample)
 export interface TestSignInput {
-  template: string;
+  template?: string;
+  sample_id?: string;
   // null = no profile ("Sin perfil")
-  profile_id: string | null;
+  profile_id?: string | null;
   // Only read by the API when there is no profile
   stamp_style?: StampStyle;
+  // An is_test certificate of the key's entity; absent = the entity's newest, else the built-in one
+  certificate_id?: string;
+}
+
+// The certificate a test run signed with
+export interface TestSignCertificate {
+  id: string;
+  subject: string;
+  source: 'builtin' | 'tenant';
 }
 
 // One signature as /api/validate reports it
@@ -146,12 +175,17 @@ export interface ValidationReport {
 
 // Result of a test run: 200 even when signing failed (ok: false)
 export interface TestSignResult {
-  template: string;
+  // null when an entity sample (sample_id) was signed
+  template: string | null;
   // Absent (older API) = 'signed'
   expect?: TestExpectation;
   profile_id: string | null;
+  // Set when an entity sample was signed
+  sample_id?: string | null;
   // The style the API stamped with; absent in an older API
   stamp_style?: StampStyle;
+  // Absent in an older API (always the built-in certificate)
+  certificate?: TestSignCertificate;
   ok: boolean;
   error: string | null;
   duration_ms: number;
@@ -177,6 +211,8 @@ export interface SystemLogo {
 
 export interface SystemLogoList {
   logos: SystemLogo[];
+  // Keys only: the logos of the key's entity, used for the kinds the system has none of
+  tenant_logos?: SystemLogo[];
 }
 
 // GET /api/admin/keys/{id}/logos/{kind}
@@ -194,6 +230,20 @@ export interface LogoKindInfo {
   usage: string;
 }
 
+// Whose logos an image is fetched from
+export interface LogoOwner {
+  type: 'system' | 'tenant';
+  id: string;
+}
+
+// Where the logo a stamp uses comes from: the owner's own, inherited (the entity's, for a system), or none (default)
+export type LogoOrigin = 'own' | 'inherited' | 'none';
+
+export interface ResolvedLogo {
+  logo: SystemLogo | null;
+  origin: LogoOrigin;
+}
+
 // An uploaded logo's image as loaded for its card
 export type LogoImageState = { status: 'loading' } | { status: 'ready'; src: string } | { status: 'failed'; error: string };
 
@@ -205,10 +255,15 @@ export interface TestSubject {
 
 export type KeyStatus = 'active' | 'revoked' | 'expired';
 
-// One cell of the test matrix: a bundled template signed with a profile (null = "Sin perfil")
+// One cell of the test matrix: a template (bundled, or an entity sample) signed with a profile (null = "Sin perfil")
 export interface TestCase extends TestSubject {
   template: string;
+  // Absent = 'builtin'
+  source?: TestTemplateSource;
 }
+
+// Certificate picked for a run: a test certificate id of the entity, or the API's built-in one
+export type CertificateChoice = string;
 
 export type RunState =
   | { status: 'running' }
@@ -347,10 +402,31 @@ export interface UseDeleteLogoResult {
 }
 
 export interface LogoCardData extends LogoKindInfo {
+  // The logo shown: the owner's own, or the inherited one
   logo: SystemLogo | null;
+  origin: LogoOrigin;
   image: LogoImageState | null;
   busy: boolean;
   error: string | null;
+}
+
+// A kind whose deletion is being confirmed, and what the stamp falls back to
+export interface LogoDeletion extends LogoKindInfo {
+  fallback: 'inherited' | 'none';
+}
+
+export interface UseLogoCardsOptions {
+  query: ActionQueryState<SystemLogoList | null>;
+  own: SystemLogo[];
+  ownImages: Record<string, LogoImageState>;
+  // Logos used where the owner has none (a system's entity logos); [] for an entity
+  inherited: SystemLogo[];
+  inheritedImages: Record<string, LogoImageState>;
+  // Why the logos can't be changed (e.g. revoked system), or null
+  locked: string | null;
+  // Each resolves with an error message, or null on success
+  upload: (kind: SystemLogoKind, pngBase64: string) => Promise<string | null>;
+  remove: (kind: SystemLogoKind) => Promise<string | null>;
 }
 
 export interface UseSystemLogosResult {
@@ -360,21 +436,19 @@ export interface UseSystemLogosResult {
   // The API has no logo endpoints (404 on the collection)
   outdated: boolean;
   error: ApiFailure | null;
-  revoked: boolean;
+  // Why the logos can't be changed, or null
+  locked: string | null;
   // Opens the picker, or uploads `given` (a dropped PNG)
   upload: (kind: SystemLogoKind, given?: PickedFile) => void;
   // A drop that brought no usable file
   reject: (kind: SystemLogoKind, message: string) => void;
   askDelete: (kind: SystemLogoKind) => void;
-  deleting: LogoKindInfo | null;
+  deleting: LogoDeletion | null;
   cancelDelete: () => void;
   confirmDelete: () => Promise<string | null>;
 }
 
-export interface UseSystemTabResult {
-  tab: SystemTab;
-  setTab: (tab: SystemTab) => void;
-}
+export type UseSystemTabResult = HashTabState<SystemTab>;
 
 export interface SystemProfileRow {
   profile: SystemProfile;
@@ -388,6 +462,8 @@ export interface UseSystemDetailPageResult {
   apiKey: ApiKeyDetail | undefined;
   // Entity name of the key ('' = none)
   tenantName: string;
+  // The key's entity, when known (links to its page)
+  tenant: Tenant | undefined;
   loading: boolean;
   error: ApiFailure | null;
   notFound: boolean;
@@ -421,12 +497,23 @@ export interface TemplateRow {
   summary: RunSummary;
 }
 
+// What a result row needs besides the run: names, and the logos to tell which one the stamp used (null = not loaded)
+export interface ResultRowContext {
+  templateName: string;
+  profile: SystemProfile | undefined;
+  logos: { own: SystemLogo[]; inherited: SystemLogo[] } | null;
+}
+
 export interface ResultRow {
   testCase: TestCase;
   state: RunState;
   templateName: string;
   profileName: string;
   stampLabel: string;
+  // Certificate the API signed with ('' until known)
+  certificateLabel: string;
+  // Where the stamp's logo came from (system, entity or default); '' when unknown
+  logoLabel: string;
   thumb: ResultThumb;
   // The signed PDF can be opened in the preview
   previewable: boolean;
@@ -443,8 +530,18 @@ export interface ProfileChip {
   selected: boolean;
 }
 
+// One option of the certificate select
+export interface CertificateOption {
+  value: CertificateChoice;
+  label: string;
+  disabled?: boolean;
+}
+
 export interface UseSystemTestsResult {
   certificate: TestCertificate | undefined;
+  certificateOptions: CertificateOption[];
+  certificateChoice: CertificateChoice;
+  setCertificateChoice: (value: CertificateChoice) => void;
   templatesLoading: boolean;
   templatesLoaded: boolean;
   // The API has no test endpoints (404): it must be restarted/updated
@@ -529,6 +626,8 @@ export interface OutdatedApiNoticeProps {
 export interface SystemTestsProps {
   apiKey: ApiKey;
   profiles: ActionQueryState<SystemProfileList>;
+  // The system's logos (and its entity's), to tell which logo each result used
+  logos: ActionQueryState<SystemLogoList | null>;
 }
 
 export interface SystemHeaderProps {
@@ -544,6 +643,8 @@ export interface SystemOverviewProps {
   apiKey: ApiKeyDetail;
   // Entity name ('' = none: global Zitadel)
   tenantName: string;
+  // Link to the entity's page, when known
+  tenantHref: string | null;
   logoCount: number | null;
   profileRows: SystemProfileRow[];
   onTab: (tab: SystemTab) => void;
@@ -570,8 +671,25 @@ export interface SystemLogosProps {
   logos: ActionQueryState<SystemLogoList | null>;
 }
 
+export interface LogoCardsPanelProps {
+  logos: UseSystemLogosResult;
+  // Explanation above the cards
+  intro: ReactNode;
+  // Whose logos these are, for the delete confirmation
+  ownerName: string;
+}
+
+export interface CertificateSelectProps {
+  id: string;
+  options: CertificateOption[];
+  value: CertificateChoice;
+  onChange: (value: CertificateChoice) => void;
+  disabled?: boolean;
+}
+
 export interface SystemLogoCardProps {
   card: LogoCardData;
+  inheritedLabel?: string;
   disabled: boolean;
   // Opens the picker, or uploads `given` (a dropped PNG)
   onUpload: (given?: PickedFile) => void;

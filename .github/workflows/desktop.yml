@@ -1,0 +1,93 @@
+# Firma desktop app (Tauri) with the agent bundled, per OS. The agent binaries come from a release of
+# this repo (AGENT_RELEASE): tramitedoc-agent is private, so the default token can't read its releases.
+name: Escritorio
+
+on:
+  push:
+    branches: ['feat/desktop-agent-sidecar']
+    tags: ['desktop-v*']
+  workflow_dispatch:
+    inputs:
+      agent_release:
+        description: Release de este repo con los binarios del agente
+        default: agent-v2.0.0-beta.1
+
+env:
+  AGENT_RELEASE: ${{ inputs.agent_release || 'agent-v2.0.0-beta.1' }}
+  # Tester build without the API: only Sign / Validate / Settings
+  APP__API__URL: ''
+  APP__ZITADEL__ISSUER: ''
+  APP__ZITADEL__CLIENT_ID: ''
+  APP__ZITADEL__PROJECT_ID: ''
+
+jobs:
+  build:
+    name: Firma (${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            os: windows-latest
+            triple: x86_64-pc-windows-msvc
+            asset: tramitedoc-agent.exe
+            dest: tramitedoc-agent-x86_64-pc-windows-msvc.exe
+            # MSI: agent-install.wxs can't find install-agent.bat (relative Source); NSIS installs the agent
+            bundles: nsis
+          - platform: linux_amd64
+            os: ubuntu-22.04
+            triple: x86_64-unknown-linux-gnu
+            asset: tramitedoc-agent-linux-amd64
+            dest: tramitedoc-agent-x86_64-unknown-linux-gnu
+            # AppImage: linuxdeploy fails on the runner; .deb is enough for testers
+            bundles: deb
+          - platform: darwin_arm64
+            os: macos-latest
+            triple: aarch64-apple-darwin
+            asset: tramitedoc-agent-darwin-arm64
+            dest: tramitedoc-agent-aarch64-apple-darwin
+            bundles: dmg
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias de Tauri (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Agente
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p src-tauri/binaries
+          gh release download "$AGENT_RELEASE" -p '${{ matrix.asset }}' -O 'src-tauri/binaries/${{ matrix.dest }}'
+          chmod 755 'src-tauri/binaries/${{ matrix.dest }}'
+
+      - run: pnpm install --frozen-lockfile
+      # tauri.<os>.conf.json is merged automatically
+      - run: pnpm tauri build --bundles ${{ matrix.bundles }}
+
+      - name: Subir instaladores
+        uses: actions/upload-artifact@v4
+        with:
+          name: firma-${{ matrix.platform }}
+          if-no-files-found: error
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/msi/*.msi
+            src-tauri/target/release/bundle/deb/*.deb
+            src-tauri/target/release/bundle/appimage/*.AppImage
+            src-tauri/target/release/bundle/dmg/*.dmg

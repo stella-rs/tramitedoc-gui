@@ -5,13 +5,12 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, type JSX } from 'react';
 import { Button } from '@/components/ui/button';
-import { AgentStatusBadge } from '@/features/agent/components/agent-status-badge';
-import { useAgentWebSocket } from '@/features/agent/hooks/use-agent-websocket';
+import { AgentHeaderStatus } from '@/features/agent/components/agent-header-status';
 import { UserMenu } from '@/features/auth/components/user-menu';
-import { ADMIN_ENABLED } from '@/lib/env';
+import { ADMIN_ENABLED, AGENT_ENABLED } from '@/lib/env';
 import { cn } from '@/lib/utils';
 import { BreadcrumbProvider, useBreadcrumbDetail } from './breadcrumb-context';
-import { breadcrumbTrail } from './nav-items';
+import { BUILD_NAV_ACCESS, breadcrumbTrail } from './nav-items';
 import { Sidebar } from './sidebar';
 import { ThemeToggle } from './theme-toggle';
 import type { AppShellProps } from './types';
@@ -19,7 +18,7 @@ import type { AppShellProps } from './types';
 // Consola › section › sub-page (the detail label comes from useBreadcrumbTitle)
 const BreadcrumbNav = (): JSX.Element => {
   const pathname = usePathname();
-  const trail = breadcrumbTrail(pathname, ADMIN_ENABLED, useBreadcrumbDetail());
+  const trail = breadcrumbTrail(pathname, BUILD_NAV_ACCESS, useBreadcrumbDetail());
   return (
     <nav aria-label="Ruta" className="min-w-0 flex-1">
       <ol className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
@@ -44,9 +43,8 @@ const BreadcrumbNav = (): JSX.Element => {
   );
 };
 
-// Console frame: sidebar (drawer on mobile), header with breadcrumb, agent status, theme and user, scrollable main
+// Console frame: sidebar (drawer on mobile), header with breadcrumb, agent status (desktop), theme and user, scrollable main
 export const AppShell = ({ children }: AppShellProps): JSX.Element => {
-  const { agentInfo } = useAgentWebSocket();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -67,8 +65,12 @@ export const AppShell = ({ children }: AppShellProps): JSX.Element => {
               <Menu size={16} />
             </Button>
             <BreadcrumbNav />
-            <AgentStatusBadge agentInfo={agentInfo} compact />
-            <span aria-hidden="true" className="hidden h-5 w-px bg-border sm:block" />
+            {AGENT_ENABLED && (
+              <>
+                <AgentHeaderStatus />
+                <span aria-hidden="true" className="hidden h-5 w-px bg-border sm:block" />
+              </>
+            )}
             <ThemeToggle />
             {ADMIN_ENABLED && <UserMenu />}
           </header>

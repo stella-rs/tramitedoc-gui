@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RunState, TestSignResult, ValidatedSignature } from '../types';
-import { allSubjects, buildCases, caseKey, caseStampStyle, expectedRejection, failureReason, formatBytes, profilesForSystem, resultPreview, resultThumb, selectedSubjects, signedFilename, summarize, verdict } from './test-runs';
+import { allSubjects, buildCases, caseKey, caseStampStyle, expectedRejection, failureReason, formatBytes, profilesForSystem, resultPreview, resultRow, resultThumb, selectedSubjects, signedFilename, summarize, verdict } from './test-runs';
 
 const sig = (over: Partial<ValidatedSignature> = {}): ValidatedSignature => ({
   field_name: 'Signature1',
@@ -37,10 +37,13 @@ const done = (over: Partial<TestSignResult> = {}, pdf: Uint8Array | null = null)
 
 describe('buildCases / caseKey', () => {
   it('crosses templates and profiles in template order', () => {
-    const cases = buildCases(['a4-1p', 'a4-3p'], [
-      { profileId: null, stampStyle: null },
-      { profileId: 'p1', stampStyle: null },
-    ]);
+    const cases = buildCases(
+      ['a4-1p', 'a4-3p'],
+      [
+        { profileId: null, stampStyle: null },
+        { profileId: 'p1', stampStyle: null },
+      ],
+    );
     expect(cases.map(caseKey)).toEqual(['a4-1p|-', 'a4-1p|p1', 'a4-3p|-', 'a4-3p|p1']);
   });
 
@@ -161,5 +164,22 @@ describe('resultThumb / resultPreview', () => {
 
   it('names the signed file after the template when the API sends none', () => {
     expect(signedFilename({ result: result({ filename: '' }), testCase: { template: 'a4-3p', profileId: null, stampStyle: null } })).toBe('a4-3p-firmado.pdf');
+  });
+});
+
+describe('resultRow', () => {
+  const logo = { kind: 'firma' as const, sha256: 'e', content_type: 'image/png', size_bytes: 1, width: 1, height: 1, updated_at: '' };
+
+  it('names the certificate and the logo source of a run', () => {
+    const state = done({ certificate: { id: 'c', subject: 'CN=PRUEBA', source: 'tenant' }, stamp_style: 'firma' });
+    const row = resultRow({ template: 'a4-1p', profileId: null, stampStyle: 'firma' }, state, { templateName: 'A4', profile: undefined, logos: { own: [], inherited: [logo] } });
+    expect(row.certificateLabel).toBe('CN=PRUEBA');
+    expect(row.logoLabel).toBe('Logo de la entidad');
+    expect(row.profileName).toBe('Sin perfil');
+    expect(row.stampLabel).toBe('Firma digital');
+  });
+
+  it('leaves the logo source empty while the logos are unknown', () => {
+    expect(resultRow({ template: 'a4-1p', profileId: null, stampStyle: 'firma' }, { status: 'running' }, { templateName: 'A4', profile: undefined, logos: null }).logoLabel).toBe('');
   });
 });

@@ -153,6 +153,10 @@ export interface AgentProviderProps {
   children: ReactNode;
 }
 
+export interface AgentGateProps {
+  children: ReactNode;
+}
+
 export interface AgentStatusBadgeProps {
   agentInfo: AgentInfo;
   // On small screens show only the status dot

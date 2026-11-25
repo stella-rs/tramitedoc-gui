@@ -38,15 +38,17 @@ equivalentes al `param` de Firma Perú (`signatureLevel`, `webTsa`,
 
 | Página | Login | Qué hace |
 |---|---|---|
-| Inicio | sí | Salud y versión de la API, estado del agente local, conteos (sistemas, perfiles, firmas recientes) |
+| Inicio | sí | Salud y versión de la API, conteos (sistemas, perfiles, firmas recientes); estado del agente local solo en escritorio |
+| Entidades | sí | Entidades con su Zitadel. Detalle en `/tenant/<slug>/`: resumen y sistemas, logos de la entidad (los heredan sus sistemas), plantillas de prueba generadas por su SGD (cada una con su perfil o tipo de sello), certificados de prueba y pruebas de firma con uno de sus sistemas |
 | Sistemas | sí | API keys: crear (la key en claro se muestra **una sola vez**, con botón copiar), editar nombre / validación de dominios / vencimiento, revocar, dominios permitidos. Detalle en `/system/<slug>/` con pruebas de firma sobre plantillas |
 | Perfiles de firma | sí | Perfiles globales o por sistema; formulario con las mismas reglas que la API; **editor visual de posición** del sello sobre un PDF de muestra; panel de equivalencias con Firma Perú |
 | Auditoría | sí | Registro paginado de firmas con badges de éxito / error y filtros |
-| Firmar / Validar | no | Prueba con el agente local (web y escritorio) |
+| Firmar / Validar | no | Prueba con el agente local (**solo escritorio**: la consola web es solo de administración y redirige estas rutas a `/`) |
 | Ajustes | no | Tema, configuración de la compilación; logos del agente **solo en escritorio** |
 
 En la app de escritorio solo aparecen Firmar / Validar / Ajustes, salvo que se
-compile con `APP__API__URL`.
+compile con `APP__API__URL`. La consola web no incluye el agente (`AGENT_ENABLED` en `lib/env.ts`):
+ni la sección «Agente local», ni su estado en la cabecera, ni la conexión WebSocket.
 
 ### Firmar / Validar en el navegador
 
@@ -133,9 +135,9 @@ docker run -p 8080:80 tramitedoc-gui
 ```
 
 `nginx.conf` sirve `out/`: cada página es `<ruta>/index.html` (`trailingSlash: true`) y las
-rutas desconocidas dan `404.html`. `/system/[slug]` se prerenderiza una sola vez como
-`/system/_/`; nginx sirve esa página (y los `__next.*.txt` que pide el router) para cualquier
-`/system/<slug>/` de 18 `[a-z0-9]`. Otro servidor estático necesita la misma reescritura.
+rutas desconocidas dan `404.html`. `/system/[slug]` y `/tenant/[slug]` se prerenderizan una sola vez como
+`/system/_/` y `/tenant/_/`; nginx sirve esa página (y los `__next.*.txt` que pide el router) para cualquier
+`/system/<slug>/` o `/tenant/<slug>/` de 18 `[a-z0-9]`. Otro servidor estático necesita la misma reescritura.
 
 ## Estructura
 
@@ -164,7 +166,7 @@ Visual Studio Build Tools; Linux, `libwebkit2gtk-4.1-dev libssl-dev librsvg2-dev
 
 Tauri empaqueta el mismo `out/` (`frontendDist`). Su resolución de archivos ya prueba
 `<ruta>/index.html`; `src-tauri/src/system_routes.rs` añade la misma reescritura de
-`/system/<slug>/` que nginx. El login de administración está pensado para la web; en
+`/system/<slug>/` y `/tenant/<slug>/` que nginx. El login de administración está pensado para la web; en
 escritorio no está probado.
 
 ### Binario del agente (Windows)

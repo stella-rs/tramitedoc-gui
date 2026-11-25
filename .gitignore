@@ -22,7 +22,7 @@ pnpm-debug.log*
 .DS_Store
 *.sw?
 
-# Agent sidecar binary, downloaded by scripts/fetch-agent.ps1
+# Agent sidecar binary, downloaded by scripts/fetch-agent.ps1 / fetch-agent.sh
 src-tauri/binaries/
 
 # Rust
@@ -32,3 +32,6 @@ src-tauri/target/
 .env
 .env.*
 !.env.example
+
+# Desktop installers downloaded from CI
+/dist-desktop/

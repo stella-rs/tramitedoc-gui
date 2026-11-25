@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ServerCertificate } from '../types';
-import { EMPTY_FILTERS, countByValidity, filterCertificates, matchesSearch, matchesTenant, ownerHint } from './certificate-filters';
+import { EMPTY_FILTERS, countByValidity, effectiveIsTest, filterCertificates, isTestChange, matchesSearch, matchesTenant, matchesUse, ownerHint } from './certificate-filters';
 
 const now = Date.parse('2026-11-10T00:00:00Z');
 const cert = (over: Partial<ServerCertificate>): ServerCertificate => ({ id: '1', name: 'x', subject: '', issuer: '', serial: '', dni: '', not_before: '2026-01-01T00:00:00Z', not_after: '2027-11-10T00:00:00Z', allowed_subjects: [], is_active: true, created_at: '2026-01-01T00:00:00Z', last_used_at: null, ...over });
@@ -54,5 +54,31 @@ describe('ownerHint', () => {
     expect(ownerHint(cert({ allowed_subjects: ['u1'] }))).toBe('Sin DNI: lo usa el sujeto permitido');
     expect(ownerHint(cert({ allowed_subjects: ['u1', 'u2'] }))).toBe('Sin DNI: lo usan los 2 sujetos permitidos');
     expect(ownerHint(cert({}))).toBe('Sin DNI ni sujetos permitidos: nadie puede usarlo');
+  });
+});
+
+describe('test certificates', () => {
+  const test = cert({ id: 't', tenant_id: 'e1', is_test: true });
+
+  it('filters by use: test only, real only or all', () => {
+    expect(matchesUse(test, 'test')).toBe(true);
+    expect(matchesUse(test, 'real')).toBe(false);
+    expect(matchesUse(ana, 'real')).toBe(true);
+    expect(matchesUse(ana, 'test')).toBe(false);
+    expect(filterCertificates([ana, test], { ...EMPTY_FILTERS, use: 'test' }, now).map((c) => c.id)).toEqual(['t']);
+  });
+
+  it('only marks a certificate as test when it has an entity', () => {
+    expect(effectiveIsTest('e1', true)).toBe(true);
+    expect(effectiveIsTest('', true)).toBe(false);
+    expect(effectiveIsTest('e1', false)).toBe(false);
+  });
+
+  it('sends is_test on edit only when it changes', () => {
+    expect(isTestChange(test, 'e1', true)).toEqual({});
+    expect(isTestChange(test, 'e1', false)).toEqual({ is_test: false });
+    expect(isTestChange(test, '', true)).toEqual({ is_test: false });
+    expect(isTestChange(ana, 'e1', true)).toEqual({ is_test: true });
+    expect(isTestChange(ana, '', false)).toEqual({});
   });
 });

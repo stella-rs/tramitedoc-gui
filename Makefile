@@ -56,7 +56,11 @@ build/desktop: deps
 
 # Per-OS installers (Tauri does not cross-compile; output in src-tauri/target/release/bundle/)
 fetch-agent:
+ifeq ($(OS),Windows_NT)
 	powershell -ExecutionPolicy Bypass -File scripts/fetch-agent.ps1
+else
+	bash scripts/fetch-agent.sh
+endif
 
 build/windows:
 ifeq ($(OS),Windows_NT)
@@ -69,6 +73,7 @@ endif
 
 build/macos:
 ifeq ($(UNAME_S),Darwin)
+	bash scripts/fetch-agent.sh
 	pnpm install
 	pnpm tauri build
 else
@@ -77,6 +82,7 @@ endif
 
 build/linux:
 ifeq ($(UNAME_S),Linux)
+	bash scripts/fetch-agent.sh
 	pnpm install
 	pnpm tauri build
 else

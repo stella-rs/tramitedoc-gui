@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { countLogos, logoCountHint, isPng, LOGO_KINDS, logoImageKey, logoKindInfo, logoSrc, MAX_LOGO_BYTES, pngDimensions, validateLogoFile } from './logos';
+import type { SystemLogo, SystemLogoKind } from '../types';
+import { countLogos, logoCountHint, isPng, LOGO_KINDS, LOGO_ORIGIN_LABELS, logoImageKey, logoKindInfo, logoSrc, MAX_LOGO_BYTES, pngDimensions, resolveLogo, validateLogoFile } from './logos';
 
 // Minimal PNG header: signature + IHDR with the given size, padded to `total` bytes
 const png = (width: number, height: number, total = 33): Uint8Array => {
@@ -74,5 +75,29 @@ describe('logoCountHint', () => {
     expect(logoCountHint(0)).toBe('Aún no hay logos');
     expect(logoCountHint(3)).toBe('Faltan 2');
     expect(logoCountHint(5)).toBe('Todos configurados');
+  });
+});
+
+const meta = (kind: SystemLogoKind, sha256: string): SystemLogo => ({ kind, sha256, content_type: 'image/png', size_bytes: 10, width: 1, height: 1, updated_at: '2026-01-01T00:00:00Z' });
+
+describe('resolveLogo', () => {
+  const own = [meta('firma', 'sys')];
+  const entity = [meta('firma', 'ent'), meta('recibido', 'ent-r')];
+
+  it('prefers the system logo over the entity one', () => {
+    expect(resolveLogo('firma', own, entity)).toEqual({ logo: own[0], origin: 'own' });
+  });
+
+  it('inherits the entity logo when the system has none', () => {
+    expect(resolveLogo('recibido', own, entity)).toEqual({ logo: entity[1], origin: 'inherited' });
+  });
+
+  it('falls back to the default when neither has one', () => {
+    expect(resolveLogo('membrete', own, entity)).toEqual({ logo: null, origin: 'none' });
+    expect(LOGO_ORIGIN_LABELS[resolveLogo('membrete', [], []).origin]).toBe('Logo por defecto');
+  });
+
+  it('counts inherited kinds once with the own ones', () => {
+    expect(countLogos([...own, ...entity])).toBe(2);
   });
 });

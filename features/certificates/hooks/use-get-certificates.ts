@@ -3,6 +3,7 @@
 import { useActionQuery } from '@/hooks/use-action-query';
 import type { ActionQueryState } from '@/hooks/types';
 import { getCertificatesAction } from '../actions/get-certificates';
-import type { ServerCertificateList } from '../types';
+import type { CertificateListFilter, ServerCertificateList } from '../types';
 
-export const useGetCertificates = (): ActionQueryState<ServerCertificateList> => useActionQuery(getCertificatesAction, []);
+// Every certificate, or those of one entity and/or only the test ones
+export const useGetCertificates = (filter: CertificateListFilter = {}): ActionQueryState<ServerCertificateList> => useActionQuery(() => getCertificatesAction(filter), [filter.tenantId, filter.isTest]);

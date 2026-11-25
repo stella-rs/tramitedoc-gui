@@ -8,6 +8,14 @@ export interface NavItem {
   icon: LucideIcon;
   // Needs the API and the admin login
   admin: boolean;
+  // Needs the local agent (desktop builds only)
+  agent: boolean;
+}
+
+// What the build offers, deciding which items show
+export interface NavAccess {
+  admin: boolean;
+  agent: boolean;
 }
 
 export interface NavSection {

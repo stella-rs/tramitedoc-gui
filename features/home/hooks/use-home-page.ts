@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useAgentWebSocket } from '@/features/agent/hooks/use-agent-websocket';
+import { useOptionalAgent } from '@/features/agent/hooks/use-optional-agent';
 import { config } from '@/lib/env';
 import { certificateStats, countActiveKeys, countGlobalProfiles, setupSteps, successRate } from '../lib/home-stats';
 import type { PlatformState, UseHomePageResult } from '../types';
@@ -11,9 +11,10 @@ import { useGetKeySummary } from './use-get-key-summary';
 import { useGetProfileSummary } from './use-get-profile-summary';
 import { useGetRecentAudit } from './use-get-recent-audit';
 
-// Platform status: API health, local agent, systems, certificates, profiles and recent signatures
+// Platform status: API health, local agent (desktop only), systems, certificates, profiles and recent signatures
 export const useHomePage = (): UseHomePageResult => {
-  const { agentInfo } = useAgentWebSocket();
+  // The web console has no agent: only the desktop app bundles it
+  const agentInfo = useOptionalAgent()?.agentInfo ?? null;
   const health = useGetHealth();
   const keys = useGetKeySummary();
   const profiles = useGetProfileSummary();
