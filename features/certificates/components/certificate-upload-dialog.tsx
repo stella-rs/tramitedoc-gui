@@ -9,11 +9,12 @@ import { Checkbox, Field, Input } from '@/components/ui/form';
 import { TenantSelect } from '@/features/tenants/components/tenant-select';
 import { useUploadCertificate } from '../hooks/use-upload-certificate';
 import type { CertificateUploadDialogProps } from '../types';
+import { TestCertificateToggle } from './test-certificate-toggle';
 import { UploadRowItem } from './upload-row-item';
 
 // Uploads one or many .pfx files: the API validates each (validity, trust, revocation) and stores it encrypted
-export const CertificateUploadDialog = ({ open, onOpenChange, onUploaded }: CertificateUploadDialogProps): JSX.Element => {
-  const upload = useUploadCertificate();
+export const CertificateUploadDialog = ({ open, onOpenChange, onUploaded, defaults }: CertificateUploadDialogProps): JSX.Element => {
+  const upload = useUploadCertificate(defaults);
   const { rows, summary, busy, shared } = upload;
   const toSend = summary.pending + summary.failed;
 
@@ -59,6 +60,7 @@ export const CertificateUploadDialog = ({ open, onOpenChange, onUploaded }: Cert
             <Field label="Entidad" htmlFor="cert-tenant" hint="Solo los usuarios del Zitadel de esta entidad podrán usarlos. Se aplica a todos los de esta subida.">
               <TenantSelect id="cert-tenant" value={upload.tenantId} disabled={busy} onChange={upload.setTenantId} />
             </Field>
+            <TestCertificateToggle id="cert-test" tenantId={upload.tenantId} checked={upload.isTest} disabled={busy} onChange={upload.setIsTest} />
             <Field label="Otros usuarios autorizados (opcional)" htmlFor="cert-subjects" hint="ID de usuario de Zitadel (sub), uno por línea. Se aplica a todos los certificados de esta subida; luego se puede cambiar en cada uno.">
               <textarea id="cert-subjects" rows={2} placeholder={'312345678901234567\n312345678901234568'} value={upload.subjects} disabled={busy} onChange={(e): void => upload.setSubjects(e.target.value)} className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring" />
             </Field>

@@ -1,4 +1,5 @@
 import type { ActionQueryState } from '@/hooks/types';
+import type { ApiFailure } from '@/lib/api/types';
 import type { PickedFile } from '@/lib/types';
 import type { Tenant } from '@/features/tenants/types';
 
@@ -17,6 +18,8 @@ export interface ServerCertificate {
   allowed_subjects: string[];
   // 2.x: entity (tenant UUID) whose users may use it; null/absent = global Zitadel
   tenant_id?: string | null;
+  // Only for signing tests of its entity, never real documents; absent in an older API
+  is_test?: boolean;
   is_active: boolean;
   created_at: string;
   last_used_at: string | null;
@@ -37,6 +40,14 @@ export interface UploadCertificateInput {
   allowed_subjects: string[];
   // Entity UUID or slug
   tenant_id?: string;
+  // Test-only certificate; requires tenant_id
+  is_test?: boolean;
+}
+
+// GET /api/admin/certificates filters
+export interface CertificateListFilter {
+  tenantId?: string;
+  isTest?: boolean;
 }
 
 // PATCH /api/admin/certificates/{id} body
@@ -46,6 +57,8 @@ export interface UpdateCertificateInput {
   is_active?: boolean;
   // null = global Zitadel
   tenant_id?: string | null;
+  // Requires an entity
+  is_test?: boolean;
 }
 
 // Raw edit form as the dialog holds it
@@ -55,6 +68,8 @@ export interface EditCertificateForm {
   active: boolean;
   // Entity id ('' = none)
   tenantId: string;
+  // "Solo pruebas"; ignored without an entity
+  isTest: boolean;
 }
 
 // Upload state of one row of the bulk dialog
@@ -110,6 +125,9 @@ export interface UseUploadCertificateResult {
   // Entity applied to every certificate of the batch ('' = none)
   tenantId: string;
   setTenantId: (id: string) => void;
+  // "Solo pruebas" for the whole batch; only with an entity
+  isTest: boolean;
+  setIsTest: (value: boolean) => void;
   // Opens the file picker (several .pfx / .p12 at once)
   pick: () => Promise<void>;
   // Adds files dropped on the dialog or picked/dropped elsewhere
@@ -147,15 +165,25 @@ export interface CertificateValidityProps {
 // Status filter of the list: every validity state or all
 export type CertificateStatusFilter = 'all' | CertificateValidity;
 
+// Use filter: every certificate, only the test ones, or only the ones for real documents
+export type CertificateUseFilter = 'all' | 'test' | 'real';
+
 export interface CertificateFilters {
   // Matches name, subject or DNI (case and accents ignored)
   search: string;
   status: CertificateStatusFilter;
   // 'all', 'none' (global Zitadel) or an entity id
   tenant: string;
+  use: CertificateUseFilter;
 }
 
 export type ValidityCounts = Record<CertificateValidity, number>;
+
+// Values the upload dialog starts with (and returns to when closed)
+export interface UploadDefaults {
+  tenantId?: string;
+  isTest?: boolean;
+}
 
 export interface UseCertificatesPageResult {
   query: ActionQueryState<ServerCertificateList>;
@@ -183,10 +211,55 @@ export interface CertificateUploadDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onUploaded: () => void;
+  // Prefilled entity and "Solo pruebas" (e.g. from an entity's test certificates)
+  defaults?: UploadDefaults;
+}
+
+export interface TestCertificateToggleProps {
+  id: string;
+  tenantId: string;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  disabled?: boolean;
 }
 
 export interface CertificateEditDialogProps {
   certificate: ServerCertificate | null;
   onClose: () => void;
   onSaved: () => void;
+}
+
+// ─── Entity test certificates (Certificados de prueba tab of /tenant/<slug>) ───
+
+export interface UseMarkTestCertificateResult {
+  // Resolves with an error message, or null when saved
+  mark: (id: string, isTest: boolean) => Promise<string | null>;
+}
+
+// A certificate whose test flag is about to change
+export interface TestCertificateMark {
+  certificate: ServerCertificate;
+  isTest: boolean;
+}
+
+export interface UseTestCertificatesPanelResult {
+  // Flagged is_test, latest expiry first
+  tests: ServerCertificate[];
+  // The entity's other certificates, which can be marked as test
+  others: ServerCertificate[];
+  loading: boolean;
+  error: ApiFailure | null;
+  uploading: boolean;
+  setUploading: (open: boolean) => void;
+  marking: TestCertificateMark | null;
+  askMark: (certificate: ServerCertificate, isTest: boolean) => void;
+  cancelMark: () => void;
+  confirmMark: () => Promise<string | null>;
+  reload: () => void;
+}
+
+export interface TestCertificatesPanelProps {
+  tenant: Tenant;
+  // Every certificate of the entity (GET /api/admin/certificates?tenant_id=)
+  query: ActionQueryState<ServerCertificateList | null>;
 }

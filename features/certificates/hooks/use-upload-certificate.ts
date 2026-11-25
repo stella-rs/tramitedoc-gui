@@ -5,18 +5,29 @@ import { bytesToBase64 } from '@/lib/bytes';
 import { pickFiles } from '@/lib/pick-pdf';
 import type { PickedFile } from '@/lib/types';
 import { uploadCertificateAction } from '../actions/upload-certificate';
+import { effectiveIsTest } from '../lib/certificate-filters';
 import { parseSubjects } from '../lib/subjects';
 import { UPLOAD_CONCURRENCY, addFiles, isUploadable, rowPassword, rowProblem, runPool, skippedNotice, summarize } from '../lib/upload-rows';
-import type { SharedPassword, UploadRow, UploadRowPatch, UseUploadCertificateResult } from '../types';
+import type { SharedPassword, UploadDefaults, UploadRow, UploadRowPatch, UseUploadCertificateResult } from '../types';
 
 const DEFAULT_SHARED: SharedPassword = { enabled: true, value: '' };
 
 // Bulk upload of .pfx files: one row per file, sequential-ish uploads (≤ UPLOAD_CONCURRENCY), retry of failed rows
-export const useUploadCertificate = (): UseUploadCertificateResult => {
+export const useUploadCertificate = (defaults: UploadDefaults = {}): UseUploadCertificateResult => {
+  const defaultTenant = defaults.tenantId ?? '';
+  const defaultTest = defaults.isTest ?? false;
   const [rows, setRows] = useState<UploadRow[]>([]);
   const [shared, setSharedState] = useState<SharedPassword>(DEFAULT_SHARED);
   const [subjects, setSubjects] = useState('');
-  const [tenantId, setTenantId] = useState('');
+  const [tenantId, setTenantIdState] = useState(defaultTenant);
+  const [isTest, setIsTestState] = useState(defaultTest);
+  // Defaults that changed (another entity's dialog): start from them
+  const [defaultsFor, setDefaultsFor] = useState(`${defaultTenant}|${defaultTest}`);
+  if (defaultsFor !== `${defaultTenant}|${defaultTest}`) {
+    setDefaultsFor(`${defaultTenant}|${defaultTest}`);
+    setTenantIdState(defaultTenant);
+    setIsTestState(defaultTest);
+  }
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const nextId = useRef(0);
@@ -36,6 +47,13 @@ export const useUploadCertificate = (): UseUploadCertificateResult => {
 
   const pick = useCallback(async (): Promise<void> => add(await pickFiles(['pfx', 'p12'], 'Certificado PKCS#12')), [add]);
 
+  // Without an entity there are no test certificates
+  const setTenantId = useCallback((id: string): void => {
+    setTenantIdState(id);
+    if (!id) setIsTestState(false);
+  }, []);
+  const setIsTest = useCallback((value: boolean): void => setIsTestState(value), []);
+
   const setShared = useCallback((patch: Partial<SharedPassword>): void => setSharedState((s) => ({ ...s, ...patch })), []);
   // Editing a failed row makes it pending again
   const updateRow = useCallback((id: string, patch: UploadRowPatch): void => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch, ...(r.status === 'error' ? { status: 'pending', error: null } : {}) } : r))), []);
@@ -53,7 +71,7 @@ export const useUploadCertificate = (): UseUploadCertificateResult => {
         const problem = rowProblem(row);
         if (problem) return patchRow(row.id, { status: 'error', error: problem });
         patchRow(row.id, { status: 'uploading', error: null });
-        const result = await uploadCertificateAction({ name: row.name.trim(), pfx: bytesToBase64(row.file.bytes), password: rowPassword(row, shared), allowed_subjects: allowed, ...(tenantId ? { tenant_id: tenantId } : {}) });
+        const result = await uploadCertificateAction({ name: row.name.trim(), pfx: bytesToBase64(row.file.bytes), password: rowPassword(row, shared), allowed_subjects: allowed, ...(tenantId ? { tenant_id: tenantId } : {}), ...(effectiveIsTest(tenantId, isTest) ? { is_test: true } : {}) });
         if (gen !== generation.current) return;
         if (result.ok) {
           uploaded++;
@@ -66,7 +84,7 @@ export const useUploadCertificate = (): UseUploadCertificateResult => {
       if (gen === generation.current) setBusy(false);
       return uploaded;
     },
-    [patchRow, shared, subjects, tenantId],
+    [patchRow, shared, subjects, tenantId, isTest],
   );
 
   const uploadAll = useCallback((): Promise<number> => send(rows.filter(isUploadable)), [rows, send]);
@@ -77,11 +95,12 @@ export const useUploadCertificate = (): UseUploadCertificateResult => {
     setRows([]);
     setSharedState(DEFAULT_SHARED);
     setSubjects('');
-    setTenantId('');
+    setTenantIdState(defaultTenant);
+    setIsTestState(defaultTest);
     setNotice(null);
     setBusy(false);
-  }, []);
+  }, [defaultTenant, defaultTest]);
 
   const summary = useMemo(() => summarize(rows), [rows]);
-  return { rows, summary, busy, notice, shared, setShared, subjects, setSubjects, tenantId, setTenantId, pick, add, setNotice, updateRow, removeRow, uploadAll, retryRow, reset };
+  return { rows, summary, busy, notice, shared, setShared, subjects, setSubjects, tenantId, setTenantId, isTest, setIsTest, pick, add, setNotice, updateRow, removeRow, uploadAll, retryRow, reset };
 };

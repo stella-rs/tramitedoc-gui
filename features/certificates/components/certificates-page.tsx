@@ -4,6 +4,7 @@ import { Loader2, Pencil, Plus, RefreshCcw, Trash2 } from 'lucide-react';
 import { useState, type JSX } from 'react';
 import { ApiErrorAlert } from '@/components/layout/api-error-alert';
 import { PageHeader } from '@/components/layout/page-header';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Input, Select } from '@/components/ui/form';
@@ -12,7 +13,7 @@ import { formatDateTime } from '@/lib/format';
 import { ownerHint } from '../lib/certificate-filters';
 import { useCertificatesPage } from '../hooks/use-certificates-page';
 import { useDeleteCertificate } from '../hooks/use-delete-certificate';
-import type { CertificateStatusFilter, ServerCertificate } from '../types';
+import type { CertificateStatusFilter, CertificateUseFilter, ServerCertificate } from '../types';
 import { CertificateEditDialog } from './certificate-edit-dialog';
 import { CertificatesHelp } from './certificates-help';
 import { CertificateUploadDialog } from './certificate-upload-dialog';
@@ -55,6 +56,11 @@ export const CertificatesPage = (): JSX.Element => {
           <option value="expired">Vencidos ({counts.expired})</option>
           <option value="inactive">Desactivados ({counts.inactive})</option>
         </Select>
+        <Select className="h-8 w-auto text-xs" aria-label="Uso" value={filters.use} onChange={(e): void => setFilter({ use: e.target.value as CertificateUseFilter })}>
+          <option value="all">Todos los usos</option>
+          <option value="real">Para documentos reales</option>
+          <option value="test">Solo de prueba</option>
+        </Select>
         {tenants.length > 0 && (
           <Select className="h-8 w-auto text-xs" aria-label="Entidad" value={filters.tenant} onChange={(e): void => setFilter({ tenant: e.target.value })}>
             <option value="all">Todas las entidades</option>
@@ -92,7 +98,14 @@ export const CertificatesPage = (): JSX.Element => {
             rows.map((c) => (
               <Tr key={c.id}>
                 <Td>
-                  <p className="font-semibold">{c.name}</p>
+                  <p className="flex items-center gap-1.5 font-semibold">
+                    {c.name}
+                    {c.is_test && (
+                      <Badge variant="warning" title="Solo para pruebas de firma de su entidad; nunca firma documentos reales">
+                        Prueba
+                      </Badge>
+                    )}
+                  </p>
                   <p className="max-w-80 truncate text-[11px] text-muted-foreground" title={`${c.subject}\nEmisor: ${c.issuer}\nSerie: ${c.serial}`}>
                     {c.subject}
                   </p>
@@ -122,11 +135,7 @@ export const CertificatesPage = (): JSX.Element => {
           )}
         </tbody>
       </Table>
-      {query.data && (
-        <p className="mt-2 text-xs text-muted-foreground">
-          {rows.length === total ? `${total} certificado(s).` : `${rows.length} de ${total} certificado(s).`}
-        </p>
-      )}
+      {query.data && <p className="mt-2 text-xs text-muted-foreground">{rows.length === total ? `${total} certificado(s).` : `${rows.length} de ${total} certificado(s).`}</p>}
 
       <CertificateUploadDialog open={uploading} onOpenChange={setUploading} onUploaded={query.reload} />
       <CertificateEditDialog certificate={editing} onClose={(): void => setEditing(null)} onSaved={query.reload} />
