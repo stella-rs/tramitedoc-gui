@@ -1,27 +1,34 @@
 'use client';
 
-import { useCallback, useState, type FormEvent } from 'react';
+import { useCallback, useMemo, useState, type FormEvent } from 'react';
 import { localInputToIso } from '@/lib/format';
 import type { CreateKeyResult, KeyFormValues, UseKeyCreateFormResult } from '../types';
 import { useCreateKey } from './use-create-key';
 
 const EMPTY: KeyFormValues = { name: '', checkDomains: true, requireSigner: false, expires: '', tenantId: '' };
 
-// New system form: validates the name, builds the payload and keeps the one-time plaintext key
-export const useKeyCreateForm = (onCreated: () => void): UseKeyCreateFormResult => {
+// New key form: validates the name, builds the payload and keeps the one-time plaintext key; `initial` presets the fields
+export const useKeyCreateForm = (onCreated: () => void, initial?: Partial<KeyFormValues>): UseKeyCreateFormResult => {
   const { createKey, busy, error: apiError, clearError } = useCreateKey();
-  const [values, setAll] = useState<KeyFormValues>(EMPTY);
+  const start = useMemo((): KeyFormValues => ({ ...EMPTY, ...initial }), [initial]);
+  const [values, setAll] = useState<KeyFormValues>(start);
+  // Other presets (another entity): start from them
+  const [startFor, setStartFor] = useState(start);
+  if (startFor !== start) {
+    setStartFor(start);
+    setAll(start);
+  }
   const [localError, setLocalError] = useState<string | null>(null);
   const [result, setResult] = useState<CreateKeyResult | null>(null);
 
   const setValues = useCallback((changes: Partial<KeyFormValues>): void => setAll((cur) => ({ ...cur, ...changes })), []);
 
   const reset = useCallback((): void => {
-    setAll(EMPTY);
+    setAll(start);
     setLocalError(null);
     clearError();
     setResult(null);
-  }, [clearError]);
+  }, [clearError, start]);
 
   const submit = async (e: FormEvent): Promise<void> => {
     e.preventDefault();

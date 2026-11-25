@@ -17,16 +17,16 @@ export const KeyEditDialog = ({ apiKey, onClose, onSaved }: KeyEditDialogProps):
       <DialogContent>
         <form onSubmit={submit} className="space-y-4">
           <DialogHeader>
-            <DialogTitle>Editar sistema</DialogTitle>
+            <DialogTitle>Editar credencial</DialogTitle>
             <DialogDescription>La API key en sí no cambia; solo sus datos.</DialogDescription>
           </DialogHeader>
-          <Field label="Nombre del sistema" htmlFor="edit-name">
-            <Input id="edit-name" placeholder="SGD, Numerador…" value={values.name} onChange={(e): void => setValues({ name: e.target.value })} />
+          <Field label="Nombre" htmlFor="edit-name">
+            <Input id="edit-name" placeholder="SGD GORE Ayacucho" value={values.name} onChange={(e): void => setValues({ name: e.target.value })} />
           </Field>
-          <Field label="Entidad" htmlFor="edit-tenant" hint="Cambiarla hace que el sistema acepte solo usuarios del Zitadel de la nueva entidad.">
+          <Field label="Entidad" htmlFor="edit-tenant" hint="Cambiarla hace que la credencial acepte solo usuarios del Zitadel de la nueva entidad.">
             <TenantSelect id="edit-tenant" value={values.tenantId} onChange={(tenantId): void => setValues({ tenantId })} />
           </Field>
-          <Checkbox label="Validar dominios" description="Solo acepta certificados PFX descargados de los dominios permitidos de este sistema." checked={values.checkDomains} onChange={(e): void => setValues({ checkDomains: e.target.checked })} />
+          <Checkbox label="Validar dominios" description="Solo acepta certificados PFX descargados de los dominios permitidos de esta credencial." checked={values.checkDomains} onChange={(e): void => setValues({ checkDomains: e.target.checked })} />
           <Checkbox label="Exige usuario de Zitadel" description="Toda firma debe traer el usuario (X-Signer-Token). Para sistemas que usan Zitadel; los de login propio la dejan desactivada." checked={values.requireSigner} onChange={(e): void => setValues({ requireSigner: e.target.checked })} />
           <Field label="Vence" htmlFor="edit-expires" hint="Vacío = no vence.">
             <div className="flex gap-2">

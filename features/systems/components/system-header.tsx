@@ -11,8 +11,8 @@ import { KeyStatusBadge } from './key-status-badge';
 // Name, status and slug of the system, with its primary actions
 export const SystemHeader = ({ apiKey, loading, onReload, onEdit, onDomains, onRevoke }: SystemHeaderProps): JSX.Element => (
   <header className="space-y-4">
-    <Link href="/system" className="inline-flex items-center gap-1 rounded-sm text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50">
-      <ArrowLeft size={12} /> Sistemas
+    <Link href="/tenant" className="inline-flex items-center gap-1 rounded-sm text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50">
+      <ArrowLeft size={12} /> Entidades
     </Link>
     <div className="flex flex-col gap-4 rounded-2xl border bg-surface p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
       <div className="flex min-w-0 items-start gap-4">

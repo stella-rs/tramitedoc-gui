@@ -16,8 +16,8 @@ export const SystemNotFound = ({ slug }: SystemNotFoundProps): JSX.Element => (
       </p>
     </div>
     <Button asChild variant="outline" className="gap-1.5">
-      <Link href="/system">
-        <ArrowLeft size={14} /> Volver a Sistemas
+      <Link href="/tenant">
+        <ArrowLeft size={14} /> Volver a Entidades
       </Link>
     </Button>
   </div>

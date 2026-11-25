@@ -6,7 +6,7 @@ import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/co
 import type { KeyRawRevealProps } from '../types';
 
 // The plaintext key, shown once right after creating it
-export const KeyRawReveal = ({ result, onDone }: KeyRawRevealProps): JSX.Element => (
+export const KeyRawReveal = ({ result, onDone, instructions }: KeyRawRevealProps): JSX.Element => (
   <>
     <DialogHeader>
       <DialogTitle>API key de «{result.name}»</DialogTitle>
@@ -20,6 +20,7 @@ export const KeyRawReveal = ({ result, onDone }: KeyRawRevealProps): JSX.Element
       <code className="flex-1 break-all rounded-md border bg-muted/50 px-3 py-2 font-mono text-xs select-all">{result.key}</code>
       <CopyButton value={result.key} />
     </div>
+    {instructions}
     <DialogFooter>
       <Button onClick={onDone}>Ya la guardé</Button>
     </DialogFooter>

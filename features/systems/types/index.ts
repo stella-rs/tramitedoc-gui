@@ -368,29 +368,6 @@ export interface UseKeyDomainsResult {
   remove: (domain: string) => Promise<void>;
 }
 
-export interface UseSystemsPageResult {
-  keys: ApiKey[];
-  // Entity name of a key ('' = none or unknown)
-  tenantName: (key: ApiKey) => string;
-  total: number | null;
-  loading: boolean;
-  loaded: boolean;
-  error: ApiFailure | null;
-  reload: () => void;
-  // Some key came without a slug: the API is older than the console
-  outdated: boolean;
-  open: (key: ApiKey) => void;
-  creating: boolean;
-  setCreating: (open: boolean) => void;
-  editing: ApiKey | null;
-  setEditing: (key: ApiKey | null) => void;
-  domainsOf: ApiKey | null;
-  setDomainsOf: (key: ApiKey | null) => void;
-  revoking: ApiKey | null;
-  setRevoking: (key: ApiKey | null) => void;
-  confirmRevoke: () => Promise<string | null>;
-}
-
 export interface UseUploadLogoResult {
   // Resolves with an error message, or null when stored
   upload: (id: string, kind: SystemLogoKind, pngBase64: string) => Promise<string | null>;
@@ -584,11 +561,19 @@ export interface KeyCreateDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated: () => void;
+  // The SGD credential of this entity: fixed entity, "SGD <entidad>" name, signer required, sgd-api instructions
+  sgdOf?: Pick<Tenant, 'id' | 'name'>;
 }
 
 export interface KeyRawRevealProps {
   result: CreateKeyResult;
   onDone: () => void;
+  // Where to paste the key (e.g. the sgd-api variables)
+  instructions?: ReactNode;
+}
+
+export interface SgdKeyInstructionsProps {
+  apiUrl: string;
 }
 
 export interface KeyEditDialogProps {
