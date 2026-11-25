@@ -1,6 +1,7 @@
 'use client';
 
-import { Loader2, Pencil, Plus, RefreshCcw, Trash2 } from 'lucide-react';
+import { ChevronRight, Loader2, Pencil, Plus, RefreshCcw, Trash2 } from 'lucide-react';
+import Link from 'next/link';
 import { useState, type JSX } from 'react';
 import { ApiErrorAlert } from '@/components/layout/api-error-alert';
 import { PageHeader } from '@/components/layout/page-header';
@@ -12,6 +13,7 @@ import { EmptyRow, Table, Td, Th, THead, Tr } from '@/components/ui/table';
 import { formatDateTime } from '@/lib/format';
 import { useDeleteTenant } from '../hooks/use-delete-tenant';
 import { useTenantsPage } from '../hooks/use-tenants-page';
+import { tenantPath } from '../lib/tenant-slug';
 import type { Tenant } from '../types';
 import { TenantDialog } from './tenant-dialog';
 import { TenantsHelp } from './tenants-help';
@@ -67,37 +69,47 @@ export const TenantsPage = (): JSX.Element => {
           ) : rows.length === 0 ? (
             <EmptyRow colSpan={7}>{total ? 'Ninguna entidad coincide con la búsqueda.' : 'Aún no hay entidades: los sistemas usan el Zitadel global.'}</EmptyRow>
           ) : (
-            rows.map((t) => (
-              <Tr key={t.id}>
-                <Td>
-                  <p className="font-semibold">{t.name}</p>
-                  <p className="font-mono text-[11px] text-muted-foreground" title={`ID: ${t.id}`}>
-                    {t.slug}
-                  </p>
-                </Td>
-                <Td className="max-w-64 truncate font-mono text-xs" title={t.issuer}>
-                  {t.issuer}
-                </Td>
-                <Td className="max-w-48 truncate font-mono text-xs" title={t.audiences.join('\n')}>
-                  {t.audiences.join(', ')}
-                </Td>
-                <Td className="font-mono text-xs">{t.dni_claim}</Td>
-                <Td>
-                  <Badge variant={t.is_active ? 'secondary' : 'outline'}>{t.is_active ? 'Activa' : 'Desactivada'}</Badge>
-                </Td>
-                <Td className="text-xs whitespace-nowrap">{formatDateTime(t.updated_at)}</Td>
-                <Td>
-                  <div className="flex justify-end gap-1">
-                    <Button variant="ghost" size="icon" className="size-8" title="Editar" onClick={(): void => setDialog({ open: true, tenant: t })}>
-                      <Pencil size={14} />
-                    </Button>
-                    <Button variant="ghost" size="icon" className="size-8 text-destructive" title="Eliminar" onClick={(): void => setRemoving(t)}>
-                      <Trash2 size={14} />
-                    </Button>
-                  </div>
-                </Td>
-              </Tr>
-            ))
+            rows.map((t) => {
+              const href = tenantPath(t);
+              return (
+                <Tr key={t.id}>
+                  <Td>
+                    {href ? (
+                      <Link href={href} className="group inline-flex items-center gap-1 rounded-sm font-semibold outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50" title="Ver logos, plantillas, certificados y pruebas de la entidad">
+                        {t.name}
+                        <ChevronRight size={14} aria-hidden="true" className="text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
+                      </Link>
+                    ) : (
+                      <p className="font-semibold">{t.name}</p>
+                    )}
+                    <p className="font-mono text-[11px] text-muted-foreground" title={`ID: ${t.id}`}>
+                      {t.slug}
+                    </p>
+                  </Td>
+                  <Td className="max-w-64 truncate font-mono text-xs" title={t.issuer}>
+                    {t.issuer}
+                  </Td>
+                  <Td className="max-w-48 truncate font-mono text-xs" title={t.audiences.join('\n')}>
+                    {t.audiences.join(', ')}
+                  </Td>
+                  <Td className="font-mono text-xs">{t.dni_claim}</Td>
+                  <Td>
+                    <Badge variant={t.is_active ? 'secondary' : 'outline'}>{t.is_active ? 'Activa' : 'Desactivada'}</Badge>
+                  </Td>
+                  <Td className="text-xs whitespace-nowrap">{formatDateTime(t.updated_at)}</Td>
+                  <Td>
+                    <div className="flex justify-end gap-1">
+                      <Button variant="ghost" size="icon" className="size-8" title="Editar" onClick={(): void => setDialog({ open: true, tenant: t })}>
+                        <Pencil size={14} />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="size-8 text-destructive" title="Eliminar" onClick={(): void => setRemoving(t)}>
+                        <Trash2 size={14} />
+                      </Button>
+                    </div>
+                  </Td>
+                </Tr>
+              );
+            })
           )}
         </tbody>
       </Table>

@@ -1,0 +1,16 @@
+import { parseHashTab } from '@/lib/hash-tab';
+import type { TenantTab } from '../types';
+
+// Tabs of /tenant/<slug>, in order, with their Spanish labels
+export const TENANT_TABS: { value: TenantTab; label: string }[] = [
+  { value: 'resumen', label: 'Resumen' },
+  { value: 'logos', label: 'Logos' },
+  { value: 'plantillas', label: 'Plantillas de prueba' },
+  { value: 'certificados', label: 'Certificados de prueba' },
+  { value: 'pruebas', label: 'Pruebas' },
+];
+
+export const DEFAULT_TENANT_TAB: TenantTab = 'resumen';
+
+// The tab in the URL hash (#plantillas); anything else is the summary
+export const parseTenantTab = (hash: string): TenantTab => parseHashTab(hash, TENANT_TABS, DEFAULT_TENANT_TAB);

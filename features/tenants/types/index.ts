@@ -1,6 +1,10 @@
 import type { FormEvent } from 'react';
-import type { ActionQueryState } from '@/hooks/types';
+import type { ActionQueryState, HashTabState } from '@/hooks/types';
 import type { ApiFailure } from '@/lib/api/types';
+import type { PickedFile } from '@/lib/types';
+import type { StampStyle } from '@/features/profiles/types';
+import type { ServerCertificateList } from '@/features/certificates/types';
+import type { ApiKey, CertificateChoice, CertificateOption, PreviewDoc, ResultRow, RunSummary, SystemLogoList, SystemProfile, SystemProfileList, TemplatePdf, TestTemplate } from '@/features/systems/types';
 
 // An entity (GORE, municipality…) with its own Zitadel; its systems and certificates belong to it
 export interface Tenant {
@@ -113,4 +117,247 @@ export interface TenantSelectProps {
 
 export interface TenantsHelpProps {
   className?: string;
+}
+
+// ─── Entity samples (GET/POST /api/admin/tenants/{ref}/samples): PDFs made from the entity's SGD templates ───
+
+export interface TenantSample {
+  id: string;
+  tenant_id: string;
+  name: string;
+  description: string | null;
+  filename: string;
+  pages: number;
+  size_bytes: number;
+  sha256: string;
+  // Linked guide: a signing profile (global or of one of the entity's systems) or a stamp style; both null = none
+  profile_id: string | null;
+  stamp_style: StampStyle | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TenantSampleList {
+  samples: TenantSample[];
+  total: number;
+}
+
+export interface TenantSamplePdf extends TenantSample {
+  pdf_base64: string;
+}
+
+export interface CreateSampleInput {
+  name: string;
+  description?: string;
+  pdf_base64: string;
+  filename?: string;
+  profile_id?: string;
+  stamp_style?: StampStyle;
+}
+
+export interface UpdateSampleInput {
+  name?: string;
+  description?: string;
+  // null clears the link
+  profile_id?: string | null;
+  stamp_style?: StampStyle | null;
+}
+
+// Guide select value: '' (none), 'profile:<id>' or 'style:<stamp style>'
+export type GuideValue = string;
+
+export interface GuideOption {
+  value: GuideValue;
+  label: string;
+}
+
+export interface GuideOptionGroup {
+  label: string;
+  options: GuideOption[];
+}
+
+// Raw sample form as the dialog holds it
+export interface SampleFormValues {
+  name: string;
+  description: string;
+  guide: GuideValue;
+}
+
+// ─── Entity detail page ───
+
+export type TenantTab = 'resumen' | 'logos' | 'plantillas' | 'certificados' | 'pruebas';
+
+export interface UseTenantDetailPageResult {
+  slug: string;
+  tenant: Tenant | undefined;
+  loading: boolean;
+  error: ApiFailure | string | null;
+  notFound: boolean;
+  reloadAll: () => void;
+  tab: TenantTab;
+  setTab: HashTabState<TenantTab>['setTab'];
+  // The entity's systems (API keys), by name
+  systems: ApiKey[];
+  systemsLoading: boolean;
+  profiles: ActionQueryState<SystemProfileList>;
+  samples: ActionQueryState<TenantSampleList | null>;
+  logos: ActionQueryState<SystemLogoList | null>;
+  // Every certificate of the entity; the test ones feed the Certificados de prueba tab
+  certificates: ActionQueryState<ServerCertificateList | null>;
+  // Uploaded logos / known kinds, samples and test certificates; null while unknown
+  logoCount: number | null;
+  sampleCount: number | null;
+  testCertificateCount: number | null;
+  tabCounts: Partial<Record<TenantTab, string>>;
+  editing: boolean;
+  setEditing: (open: boolean) => void;
+}
+
+export interface SampleRow {
+  sample: TenantSample;
+  pdf: TemplatePdf | undefined;
+  guideLabel: string;
+}
+
+export interface UseSampleFormResult {
+  values: SampleFormValues;
+  setValues: (changes: Partial<SampleFormValues>) => void;
+  // Create only: the PDF picked or dropped
+  file: PickedFile | null;
+  pick: () => Promise<void>;
+  setFile: (file: PickedFile) => void;
+  busy: boolean;
+  error: string | null;
+  setError: (message: string | null) => void;
+  submit: (e: FormEvent) => Promise<void>;
+}
+
+export interface UseTenantSamplesResult {
+  rows: SampleRow[];
+  loading: boolean;
+  loaded: boolean;
+  // The API has no sample endpoints (404)
+  outdated: boolean;
+  error: ApiFailure | null;
+  guideGroups: GuideOptionGroup[];
+  creating: boolean;
+  setCreating: (open: boolean) => void;
+  editing: TenantSample | null;
+  setEditing: (sample: TenantSample | null) => void;
+  deleting: TenantSample | null;
+  setDeleting: (sample: TenantSample | null) => void;
+  confirmDelete: () => Promise<string | null>;
+  preview: PreviewDoc | null;
+  openPreview: (row: SampleRow) => void;
+  closePreview: () => void;
+  reload: () => void;
+}
+
+export interface TenantTestRow {
+  template: TestTemplate;
+  guideLabel: string;
+}
+
+export interface UseTenantTestsResult {
+  systemOptions: ApiKey[];
+  systemId: string;
+  setSystemId: (id: string) => void;
+  certificateOptions: CertificateOption[];
+  certificateChoice: CertificateChoice;
+  setCertificateChoice: (value: CertificateChoice) => void;
+  includeBuiltin: boolean;
+  setIncludeBuiltin: (value: boolean) => void;
+  // What "Ejecutar" signs, each with its guide
+  plan: TenantTestRow[];
+  loading: boolean;
+  error: ApiFailure | null;
+  results: ResultRow[];
+  summary: RunSummary;
+  progress: { done: number; total: number } | null;
+  busy: boolean;
+  canRun: boolean;
+  run: () => void;
+  stop: () => void;
+  clearResults: () => void;
+  preview: PreviewDoc | null;
+  previewResult: (row: ResultRow) => void;
+  closePreview: () => void;
+  downloadResult: (row: ResultRow) => void;
+}
+
+export interface UseDeleteSampleResult {
+  remove: (tenantRef: string, sampleId: string) => Promise<string | null>;
+}
+
+export interface UseSampleMutationResult {
+  busy: boolean;
+  error: string | null;
+  clearError: () => void;
+}
+
+export interface UseCreateSampleResult extends UseSampleMutationResult {
+  create: (tenantRef: string, input: CreateSampleInput) => Promise<boolean>;
+}
+
+export interface UseUpdateSampleResult extends UseSampleMutationResult {
+  update: (tenantRef: string, sampleId: string, input: UpdateSampleInput) => Promise<boolean>;
+}
+
+// ─── Entity detail components ───
+
+export interface TenantHeaderProps {
+  tenant: Tenant;
+  loading: boolean;
+  onReload: () => void;
+  onEdit: () => void;
+}
+
+export interface TenantNotFoundProps {
+  slug: string;
+}
+
+export interface TenantOverviewProps {
+  tenant: Tenant;
+  systems: ApiKey[];
+  systemsLoading: boolean;
+  sampleCount: number | null;
+  testCertificateCount: number | null;
+  logoCount: number | null;
+  onTab: (tab: TenantTab) => void;
+}
+
+export interface TenantLogosProps {
+  tenant: Tenant;
+  logos: ActionQueryState<SystemLogoList | null>;
+}
+
+export interface TenantSamplesProps {
+  tenant: Tenant;
+  samples: ActionQueryState<TenantSampleList | null>;
+  profiles: SystemProfile[];
+  systems: ApiKey[];
+}
+
+export interface SampleDialogProps {
+  tenant: Tenant;
+  open: boolean;
+  // null = upload a new sample
+  sample: TenantSample | null;
+  guideGroups: GuideOptionGroup[];
+  onClose: () => void;
+  onSaved: () => void;
+}
+
+export interface GuideSelectProps {
+  id: string;
+  value: GuideValue;
+  groups: GuideOptionGroup[];
+  onChange: (value: GuideValue) => void;
+  disabled?: boolean;
+}
+
+export interface TenantTestsProps {
+  tenant: Tenant;
+  systems: ApiKey[];
+  profiles: SystemProfile[];
 }
