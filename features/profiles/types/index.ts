@@ -46,10 +46,13 @@ export interface ProfileList {
 export type ProfileScope = string | undefined;
 
 // A system (API key) as the profiles module needs it: owner select and names in the table
+// A profile's owner is still a key (key_id); the console names it after its entity ("SGD de <entidad>")
 export interface ProfileOwner {
   id: string;
   name: string;
   is_active: boolean;
+  // Entity of the key; absent = no entity (global Zitadel)
+  tenant_id?: string;
 }
 
 export interface ProfileOwnerList {

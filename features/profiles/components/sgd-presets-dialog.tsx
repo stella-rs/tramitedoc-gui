@@ -9,7 +9,7 @@ import { useCreateSgdProfiles } from '../hooks/use-create-sgd-profiles';
 import { missingPresets, SGD_PRESETS } from '../lib/sgd-presets';
 import type { SgdPresetsDialogProps } from '../types';
 
-// Creates the ready-made SGD profiles (one per document type, V°B° and Recibido) for a system or as globals
+// Creates the ready-made SGD profiles (one per document type, V°B° and Recibido) for an entity's SGD or as globals
 export const SgdPresetsDialog = ({ open, onOpenChange, owners, existing, defaultKeyId, onCreated }: SgdPresetsDialogProps): JSX.Element => {
   const [owner, setOwner] = useState<string>(defaultKeyId ?? '');
   const [unchecked, setUnchecked] = useState<Set<string>>(new Set());
@@ -46,13 +46,13 @@ export const SgdPresetsDialog = ({ open, onOpenChange, owners, existing, default
           <DialogDescription>Un perfil de firma por tipo de documento del SGD, con el sello a la derecha del bloque «Documento firmado digitalmente por» de su plantilla, más Visto bueno y Recibido. Luego se pueden ajustar uno por uno.</DialogDescription>
         </DialogHeader>
 
-        <Field label="Sistema" htmlFor="sgd-owner" hint="Los perfiles globales los puede usar cualquier sistema.">
+        <Field label="Para" htmlFor="sgd-owner" hint="Los perfiles globales los puede usar el SGD de cualquier entidad.">
           <Select id="sgd-owner" value={owner} disabled={run.creating || done} onChange={(e): void => setOwner(e.target.value)}>
-            <option value="">Global (todos los sistemas)</option>
+            <option value="">Global (todas las entidades)</option>
             {owners.map((k) => (
               <option key={k.id} value={k.id}>
                 {k.name}
-                {k.is_active ? '' : ' (revocado)'}
+                {k.is_active ? '' : ' (revocada)'}
               </option>
             ))}
           </Select>
@@ -71,7 +71,7 @@ export const SgdPresetsDialog = ({ open, onOpenChange, owners, existing, default
             ))}
           </ul>
         ) : available.length === 0 ? (
-          <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">Este sistema ya tiene todos los perfiles del SGD.</p>
+          <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">Ya existen todos los perfiles del SGD para esta opción.</p>
         ) : (
           <div className="space-y-3 rounded-lg border p-3">
             {available.map((p) => (

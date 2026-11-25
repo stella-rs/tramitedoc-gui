@@ -34,7 +34,7 @@ export const ProfileEditorDialog = ({ target, owners, onClose, onSaved }: Profil
           <DialogHeader>
             <DialogTitle>{editing ? `Editar perfil «${editing.name}»` : 'Nuevo perfil de firma'}</DialogTitle>
             <DialogDescription>
-              Parámetros que la API aplica cuando un sistema firma con <code>profile_id</code>; lo que venga en la petición tiene prioridad.
+              Parámetros que la API aplica cuando el SGD de una entidad firma con <code>profile_id</code>; lo que venga en la petición tiene prioridad.
             </DialogDescription>
           </DialogHeader>
 

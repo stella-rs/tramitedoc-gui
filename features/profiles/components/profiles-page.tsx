@@ -15,7 +15,7 @@ import { ProfileEditorDialog } from './profile-editor-dialog';
 import { ProfileThumbnail } from './profile-thumbnail';
 import { SgdPresetsDialog } from './sgd-presets-dialog';
 
-// /profile: signing profiles, global or per system
+// /profile: signing profiles, global or per entity SGD (key_id)
 export const ProfilesPage = (): JSX.Element => {
   const page = useProfilesPage();
 
@@ -23,7 +23,7 @@ export const ProfilesPage = (): JSX.Element => {
     <div>
       <PageHeader
         title="Perfiles de firma"
-        description="Parámetros de firma reutilizables (nivel, TSA, motivo, páginas, posición del sello), globales o por sistema: el equivalente al param del agente automatizado de Firma Perú."
+        description="Parámetros de firma reutilizables (nivel, TSA, motivo, páginas, posición del sello), globales o por entidad (el SGD de cada entidad): el equivalente al param del agente automatizado de Firma Perú."
         actions={
           <>
             <Button variant="outline" size="sm" className="gap-1.5" onClick={page.reload} disabled={page.loading}>
@@ -61,7 +61,7 @@ export const ProfilesPage = (): JSX.Element => {
           <tr>
             <Th className="w-20">Vista</Th>
             <Th>Perfil</Th>
-            <Th>Sistema</Th>
+            <Th>Entidad / SGD</Th>
             <Th>Tipo</Th>
             <Th>Nivel</Th>
             <Th>Páginas</Th>
@@ -136,7 +136,7 @@ export const ProfilesPage = (): JSX.Element => {
         title="Eliminar perfil"
         destructive
         confirmLabel="Eliminar"
-        description={<p>Los sistemas que firman con «{page.deleting?.name}» (profile_id) dejarán de poder usarlo.</p>}
+        description={<p>El SGD que firma con «{page.deleting?.name}» (profile_id) dejará de poder usarlo.</p>}
         onConfirm={page.confirmDelete}
       />
     </div>

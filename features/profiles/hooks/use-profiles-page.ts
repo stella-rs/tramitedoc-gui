@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { useGetTestTemplatePdfs } from '@/features/systems/hooks/use-get-test-template-pdfs';
+import { useSgdLabels } from '@/features/tenants/hooks/use-sgd-labels';
 import { pagesSummary, positionSummary } from '../lib/profile-options';
 import { sampleTemplateFor } from '../lib/sgd-presets';
 import { stampBox } from '../lib/stamp-box';
@@ -11,7 +12,7 @@ import { useDeleteProfile } from './use-delete-profile';
 import { useGetProfileOwners } from './use-get-profile-owners';
 import { useGetProfiles } from './use-get-profiles';
 
-// Profiles list: scope filter, rows with their system name and summaries, editor and delete state
+// Profiles list: scope filter, rows with their owner (the entity's SGD) and summaries, editor and delete state
 export const useProfilesPage = (): UseProfilesPageResult => {
   const [scope, setScope] = useState('');
   const owners = useGetProfileOwners();
@@ -21,7 +22,10 @@ export const useProfilesPage = (): UseProfilesPageResult => {
   const [deleting, setDeleting] = useState<SigningProfile | null>(null);
   const [presetsOpen, setPresetsOpen] = useState(false);
 
-  const ownerList = useMemo(() => owners.data?.keys ?? [], [owners.data]);
+  const keys = useMemo(() => owners.data?.keys ?? [], [owners.data]);
+  const labelOf = useSgdLabels(keys);
+  // Owners named after their entity ("SGD de <entidad>"), by that name
+  const ownerList = useMemo(() => keys.map((k) => ({ ...k, name: labelOf(k.id, k.name) })).sort((a, b) => a.name.localeCompare(b.name)), [keys, labelOf]);
   // Each template the listed profiles were made for, fetched once for the thumbnails
   const templateIds = useMemo(() => [...new Set((profiles.data?.profiles ?? []).map((p) => sampleTemplateFor(p.name)).filter((t): t is string => !!t))].sort(), [profiles.data]);
   const pdfs = useGetTestTemplatePdfs(useMemo(() => templateIds.map((id) => ({ id })), [templateIds]));
@@ -61,7 +65,7 @@ export const useProfilesPage = (): UseProfilesPageResult => {
     error: profiles.error ?? owners.error,
     reload,
     editor,
-    // A new profile starts on the system being shown
+    // A new profile starts on the owner being shown
     openCreate: (): void => setEditor({ keyId: scope && scope !== 'global' ? scope : null }),
     openEdit: (profile: SigningProfile): void => setEditor({ profile }),
     closeEditor: (): void => setEditor(null),

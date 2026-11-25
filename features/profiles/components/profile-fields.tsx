@@ -14,7 +14,7 @@ export const ProfileFields = ({ value, onChange, errors, owners }: ProfileFields
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field label="Sistema" htmlFor="pf-key" hint="Global = disponible para todos los sistemas.">
+        <Field label="Entidad (SGD)" htmlFor="pf-key" hint="Global = disponible para el SGD de todas las entidades.">
           <Select id="pf-key" value={value.key_id ?? ''} onChange={(e): void => onChange({ key_id: e.target.value || null })}>
             <option value="">Global</option>
             {owners.map((k) => (
@@ -30,7 +30,7 @@ export const ProfileFields = ({ value, onChange, errors, owners }: ProfileFields
         </Field>
       </div>
 
-      <Field label="Tipo de sello" htmlFor="pf-style" hint={`${STAMP_STYLE_HINTS[value.stamp_style]} Usa el logo de ese tipo configurado en el sistema.`}>
+      <Field label="Tipo de sello" htmlFor="pf-style" hint={`${STAMP_STYLE_HINTS[value.stamp_style]} Usa el logo de ese tipo configurado en la entidad.`}>
         <Select id="pf-style" value={value.stamp_style} onChange={(e): void => onChange({ stamp_style: e.target.value as StampStyle, visto_bueno: e.target.value === 'visto_bueno' })}>
           {STAMP_STYLES.map((s) => (
             <option key={s} value={s}>
