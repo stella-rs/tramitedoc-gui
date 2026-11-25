@@ -258,6 +258,12 @@ export interface UseTestCertificatesPanelResult {
   reload: () => void;
 }
 
+export interface TenantCertificatesPanelProps {
+  tenant: Tenant;
+  // Every certificate of the entity; only the real ones (not is_test) are listed
+  query: ActionQueryState<ServerCertificateList | null>;
+}
+
 export interface TestCertificatesPanelProps {
   tenant: Tenant;
   // Every certificate of the entity (GET /api/admin/certificates?tenant_id=)

@@ -40,6 +40,12 @@ export const ownerHint = (c: ServerCertificate): string => {
   return n ? `Sin DNI: lo usa${n === 1 ? '' : 'n'} ${others}` : 'Sin DNI ni sujetos permitidos: nadie puede usarlo';
 };
 
+// Certificates for real documents (not test-only), soonest expiry first
+export const realCertificates = (certs: ServerCertificate[]): ServerCertificate[] => certs.filter((c) => !c.is_test).sort((a, b) => Date.parse(a.not_after) - Date.parse(b.not_after) || a.name.localeCompare(b.name));
+
+// The entity filter a /certificate/?tenant=<id> link asks for ('all' without one)
+export const tenantFilterFromSearch = (search: string): string => new URLSearchParams(search).get('tenant')?.trim() || 'all';
+
 // "Solo pruebas" only counts with an entity (the API requires tenant_id for is_test)
 export const effectiveIsTest = (tenantId: string, isTest: boolean): boolean => !!tenantId && isTest;
 

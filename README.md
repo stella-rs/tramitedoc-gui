@@ -8,10 +8,10 @@ de desarrollo / OTIC) y, como destino **opcional**, la app de escritorio
 
 Un solo código Next.js 16 (App Router, **export estático**) + React 19 + TypeScript + Tailwind 4 + Radix, con pnpm, dos destinos:
 
-| Destino | Comando | Resultado |
-|---|---|---|
-| Web (principal) | `pnpm build` / `make build/web` | `out/` estático (una carpeta por página), servido por nginx (`nginx.conf`) |
-| Escritorio | `pnpm tauri build` / `make build/desktop` | Instalador Tauri con el mismo `out/` (ver [Escritorio](#escritorio-tauri)) |
+| Destino         | Comando                                   | Resultado                                                                  |
+| --------------- | ----------------------------------------- | -------------------------------------------------------------------------- |
+| Web (principal) | `pnpm build` / `make build/web`           | `out/` estático (una carpeta por página), servido por nginx (`nginx.conf`) |
+| Escritorio      | `pnpm tauri build` / `make build/desktop` | Instalador Tauri con el mismo `out/` (ver [Escritorio](#escritorio-tauri)) |
 
 ## La plataforma
 
@@ -36,14 +36,14 @@ equivalentes al `param` de Firma Perú (`signatureLevel`, `webTsa`,
 
 ## Páginas
 
-| Página | Login | Qué hace |
-|---|---|---|
-| Inicio | sí | Salud y versión de la API, conteos (credenciales SGD, certificados, perfiles, firmas recientes) y estado del agente local |
-| Entidades | sí | Entidades con su Zitadel. Detalle en `/tenant/<slug>/`: resumen, **SGD** (su credencial/API key: crear —la key en claro se muestra **una sola vez**, con las variables `APP__TRAMITEDOC__API_KEY` / `APP__TRAMITEDOC__API_URL` del sgd-api—, editar, dominios, revocar, rotar), logos (el único lugar para los logos del sello), plantillas de prueba generadas por su SGD (cada una con su perfil o tipo de sello), certificados de prueba y pruebas de firma |
-| Perfiles de firma | sí | Perfiles globales o por entidad («SGD de <entidad>»; en la API siguen siendo por `key_id`); formulario con las mismas reglas que la API; **editor visual de posición** del sello sobre un PDF de muestra; panel de equivalencias con Firma Perú |
-| Auditoría | sí | Registro paginado de firmas (por entidad / SGD) con badges de éxito / error y filtros |
-| Firmar / Validar | no (las opciones de servidor sí) | Sección «Firma», en web y escritorio. **Firmar**: con *Mi certificado (agente)* —DNIe, token o almacén del equipo vía el agente local— o con *Certificado de prueba (servidor)* (`POST /api/admin/test-sign-pdf`, solo para ver la posición del sello; «Firma de prueba: no tiene validez»). Logo PNG solo para esa firma (no se guarda) o el por defecto; posición con un perfil de firma (guía) o haciendo clic en el PDF, y páginas (primera, última, todas, lista). **Validar**: con el agente o en el servidor (`POST /api/admin/validate-pdf`); sin agente conectado y con sesión, usa el servidor |
-| Ajustes | no | Tema, configuración de la compilación; logos del agente **solo en escritorio** |
+| Página            | Login                            | Qué hace                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ----------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Inicio            | sí                               | Salud y versión de la API, conteos (credenciales SGD, certificados, perfiles, firmas recientes) y estado del agente local                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Entidades         | sí                               | Entidades con su Zitadel. Detalle en `/tenant/<slug>/`: resumen, **SGD** (su credencial/API key: crear —la key en claro se muestra **una sola vez**, con las variables `APP__TRAMITEDOC__API_KEY` / `APP__TRAMITEDOC__API_URL` del sgd-api—, editar, dominios, revocar, rotar; estado de sincronización que reporta el SGD: «Sincronizado» < 26 h, versión, URL, IP y sus comprobaciones), **Certificados** (los reales de la entidad, solo consulta: los administra su SGD), logos (el único lugar para los logos del sello), plantillas de prueba generadas por su SGD (cada una con su perfil o tipo de sello), certificados de prueba y pruebas de firma |
+| Perfiles de firma | sí                               | Perfiles globales o por entidad («SGD de <entidad>»; en la API siguen siendo por `key_id`); formulario con las mismas reglas que la API; **editor visual de posición** del sello sobre un PDF de muestra; panel de equivalencias con Firma Perú                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Auditoría         | sí                               | Registro paginado de firmas (por entidad / SGD) con badges de éxito / error y filtros                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Firmar / Validar  | no (las opciones de servidor sí) | Sección «Firma», en web y escritorio. **Firmar**: con _Mi certificado (agente)_ —DNIe, token o almacén del equipo vía el agente local— o con _Certificado de prueba (servidor)_ (`POST /api/admin/test-sign-pdf`, solo para ver la posición del sello; «Firma de prueba: no tiene validez»). Logo PNG solo para esa firma (no se guarda) o el por defecto; posición con un perfil de firma (guía) o haciendo clic en el PDF, y páginas (primera, última, todas, lista). **Validar**: con el agente o en el servidor (`POST /api/admin/validate-pdf`); sin agente conectado y con sesión, usa el servidor                                                     |
+| Ajustes           | no                               | Tema, configuración de la compilación; logos del agente **solo en escritorio**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 En la app de escritorio solo aparecen Firmar / Validar / Ajustes, salvo que se
 compile con `APP__API__URL`. Web y escritorio incluyen el agente (`AGENT_ENABLED` en `lib/env.ts`):
@@ -74,12 +74,12 @@ compilar **solo** estas cuatro (lista blanca: la API comparte el prefijo `APP__`
 **no son secretos** (terminan en el JavaScript público). Si es escritorio o web lo decide
 la compilación: la CLI de Tauri define `TAURI_ENV_PLATFORM` y queda `APP__TARGET=desktop`.
 
-| Variable | Ejemplo | Uso |
-|---|---|---|
-| `APP__API__URL` | `http://localhost:8010` | Base de tramitedoc-api. En escritorio, activa las páginas de administración |
-| `APP__ZITADEL__ISSUER` | `https://zitadel.example.gob.pe` | Instancia de Zitadel (issuer OIDC) |
-| `APP__ZITADEL__CLIENT_ID` | `2847…@tramitedoc` | Client ID de la app de la consola |
-| `APP__ZITADEL__PROJECT_ID` | `2847…` | Proyecto con el rol `admin` |
+| Variable                   | Ejemplo                          | Uso                                                                         |
+| -------------------------- | -------------------------------- | --------------------------------------------------------------------------- |
+| `APP__API__URL`            | `http://localhost:8010`          | Base de tramitedoc-api. En escritorio, activa las páginas de administración |
+| `APP__ZITADEL__ISSUER`     | `https://zitadel.example.gob.pe` | Instancia de Zitadel (issuer OIDC)                                          |
+| `APP__ZITADEL__CLIENT_ID`  | `2847…@tramitedoc`               | Client ID de la app de la consola                                           |
+| `APP__ZITADEL__PROJECT_ID` | `2847…`                          | Proyecto con el rol `admin`                                                 |
 
 Scopes que pide la consola: `openid profile email
 urn:zitadel:iam:org:project:id:<proyecto>:aud urn:zitadel:iam:org:projects:roles`.
@@ -121,15 +121,15 @@ make dev/web                 # http://localhost:1420
 make check                   # eslint + tsc + vitest + build web
 ```
 
-| Make | pnpm | |
-|---|---|---|
-| `make dev/web` | `pnpm dev` | Consola web en desarrollo (`next dev`, puerto 1420) |
-| `make build/web` | `pnpm build` | Export estático en `out/` |
-| `make lint` | `pnpm lint` | ESLint (`eslint-config-next`) |
-| `make test` | `pnpm test` | Tests (vitest, `*.test.ts` junto a cada módulo) |
-| `make typecheck` | `pnpm typecheck` | `tsc --noEmit` |
-| `make dev/desktop` | `pnpm tauri dev` | App de escritorio en desarrollo |
-| `make build/desktop` | `pnpm tauri build` | App de escritorio para el SO actual |
+| Make                 | pnpm               |                                                     |
+| -------------------- | ------------------ | --------------------------------------------------- |
+| `make dev/web`       | `pnpm dev`         | Consola web en desarrollo (`next dev`, puerto 1420) |
+| `make build/web`     | `pnpm build`       | Export estático en `out/`                           |
+| `make lint`          | `pnpm lint`        | ESLint (`eslint-config-next`)                       |
+| `make test`          | `pnpm test`        | Tests (vitest, `*.test.ts` junto a cada módulo)     |
+| `make typecheck`     | `pnpm typecheck`   | `tsc --noEmit`                                      |
+| `make dev/desktop`   | `pnpm tauri dev`   | App de escritorio en desarrollo                     |
+| `make build/desktop` | `pnpm tauri build` | App de escritorio para el SO actual                 |
 
 ### Despliegue (Docker + nginx)
 
@@ -146,7 +146,7 @@ rutas desconocidas dan `404.html`. `/system/` (la antigua lista de sistemas) red
 
 ## Estructura
 
-Arquitectura por *features* (reglas en [`ARCHITECTURE.md`](ARCHITECTURE.md)); sin carpeta `src/`:
+Arquitectura por _features_ (reglas en [`ARCHITECTURE.md`](ARCHITECTURE.md)); sin carpeta `src/`:
 
 ```
 app/                 rutas (App Router): layout raíz, (console)/ con el shell, (console)/(admin)/ con login, /callback
@@ -160,11 +160,11 @@ src-tauri/           app de escritorio (Rust)
 
 ## Escritorio (Tauri)
 
-| SO | Comando | Notas |
-|---|---|---|
+| SO      | Comando              | Notas                                                                                  |
+| ------- | -------------------- | -------------------------------------------------------------------------------------- |
 | Windows | `make build/windows` | Incluye el agente como sidecar y lo instala (hooks NSIS / MSI en `src-tauri/windows/`) |
-| macOS | `make build/macos` | Solo la app; el agente se instala aparte |
-| Linux | `make build/linux` | Solo la app; el agente se instala aparte |
+| macOS   | `make build/macos`   | Solo la app; el agente se instala aparte                                               |
+| Linux   | `make build/linux`   | Solo la app; el agente se instala aparte                                               |
 
 Tauri no compila en cruz: cada `make build/<so>` se ejecuta en ese SO. Windows necesita WebView2 y
 Visual Studio Build Tools; Linux, `libwebkit2gtk-4.1-dev libssl-dev librsvg2-dev patchelf build-essential`.
@@ -179,12 +179,12 @@ escritorio no está probado.
 `make build/windows` ejecuta `scripts/fetch-agent.ps1`, que deja el binario en
 `src-tauri/binaries/tramitedoc-agent-x86_64-pc-windows-msvc.exe` (ignorado por git):
 
-| Variable | Efecto |
-|---|---|
-| _(ninguna)_ | Descarga la última versión publicada (`latest.json` en R2) |
-| `AGENT_VERSION=1.1.8` | Fija una versión concreta del agente |
-| `AGENT_BIN=ruta\tramitedoc-agent.exe` | Usa un build local en vez de descargar |
-| `AGENT_RELEASES_URL=https://…` | Cambia el origen de descarga |
+| Variable                              | Efecto                                                     |
+| ------------------------------------- | ---------------------------------------------------------- |
+| _(ninguna)_                           | Descarga la última versión publicada (`latest.json` en R2) |
+| `AGENT_VERSION=1.1.8`                 | Fija una versión concreta del agente                       |
+| `AGENT_BIN=ruta\tramitedoc-agent.exe` | Usa un build local en vez de descargar                     |
+| `AGENT_RELEASES_URL=https://…`        | Cambia el origen de descarga                               |
 
 ### Assets
 

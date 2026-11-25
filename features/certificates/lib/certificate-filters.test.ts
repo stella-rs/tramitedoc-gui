@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ServerCertificate } from '../types';
-import { EMPTY_FILTERS, countByValidity, effectiveIsTest, filterCertificates, isTestChange, matchesSearch, matchesTenant, matchesUse, ownerHint } from './certificate-filters';
+import { EMPTY_FILTERS, countByValidity, effectiveIsTest, realCertificates, tenantFilterFromSearch, filterCertificates, isTestChange, matchesSearch, matchesTenant, matchesUse, ownerHint } from './certificate-filters';
 
 const now = Date.parse('2026-11-10T00:00:00Z');
 const cert = (over: Partial<ServerCertificate>): ServerCertificate => ({ id: '1', name: 'x', subject: '', issuer: '', serial: '', dni: '', not_before: '2026-01-01T00:00:00Z', not_after: '2027-11-10T00:00:00Z', allowed_subjects: [], is_active: true, created_at: '2026-01-01T00:00:00Z', last_used_at: null, ...over });
@@ -80,5 +80,18 @@ describe('test certificates', () => {
     expect(isTestChange(test, '', true)).toEqual({ is_test: false });
     expect(isTestChange(ana, 'e1', true)).toEqual({ is_test: true });
     expect(isTestChange(ana, '', false)).toEqual({});
+  });
+});
+
+describe('entity certificates', () => {
+  it('lists only the real ones, soonest expiry first', () => {
+    const test = cert({ id: 't', is_test: true, not_after: '2026-11-11T00:00:00Z' });
+    expect(realCertificates([ana, test, juan]).map((c) => c.id)).toEqual(['j', 'a']);
+  });
+
+  it('reads the entity filter from ?tenant=', () => {
+    expect(tenantFilterFromSearch('?tenant=uuid-1')).toBe('uuid-1');
+    expect(tenantFilterFromSearch('')).toBe('all');
+    expect(tenantFilterFromSearch('?tenant=')).toBe('all');
   });
 });
