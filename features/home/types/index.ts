@@ -63,7 +63,8 @@ export interface SetupStep {
 
 export interface UseHomePageResult {
   apiUrl: string;
-  agentInfo: AgentInfo;
+  // null on the web console (no local agent)
+  agentInfo: AgentInfo | null;
   health: ActionQueryState<Health>;
   keys: ActionQueryState<HomeKeyList>;
   profiles: ActionQueryState<HomeProfileList>;
@@ -111,4 +112,3 @@ export interface RecentActivityProps {
 export interface SetupChecklistProps {
   steps: SetupStep[];
 }
-

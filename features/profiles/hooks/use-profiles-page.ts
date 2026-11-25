@@ -24,7 +24,7 @@ export const useProfilesPage = (): UseProfilesPageResult => {
   const ownerList = useMemo(() => owners.data?.keys ?? [], [owners.data]);
   // Each template the listed profiles were made for, fetched once for the thumbnails
   const templateIds = useMemo(() => [...new Set((profiles.data?.profiles ?? []).map((p) => sampleTemplateFor(p.name)).filter((t): t is string => !!t))].sort(), [profiles.data]);
-  const pdfs = useGetTestTemplatePdfs(templateIds);
+  const pdfs = useGetTestTemplatePdfs(useMemo(() => templateIds.map((id) => ({ id })), [templateIds]));
   const rows = useMemo((): ProfileRow[] => {
     const names = new Map(ownerList.map((k) => [k.id, k.name]));
     const thumbFor = (profile: SigningProfile): ProfileRow['thumb'] => {

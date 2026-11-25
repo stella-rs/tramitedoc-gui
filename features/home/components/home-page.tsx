@@ -27,7 +27,8 @@ const PLATFORM: Record<PlatformState, { label: string; pill: string; dot: string
 export const HomePage = (): JSX.Element => {
   const h = useHomePage();
   const platform = PLATFORM[h.platform];
-  const agentConnected = h.agentInfo.status === 'connected';
+  const agent = h.agentInfo;
+  const agentConnected = agent?.status === 'connected';
   const setupPending = h.steps.some((s) => !s.done);
 
   return (
@@ -97,21 +98,8 @@ export const HomePage = (): JSX.Element => {
               Servicios
             </h2>
             <div className="divide-y">
-              <ServiceRow
-                icon={ApiIcon}
-                name="API de firma"
-                state={h.health.loading ? 'checking' : h.health.data ? 'ok' : 'error'}
-                label={h.health.loading ? 'Comprobando' : h.health.data ? 'En línea' : 'Sin conexión'}
-                detail={h.health.data ? <code className="font-mono">{`v${h.health.data.version} · ${h.apiUrl}`}</code> : (h.health.error?.message ?? h.apiUrl)}
-              />
-              <ServiceRow
-                icon={AgentIcon}
-                name="Agente local"
-                to="/sign/"
-                state={agentConnected ? 'ok' : h.agentInfo.status === 'connecting' ? 'checking' : 'off'}
-                label={agentConnected ? 'Conectado' : h.agentInfo.status === 'connecting' ? 'Conectando' : 'Apagado'}
-                detail={agentConnected ? `v${h.agentInfo.version ?? '—'} · ${h.agentInfo.platform ?? '—'}` : 'Opcional: solo para firmar o validar en este equipo'}
-              />
+              <ServiceRow icon={ApiIcon} name="API de firma" state={h.health.loading ? 'checking' : h.health.data ? 'ok' : 'error'} label={h.health.loading ? 'Comprobando' : h.health.data ? 'En línea' : 'Sin conexión'} detail={h.health.data ? <code className="font-mono">{`v${h.health.data.version} · ${h.apiUrl}`}</code> : (h.health.error?.message ?? h.apiUrl)} />
+              {agent && <ServiceRow icon={AgentIcon} name="Agente local" to="/sign/" state={agentConnected ? 'ok' : agent.status === 'connecting' ? 'checking' : 'off'} label={agentConnected ? 'Conectado' : agent.status === 'connecting' ? 'Conectando' : 'Apagado'} detail={agentConnected ? `v${agent.version ?? '—'} · ${agent.platform ?? '—'}` : 'Opcional: solo para firmar o validar en este equipo'} />}
             </div>
           </section>
 
@@ -119,11 +107,7 @@ export const HomePage = (): JSX.Element => {
         </div>
       </div>
 
-      {!setupPending && (
-        <p className="text-center text-xs text-muted-foreground">
-          Puesta en marcha completa: sistemas, certificados, perfiles y firmas en funcionamiento.
-        </p>
-      )}
+      {!setupPending && <p className="text-center text-xs text-muted-foreground">Puesta en marcha completa: sistemas, certificados, perfiles y firmas en funcionamiento.</p>}
     </div>
   );
 };

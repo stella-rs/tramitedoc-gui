@@ -6,7 +6,7 @@ import { useSignPage } from '../hooks/use-sign-page';
 import { SIGNER_MODES } from '../lib/signer-options';
 import { SignerView } from './signer-view';
 
-// Signing test with the local agent (web and desktop)
+// Signing test with the local agent (desktop app only)
 export const SignPage = (): JSX.Element => {
   const { mode, setMode } = useSignPage();
 
