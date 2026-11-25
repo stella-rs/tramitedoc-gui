@@ -19,3 +19,6 @@ export const ADMIN_ENABLED: boolean = !IS_TAURI || config.apiUrl !== '';
 
 // Every OIDC value needed for login is present
 export const AUTH_CONFIGURED: boolean = config.apiUrl !== '' && config.zitadelIssuer !== '' && config.zitadelClientId !== '' && config.zitadelProjectId !== '';
+
+// The local agent (sign/validate pages, its WebSocket and status) ships only with the desktop app; the web console is admin-only
+export const AGENT_ENABLED: boolean = IS_TAURI;

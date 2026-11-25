@@ -8,7 +8,7 @@ use system_routes::{NoAssets, SystemRoutes};
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let mut context = tauri::generate_context!();
-    // /system/<slug>/ → the prerendered /system/_/ page (same rewrite as nginx.conf)
+    // /system/<slug>/ and /tenant/<slug>/ → the prerendered /system/_/ and /tenant/_/ pages (same rewrite as nginx.conf)
     let embedded = context.set_assets(Box::new(NoAssets));
     context.set_assets(Box::new(SystemRoutes(embedded)));
 
