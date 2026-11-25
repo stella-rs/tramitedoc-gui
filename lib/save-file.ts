@@ -10,9 +10,9 @@ const saveWithTauri = async (bytes: Uint8Array, filename: string, extension: str
   return path;
 };
 
-// Saves bytes as a file: native dialog on desktop (returns the path) or a browser download
-export const saveFile = async (bytes: Uint8Array, filename: string, extension = 'pdf'): Promise<string | null> => {
+// Saves bytes as a file: native dialog on desktop (returns the path) or a browser download (`mime` for non-PDF files)
+export const saveFile = async (bytes: Uint8Array, filename: string, extension = 'pdf', mime?: string): Promise<string | null> => {
   if (IS_TAURI) return saveWithTauri(bytes, filename, extension);
-  downloadBytes(bytes, filename);
+  downloadBytes(bytes, filename, mime);
   return filename;
 };
