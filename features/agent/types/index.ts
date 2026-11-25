@@ -55,6 +55,12 @@ export interface SignRequest {
   page_mode?: 'all' | 'first' | 'last' | 'list';
   pages?: number[];
   logo_url?: string;
+  // A PNG the agent already has on disk (staged with open_base64_doc): works with installed agents
+  logo_path?: string;
+  // The same PNG inline: newer agents (2.x) read it instead of logo_path
+  logo_base64?: string;
+  // firma, visto_bueno, solo_logo or recibido; empty = follows visto_bueno
+  stamp_style?: string;
   // Requesting client; the agent puts it in the PAdES 'Ubicación' field (FirmaONPE format) for traceability
   client_name?: string;
   client_version?: string;

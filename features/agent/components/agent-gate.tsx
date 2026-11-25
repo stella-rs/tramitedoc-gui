@@ -6,7 +6,7 @@ import { useEffect, type JSX } from 'react';
 import { AGENT_ENABLED } from '@/lib/env';
 import type { AgentGateProps } from '../types';
 
-// Agent route guard: the web console is admin-only, so /sign and /validate send it home
+// Agent route guard: a build without the agent sends /sign and /validate home
 export const AgentGate = ({ children }: AgentGateProps): JSX.Element => {
   const router = useRouter();
 
