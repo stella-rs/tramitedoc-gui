@@ -13,13 +13,13 @@ import { AuditRow } from './audit-row';
 
 // /audit: every signature made with the API
 export const AuditPage = (): JSX.Element => {
-  const { query, entries, rows, actions, filters, setFilter, limit, offset, pageSizes, setLimit, hasPrevious, hasNext, previous, next } = useAuditPage();
+  const { query, ownerOf, entries, rows, actions, filters, setFilter, limit, offset, pageSizes, setLimit, hasPrevious, hasNext, previous, next } = useAuditPage();
 
   return (
     <div>
       <PageHeader
         title="Auditoría"
-        description="Registro de cada firma hecha con la API: sistema, dominio del certificado, hash del PDF y resultado."
+        description="Registro de cada firma hecha con la API: entidad (su SGD), dominio del certificado, hash del PDF y resultado."
         actions={
           <Button variant="outline" size="sm" className="gap-1.5" onClick={query.reload} disabled={query.loading}>
             <RefreshCcw size={14} className={query.loading ? 'animate-spin' : undefined} /> Actualizar
@@ -28,7 +28,7 @@ export const AuditPage = (): JSX.Element => {
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Input className="h-8 w-64 text-xs" placeholder="Buscar sistema, firmante, DNI, hash, error…" value={filters.text} onChange={(e): void => setFilter({ text: e.target.value })} />
+        <Input className="h-8 w-64 text-xs" placeholder="Buscar SGD, firmante, DNI, hash, error…" value={filters.text} onChange={(e): void => setFilter({ text: e.target.value })} />
         <Select className="h-8 w-auto text-xs" value={filters.status} onChange={(e): void => setFilter({ status: e.target.value as AuditStatusFilter })}>
           <option value="all">Todos los resultados</option>
           <option value="ok">Solo exitosos</option>
@@ -51,7 +51,7 @@ export const AuditPage = (): JSX.Element => {
         <THead>
           <tr>
             <Th>Fecha</Th>
-            <Th>Sistema</Th>
+            <Th>Entidad / SGD</Th>
             <Th>Firmante</Th>
             <Th>Acción</Th>
             <Th>Dominio PFX</Th>
@@ -68,7 +68,7 @@ export const AuditPage = (): JSX.Element => {
           ) : rows.length === 0 ? (
             <EmptyRow colSpan={8}>{entries.length ? 'Ningún registro coincide con los filtros.' : 'Sin registros.'}</EmptyRow>
           ) : (
-            rows.map((e) => <AuditRow key={e.id} entry={e} />)
+            rows.map((e) => <AuditRow key={e.id} entry={e} owner={ownerOf(e)} />)
           )}
         </tbody>
       </Table>

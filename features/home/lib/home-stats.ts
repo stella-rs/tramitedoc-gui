@@ -28,10 +28,10 @@ export const successRate = (entries: AuditEntry[]): number | null => (entries.le
 
 // Onboarding checklist from what exists already
 export const setupSteps = (counts: { systems: number; certificates: number; profiles: number; signatures: number }): SetupStep[] => [
-  { id: 'system', title: 'Registrar un sistema', detail: 'Cada aplicación (p. ej. el SGD) obtiene su API key y su enlace /system/<slug>.', to: '/system/', done: counts.systems > 0 },
+  { id: 'sgd', title: 'Registrar una entidad y su SGD', detail: 'Crea la entidad y, en su pestaña SGD, la credencial (API key) de su sgd-api.', to: '/tenant/', done: counts.systems > 0 },
   { id: 'certificate', title: 'Subir certificados', detail: 'Los .pfx quedan cifrados en Tramitedoc; cada usuario firma con el suyo tras el MFA.', to: '/certificate/', done: counts.certificates > 0 },
-  { id: 'profile', title: 'Configurar logos y perfiles', detail: 'Posición del sello, páginas y logos de firma, visto bueno o recibido.', to: '/profile/', done: counts.profiles > 0 },
-  { id: 'sign', title: 'Firmar el primer documento', detail: 'Lanza una prueba desde el sistema o firma desde el SGD.', to: '/audit/', done: counts.signatures > 0 },
+  { id: 'profile', title: 'Configurar logos y perfiles', detail: 'Logos en la entidad; posición del sello y páginas en los perfiles de firma.', to: '/profile/', done: counts.profiles > 0 },
+  { id: 'sign', title: 'Firmar el primer documento', detail: 'Lanza una prueba desde la entidad o firma desde su SGD.', to: '/audit/', done: counts.signatures > 0 },
 ];
 
 // "hace 5 min" style, falling back to the date beyond a week

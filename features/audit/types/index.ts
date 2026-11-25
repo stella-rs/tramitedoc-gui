@@ -52,6 +52,8 @@ export interface AuditFilters {
 
 export interface UseAuditPageResult {
   query: ActionQueryState<AuditPage>;
+  // "SGD de <entidad>" of the entry's key, else the key name ('' = none)
+  ownerOf: (entry: AuditEntry) => string;
   entries: AuditEntry[];
   rows: AuditEntry[];
   actions: string[];
@@ -69,4 +71,6 @@ export interface UseAuditPageResult {
 
 export interface AuditRowProps {
   entry: AuditEntry;
+  // Entity SGD (or key name) that signed
+  owner: string;
 }

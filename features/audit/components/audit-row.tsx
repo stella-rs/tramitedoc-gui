@@ -5,10 +5,10 @@ import { formatDateTime } from '@/lib/format';
 import type { AuditRowProps } from '../types';
 
 // One signature of the audit log
-export const AuditRow = ({ entry: e }: AuditRowProps): JSX.Element => (
+export const AuditRow = ({ entry: e, owner }: AuditRowProps): JSX.Element => (
   <Tr>
     <Td className="text-xs whitespace-nowrap">{formatDateTime(e.ts)}</Td>
-    <Td className="text-sm">{e.key_name ?? <span className="text-muted-foreground">—</span>}</Td>
+    <Td className="text-sm">{owner || <span className="text-muted-foreground">—</span>}</Td>
     <Td className="text-xs">
       {e.signer ? (
         <div title={e.signer.email}>

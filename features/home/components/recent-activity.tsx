@@ -29,27 +29,25 @@ export const RecentActivity = ({ entries, loading }: RecentActivityProps): JSX.E
           <SignatureIcon size={24} />
         </span>
         <p className="text-sm font-medium">Aún no hay firmas</p>
-        <p className="max-w-xs text-xs text-muted-foreground">Cuando un sistema firme un documento aparecerá aquí, con quién firmó y el resultado.</p>
+        <p className="max-w-xs text-xs text-muted-foreground">Cuando el SGD de una entidad firme un documento aparecerá aquí, con quién firmó y el resultado.</p>
       </div>
     ) : (
       <ul className="divide-y">
-        {entries.slice(0, SHOWN).map(
-          (e): JSX.Element => (
-            <li key={e.id} className="flex items-start gap-3 px-5 py-3">
-              {e.success ? <CheckCircle2 aria-label="Correcta" size={18} className="mt-0.5 shrink-0 text-success" /> : <XCircle aria-label="Con error" size={18} className="mt-0.5 shrink-0 text-destructive" />}
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm">
-                  <span className="font-medium">{e.signer?.name || e.key_name || 'Sin sistema'}</span>
-                  <span className="text-muted-foreground"> · {e.action}</span>
-                </p>
-                <p className="truncate text-xs text-muted-foreground">{e.success ? `${e.key_name ?? '—'}${e.pages_stamped ? ` · ${e.pages_stamped} pág.` : ''}${e.signer?.mfa ? ' · con MFA' : ''}` : (e.error ?? 'Error')}</p>
-              </div>
-              <time dateTime={e.ts} title={formatDateTime(e.ts)} className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                {timeAgo(e.ts)}
-              </time>
-            </li>
-          ),
-        )}
+        {entries.slice(0, SHOWN).map((e): JSX.Element => (
+          <li key={e.id} className="flex items-start gap-3 px-5 py-3">
+            {e.success ? <CheckCircle2 aria-label="Correcta" size={18} className="mt-0.5 shrink-0 text-success" /> : <XCircle aria-label="Con error" size={18} className="mt-0.5 shrink-0 text-destructive" />}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm">
+                <span className="font-medium">{e.signer?.name || e.key_name || 'Sin SGD'}</span>
+                <span className="text-muted-foreground"> · {e.action}</span>
+              </p>
+              <p className="truncate text-xs text-muted-foreground">{e.success ? `${e.key_name ?? '—'}${e.pages_stamped ? ` · ${e.pages_stamped} pág.` : ''}${e.signer?.mfa ? ' · con MFA' : ''}` : (e.error ?? 'Error')}</p>
+            </div>
+            <time dateTime={e.ts} title={formatDateTime(e.ts)} className="shrink-0 text-xs text-muted-foreground tabular-nums">
+              {timeAgo(e.ts)}
+            </time>
+          </li>
+        ))}
       </ul>
     )}
   </section>

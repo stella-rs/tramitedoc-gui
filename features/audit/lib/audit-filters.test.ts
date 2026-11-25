@@ -32,6 +32,8 @@ describe('filterAudit', () => {
   it("searches the signer's name and DNI", () => {
     expect(filterAudit(data, { ...EMPTY_FILTERS, text: '12345678' }).map((e) => e.id)).toEqual(['4']);
     expect(filterAudit(data, { ...EMPTY_FILTERS, text: 'juan' }).map((e) => e.id)).toEqual(['4']);
+    // The entity SGD label is searchable too
+    expect(filterAudit(data, { ...EMPTY_FILTERS, text: 'huamanga' }, (e) => (e.id === '1' ? 'SGD de Huamanga' : '')).map((e) => e.id)).toEqual(['1']);
   });
   it('lists distinct actions', () => expect(distinctActions(data)).toEqual(['sign', 'sign_membrete', 'sign_session']));
 });

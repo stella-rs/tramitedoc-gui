@@ -44,11 +44,11 @@ export const HomePage = (): JSX.Element => {
             <h1 id="home-title" className="mt-5 text-3xl leading-tight font-bold tracking-tight text-balance md:text-[2.6rem] md:leading-[1.1]">
               Firma digital con <span className="bg-linear-to-r from-brand to-brand-vivid bg-clip-text text-transparent">custodia central.</span>
             </h1>
-            <p className="mt-4 max-w-lg text-base leading-7 text-muted-foreground">Tramitedoc firma en PAdES por cada sistema conectado: guarda los certificados cifrados, exige MFA de Zitadel al firmante y registra cada firma.</p>
+            <p className="mt-4 max-w-lg text-base leading-7 text-muted-foreground">Tramitedoc firma en PAdES para el SGD de cada entidad: guarda los certificados cifrados, exige MFA de Zitadel al firmante y registra cada firma.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild size="lg" className="rounded-full font-semibold">
-                <Link href="/system/">
-                  Administrar sistemas <ArrowRight aria-hidden="true" />
+                <Link href="/tenant/">
+                  Administrar entidades <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="secondary" className="rounded-full font-semibold">
@@ -67,8 +67,8 @@ export const HomePage = (): JSX.Element => {
       <ApiErrorAlert error={h.keys.error ?? h.audit.error} />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={SystemsIcon} title="Sistemas activos" to="/system/" loading={h.keys.loading} value={h.keys.data ? h.activeKeys : '—'}>
-          de {h.keys.data?.total ?? 0} registrados
+        <StatCard icon={SystemsIcon} title="Credenciales SGD activas" to="/tenant/" loading={h.keys.loading} value={h.keys.data ? h.activeKeys : '—'}>
+          de {h.keys.data?.total ?? 0} registradas
         </StatCard>
         <StatCard icon={CertificateIcon} title="Certificados vigentes" to="/certificate/" loading={h.certificates.loading} value={h.certificates.data ? h.validCertificates : '—'}>
           {h.certificates.error ? (
@@ -82,7 +82,7 @@ export const HomePage = (): JSX.Element => {
           )}
         </StatCard>
         <StatCard icon={StampIcon} title="Perfiles de firma" to="/profile/" loading={h.profiles.loading} value={h.profiles.data?.total ?? '—'}>
-          {h.profiles.error ? `No disponible: ${h.profiles.error.message}` : `${h.globalProfiles} globales · resto por sistema`}
+          {h.profiles.error ? `No disponible: ${h.profiles.error.message}` : `${h.globalProfiles} globales · resto por entidad`}
         </StatCard>
         <StatCard icon={SignatureIcon} title="Firmas recientes" to="/audit/" loading={h.audit.loading} value={h.audit.data ? h.recent.length : '—'}>
           {h.successRate === null ? 'sin registros todavía' : `${h.successRate}% correctas · ${h.failures} con error`}
@@ -107,7 +107,7 @@ export const HomePage = (): JSX.Element => {
         </div>
       </div>
 
-      {!setupPending && <p className="text-center text-xs text-muted-foreground">Puesta en marcha completa: sistemas, certificados, perfiles y firmas en funcionamiento.</p>}
+      {!setupPending && <p className="text-center text-xs text-muted-foreground">Puesta en marcha completa: entidades con su SGD, certificados, perfiles y firmas en funcionamiento.</p>}
     </div>
   );
 };
