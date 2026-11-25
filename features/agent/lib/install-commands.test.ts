@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agentInstallCommands, agentOrigins } from './install-commands';
+import { agentInstallCommands, agentOrigins, isOrigin } from './install-commands';
 
 describe('agent install commands', () => {
   it('joins the SGD and console origins without trailing slashes or repeats', () => {
@@ -13,7 +13,15 @@ describe('agent install commands', () => {
     });
   });
 
-  it('uses a placeholder until the SGD origin is known', () => {
-    expect(agentInstallCommands('', 'http://localhost:1420').unix).toContain('ORIGINS="https://sgd.entidad.gob.pe,http://localhost:1420"');
+  it('gives no command until a real SGD origin is typed', () => {
+    expect(agentInstallCommands('', 'http://localhost:1420')).toBeNull();
+    expect(agentInstallCommands('sgd.gob.pe', 'http://localhost:1420')).toBeNull();
+    expect(agentInstallCommands('https://sgd.gob.pe/tracking', 'http://localhost:1420')).toBeNull();
+  });
+
+  it('accepts only scheme + host (+ port)', () => {
+    expect(isOrigin('https://sgd.redorange.net.pe')).toBe(true);
+    expect(isOrigin('http://localhost:3000/')).toBe(true);
+    expect(isOrigin('https://sgd.gob.pe/x')).toBe(false);
   });
 });
