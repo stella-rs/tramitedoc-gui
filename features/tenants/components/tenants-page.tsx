@@ -30,7 +30,7 @@ export const TenantsPage = (): JSX.Element => {
     <div>
       <PageHeader
         title="Entidades"
-        description="Cada entidad (donde se implementa el SGD u otro sistema) tiene su propio Zitadel. Sus sistemas y certificados le pertenecen y solo aceptan usuarios de ese Zitadel."
+        description="Cada entidad tiene su propio Zitadel y su SGD. Su credencial del SGD, sus logos, certificados y plantillas de prueba se gestionan en su página."
         actions={
           <>
             <Button variant="outline" size="sm" className="gap-1.5" onClick={query.reload} disabled={query.loading}>
@@ -67,7 +67,7 @@ export const TenantsPage = (): JSX.Element => {
               <Loader2 size={18} className="mx-auto animate-spin text-brand" />
             </EmptyRow>
           ) : rows.length === 0 ? (
-            <EmptyRow colSpan={7}>{total ? 'Ninguna entidad coincide con la búsqueda.' : 'Aún no hay entidades: los sistemas usan el Zitadel global.'}</EmptyRow>
+            <EmptyRow colSpan={7}>{total ? 'Ninguna entidad coincide con la búsqueda.' : 'Aún no hay entidades.'}</EmptyRow>
           ) : (
             rows.map((t) => {
               const href = tenantPath(t);
@@ -75,7 +75,7 @@ export const TenantsPage = (): JSX.Element => {
                 <Tr key={t.id}>
                   <Td>
                     {href ? (
-                      <Link href={href} className="group inline-flex items-center gap-1 rounded-sm font-semibold outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50" title="Ver logos, plantillas, certificados y pruebas de la entidad">
+                      <Link href={href} className="group inline-flex items-center gap-1 rounded-sm font-semibold outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50" title="Ver el SGD, logos, plantillas, certificados y pruebas de la entidad">
                         {t.name}
                         <ChevronRight size={14} aria-hidden="true" className="text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
                       </Link>
@@ -122,7 +122,7 @@ export const TenantsPage = (): JSX.Element => {
         title="Eliminar entidad"
         destructive
         confirmLabel="Eliminar"
-        description={<p>«{removing?.name}» se elimina. Solo se puede si ya no tiene sistemas ni certificados; si los tiene, desactívala o muévelos a otra entidad.</p>}
+        description={<p>«{removing?.name}» se elimina. Solo se puede si ya no tiene credenciales del SGD ni certificados; si los tiene, desactívala o revócalos antes.</p>}
         onConfirm={async (): Promise<string | null> => {
           const failure = removing ? await remove(removing.id) : null;
           if (!failure) query.reload();

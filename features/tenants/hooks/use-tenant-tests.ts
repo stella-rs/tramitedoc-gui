@@ -10,10 +10,11 @@ import { certificateOptions, testSignBody, validCertificateChoice } from '@/feat
 import type { ApiKey, CertificateChoice, PreviewDoc, ResultRow, RunState, SystemProfile } from '@/features/systems/types';
 import { saveFile } from '@/lib/save-file';
 import { guideLabel } from '../lib/sample-guide';
+import { usableSgdKeys } from '../lib/sgd-keys';
 import { tenantTestPlan } from '../lib/tenant-tests';
 import type { Tenant, TenantTestRow, UseTenantTestsResult } from '../types';
 
-// Pruebas tab of an entity: signs every sample (with its guide) and optionally the SGD templates, as one of its systems
+// Pruebas tab of an entity: signs every sample (with its guide) and optionally the SGD templates, as its SGD credential
 export const useTenantTests = (tenant: Tenant, systems: ApiKey[], allProfiles: SystemProfile[]): UseTenantTestsResult => {
   const templatesQuery = useGetTestTemplates(tenant.id);
   const { testSign } = useTestSign();
@@ -25,8 +26,8 @@ export const useTenantTests = (tenant: Tenant, systems: ApiKey[], allProfiles: S
   const [preview, setPreview] = useState<PreviewDoc | null>(null);
   const cancelRef = useRef(false);
 
-  // Only active systems can sign; the first one by default
-  const systemOptions = useMemo(() => systems.filter((k) => k.is_active), [systems]);
+  // Only credentials that can sign; the one in use (newest) by default
+  const systemOptions = useMemo(() => usableSgdKeys(systems), [systems]);
   const systemId = pickedSystem && systemOptions.some((k) => k.id === pickedSystem) ? pickedSystem : (systemOptions[0]?.id ?? '');
   const logosQuery = useGetLogos(systemId || null);
   const logos = useMemo(() => (logosQuery.data ? { own: logosQuery.data.logos, inherited: logosQuery.data.tenant_logos ?? [] } : null), [logosQuery.data]);

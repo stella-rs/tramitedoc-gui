@@ -28,7 +28,7 @@ export const TenantSamples = ({ tenant, samples, profiles, systems }: TenantSamp
         <div className="flex max-w-2xl items-start gap-3 rounded-lg border bg-surface p-3 text-xs text-muted-foreground">
           <Info size={15} className="mt-0.5 shrink-0 text-brand" />
           <p>
-            <strong className="text-foreground">Genera el PDF desde el SGD de la entidad (la plantilla del tipo de documento) y súbelo aquí.</strong> Vincula cada uno con su guía (un perfil de firma o un tipo de sello): la pestaña Pruebas los firma con ella como uno de los sistemas de la entidad.
+            <strong className="text-foreground">Genera el PDF desde el SGD de la entidad (la plantilla del tipo de documento) y súbelo aquí.</strong> Vincula cada uno con su guía (un perfil de firma o un tipo de sello): la pestaña Pruebas los firma con ella como el SGD de la entidad.
           </p>
         </div>
         <Button size="sm" className="gap-1.5" onClick={(): void => s.setCreating(true)}>

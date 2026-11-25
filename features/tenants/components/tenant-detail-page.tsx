@@ -1,6 +1,6 @@
 'use client';
 
-import { FileText, FlaskConical, ImageIcon, LayoutDashboard, Loader2, ShieldCheck } from 'lucide-react';
+import { FileText, FlaskConical, ImageIcon, KeyRound, LayoutDashboard, Loader2, ShieldCheck } from 'lucide-react';
 import type { JSX, ReactNode } from 'react';
 import { ApiErrorAlert } from '@/components/layout/api-error-alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -14,17 +14,19 @@ import { TenantLogos } from './tenant-logos';
 import { TenantNotFound } from './tenant-not-found';
 import { TenantOverview } from './tenant-overview';
 import { TenantSamples } from './tenant-samples';
+import { TenantSgd } from './tenant-sgd';
 import { TenantTests } from './tenant-tests';
 
 const TAB_ICONS: Record<TenantTab, ReactNode> = {
   resumen: <LayoutDashboard size={15} />,
+  sgd: <KeyRound size={15} />,
   logos: <ImageIcon size={15} />,
   plantillas: <FileText size={15} />,
   certificados: <ShieldCheck size={15} />,
   pruebas: <FlaskConical size={15} />,
 };
 
-// /tenant/<slug>: header with the entity's actions, then tabs (summary, logos, samples, test certificates, tests)
+// /tenant/<slug>: header with the entity's actions, then tabs (summary, SGD credential, logos, samples, test certificates, tests)
 export const TenantDetailPage = (): JSX.Element => {
   const page = useTenantDetailPage();
   const tenant = page.tenant;
@@ -60,6 +62,9 @@ export const TenantDetailPage = (): JSX.Element => {
         <TabsContent value="resumen">
           <TenantOverview tenant={tenant} systems={page.systems} systemsLoading={page.systemsLoading} sampleCount={page.sampleCount} testCertificateCount={page.testCertificateCount} logoCount={page.logoCount} onTab={page.setTab} />
         </TabsContent>
+        <TabsContent value="sgd">
+          <TenantSgd tenant={tenant} keys={page.systems} loading={page.systemsLoading} onChanged={page.reloadSystems} />
+        </TabsContent>
         <TabsContent value="logos">
           <TenantLogos tenant={tenant} logos={page.logos} />
         </TabsContent>
@@ -70,7 +75,7 @@ export const TenantDetailPage = (): JSX.Element => {
           <TestCertificatesPanel tenant={tenant} query={page.certificates} />
         </TabsContent>
         <TabsContent value="pruebas">
-          <TenantTests tenant={tenant} systems={page.systems} profiles={profiles} />
+          <TenantTests tenant={tenant} systems={page.systems} profiles={profiles} onCreateSgd={(): void => page.setTab('sgd')} />
         </TabsContent>
       </Tabs>
 

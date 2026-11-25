@@ -15,7 +15,7 @@ export const parseGuide = (value: GuideValue): { profile_id: string | null; stam
   return { profile_id: null, stamp_style: isStampStyle(style) ? style : null };
 };
 
-// Profiles a sample of the entity may link: global ones and those of its systems (the API rejects any other)
+// Profiles a sample of the entity may link: global ones and those of its SGD credentials (the API rejects any other)
 export const guideProfiles = (profiles: SystemProfile[], systems: Pick<ApiKey, 'id'>[]): SystemProfile[] => {
   const ids = new Set(systems.map((k) => k.id));
   return profiles.filter((p) => p.key_id === null || ids.has(p.key_id));
@@ -53,7 +53,7 @@ export const guideLabel = (s: Pick<TenantSample, 'profile_id' | 'stamp_style'>, 
     const profile = profiles.find((p) => p.id === s.profile_id);
     if (!profile) return 'Perfil no disponible';
     const owner = profile.key_id ? systems.find((k) => k.id === profile.key_id)?.name : null;
-    return `Perfil: ${profile.name}${profile.key_id ? ` (${owner ?? 'otro sistema'})` : ' (global)'}`;
+    return `Perfil: ${profile.name}${profile.key_id ? ` (${owner ?? 'otra entidad'})` : ' (global)'}`;
   }
   return s.stamp_style ? `Sello: ${STAMP_STYLE_LABELS[s.stamp_style]}` : NO_GUIDE_LABEL;
 };

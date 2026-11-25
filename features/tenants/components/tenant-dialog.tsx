@@ -29,13 +29,13 @@ export const TenantDialog = ({ open, tenant, onClose, onSaved }: TenantDialogPro
           <Field label="Zitadel de la entidad (issuer)" htmlFor="tenant-issuer" hint="URL https:// del Zitadel, la misma del campo «iss» de sus tokens.">
             <Input id="tenant-issuer" value={values.issuer} onChange={(e): void => setValues({ issuer: e.target.value })} placeholder="https://auth.entidad.gob.pe" className="font-mono text-xs" />
           </Field>
-          <Field label="Audiencias" htmlFor="tenant-audiences" hint="Client id de la app de cada sistema de la entidad (o el id del proyecto), uno por línea.">
+          <Field label="Audiencias" htmlFor="tenant-audiences" hint="Client id de la app del SGD de la entidad en su Zitadel (o el id del proyecto), uno por línea.">
             <textarea id="tenant-audiences" rows={3} value={values.audiences} onChange={(e): void => setValues({ audiences: e.target.value })} placeholder={'312345678901234567\n312345678901234568'} className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </Field>
           <Field label="Metadato del DNI" htmlFor="tenant-dni" hint="Clave de los metadatos del usuario en Zitadel que guarda su DNI.">
             <Input id="tenant-dni" value={values.dniClaim} onChange={(e): void => setValues({ dniClaim: e.target.value })} placeholder="dni" className="font-mono text-xs" />
           </Field>
-          {tenant && <Checkbox label="Activa" description="Desactivada, sus sistemas no pueden firmar con usuario." checked={values.active} onChange={(e): void => setValues({ active: e.target.checked })} />}
+          {tenant && <Checkbox label="Activa" description="Desactivada, su SGD no puede firmar con usuario." checked={values.active} onChange={(e): void => setValues({ active: e.target.checked })} />}
           {error && <p className="text-xs text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose} disabled={busy}>

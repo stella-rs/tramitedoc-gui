@@ -26,7 +26,7 @@ export const isValidIssuer = (issuer: string): boolean => /^https:\/\/[^/\s]+/.t
 export const tenantFormProblem = (values: TenantFormValues): string | null => {
   if (!values.name.trim()) return 'El nombre es obligatorio.';
   if (!isValidIssuer(normalizeIssuer(values.issuer))) return 'El issuer debe ser la URL https:// del Zitadel de la entidad (http solo para localhost).';
-  if (!parseAudiences(values.audiences).length) return 'Indica al menos una audiencia: el client id de la app del sistema en el Zitadel de la entidad.';
+  if (!parseAudiences(values.audiences).length) return 'Indica al menos una audiencia: el client id de la app del SGD en el Zitadel de la entidad.';
   return null;
 };
 

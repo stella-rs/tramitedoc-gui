@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, Play, Square } from 'lucide-react';
+import { KeyRound, Loader2, Play, Square } from 'lucide-react';
 import type { JSX } from 'react';
 import { ApiErrorAlert } from '@/components/layout/api-error-alert';
 import { Badge } from '@/components/ui/badge';
@@ -13,14 +13,14 @@ import { caseKey } from '@/features/systems/lib/test-runs';
 import { useTenantTests } from '../hooks/use-tenant-tests';
 import type { TenantTestsProps } from '../types';
 
-// Pruebas tab of an entity: signs its samples (each with its guide) and, optionally, the SGD templates as one of its systems
-export const TenantTests = ({ tenant, systems, profiles }: TenantTestsProps): JSX.Element => {
+// Pruebas tab of an entity: signs its samples (each with its guide) and, optionally, the SGD templates as its SGD
+export const TenantTests = ({ tenant, systems, profiles, onCreateSgd }: TenantTestsProps): JSX.Element => {
   const t = useTenantTests(tenant, systems, profiles);
 
   return (
     <section aria-label="Pruebas de firma de la entidad" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <p className="max-w-2xl text-sm text-muted-foreground">Firma todas las plantillas de prueba de la entidad, cada una con su guía, como uno de sus sistemas (sus perfiles y logos) y valida cada PDF. No usa la API key ni se registra en la auditoría.</p>
+        <p className="max-w-2xl text-sm text-muted-foreground">Firma todas las plantillas de prueba de la entidad, cada una con su guía, como su SGD (sus perfiles y los logos de la entidad) y valida cada PDF. No usa la API key ni se registra en la auditoría.</p>
         <div className="flex items-center gap-2">
           {t.busy && (
             <Button variant="outline" size="sm" className="gap-1.5" onClick={t.stop}>
@@ -34,27 +34,42 @@ export const TenantTests = ({ tenant, systems, profiles }: TenantTestsProps): JS
         </div>
       </div>
       <ApiErrorAlert error={t.error} />
+      {t.systemOptions.length === 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning/20 bg-warning/10 p-3 text-sm text-warning">
+          <span>La entidad no tiene una credencial del SGD activa: créala para poder probar la firma.</span>
+          <Button size="sm" className="gap-1.5" onClick={onCreateSgd}>
+            <KeyRound size={14} /> Crear credencial del SGD
+          </Button>
+        </div>
+      )}
 
       <fieldset className="grid gap-3 rounded-xl border bg-background p-4 text-xs sm:grid-cols-2">
         <legend className="px-1 text-sm font-medium">Firmar como</legend>
-        <label className="space-y-1.5">
-          <span className="block text-muted-foreground">Sistema</span>
-          <Select className="h-8 text-xs" value={t.systemId} disabled={t.busy || t.systemOptions.length === 0} onChange={(e): void => t.setSystemId(e.target.value)}>
-            {t.systemOptions.length === 0 && <option value="">La entidad no tiene sistemas activos</option>}
-            {t.systemOptions.map((k) => (
-              <option key={k.id} value={k.id}>
-                {k.name}
-              </option>
-            ))}
-          </Select>
-        </label>
+        {t.systemOptions.length > 1 ? (
+          <label className="space-y-1.5">
+            <span className="block text-muted-foreground">Credencial del SGD</span>
+            <Select className="h-8 text-xs" value={t.systemId} disabled={t.busy} onChange={(e): void => t.setSystemId(e.target.value)}>
+              {t.systemOptions.map((k, i) => (
+                <option key={k.id} value={k.id}>
+                  {k.name}
+                  {i === 0 ? ' (en uso)' : ''}
+                </option>
+              ))}
+            </Select>
+          </label>
+        ) : (
+          <div className="space-y-1.5">
+            <span className="block text-muted-foreground">Credencial del SGD</span>
+            <p className="flex h-8 items-center text-sm font-medium">{t.systemOptions[0]?.name ?? '—'}</p>
+          </div>
+        )}
         <div className="space-y-1.5">
           <label htmlFor="tenant-test-certificate" className="block text-muted-foreground">
             Certificado de prueba
           </label>
           <CertificateSelect id="tenant-test-certificate" options={t.certificateOptions} value={t.certificateChoice} disabled={t.busy} onChange={t.setCertificateChoice} />
         </div>
-        <Checkbox className="sm:col-span-2" label="Incluir las plantillas del SGD de la API" description="Las firma con el perfil SGD del sistema para ese tipo de documento, o sin perfil." checked={t.includeBuiltin} disabled={t.busy} onChange={(e): void => t.setIncludeBuiltin(e.target.checked)} />
+        <Checkbox className="sm:col-span-2" label="Incluir las plantillas del SGD de la API" description="Las firma con el perfil SGD de la entidad para ese tipo de documento, o sin perfil." checked={t.includeBuiltin} disabled={t.busy} onChange={(e): void => t.setIncludeBuiltin(e.target.checked)} />
       </fieldset>
 
       <div className="space-y-2">

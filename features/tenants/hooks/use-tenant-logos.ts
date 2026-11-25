@@ -11,7 +11,7 @@ import { useUploadTenantLogo } from './use-upload-tenant-logo';
 
 const NONE: never[] = [];
 
-// The entity's Logos tab: one card per kind; its systems use these unless they upload their own
+// The entity's Logos tab: one card per kind; its SGD signs with these
 export const useTenantLogos = (tenant: Tenant, query: ActionQueryState<SystemLogoList | null>): UseSystemLogosResult => {
   const { upload } = useUploadTenantLogo();
   const { remove } = useDeleteTenantLogo();

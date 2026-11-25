@@ -4,6 +4,7 @@ import type { TenantTab } from '../types';
 // Tabs of /tenant/<slug>, in order, with their Spanish labels
 export const TENANT_TABS: { value: TenantTab; label: string }[] = [
   { value: 'resumen', label: 'Resumen' },
+  { value: 'sgd', label: 'SGD' },
   { value: 'logos', label: 'Logos' },
   { value: 'plantillas', label: 'Plantillas de prueba' },
   { value: 'certificados', label: 'Certificados de prueba' },

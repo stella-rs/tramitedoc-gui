@@ -13,10 +13,10 @@ export const TenantsHelp = ({ className }: TenantsHelpProps): JSX.Element => (
       <li>En el Zitadel de la entidad: crea la app de su SGD (su client id va en «Audiencias») y guarda el DNI de cada usuario en sus metadatos (clave «dni», o la que indiques).</li>
       <li>Registra aquí la entidad con la URL de ese Zitadel (issuer).</li>
       <li>
-        En <strong>Sistemas</strong>, crea la key del SGD de la entidad con esta entidad y «Exige usuario de Zitadel». En <strong>Certificados</strong>, sube los .pfx de sus usuarios a la misma entidad.
+        En la página de la entidad, pestaña <strong>SGD</strong>, crea su credencial (exige usuario de Zitadel) y pégala en el sgd-api. En <strong>Certificados</strong>, sube los .pfx de sus usuarios a la misma entidad.
       </li>
-      <li>La API solo acepta tokens del Zitadel de la entidad del sistema: un usuario de otra entidad no ve ni usa estos certificados.</li>
-      <li>Los sistemas y certificados sin entidad siguen usando el Zitadel global (el de esta consola).</li>
+      <li>La API solo acepta tokens del Zitadel de la entidad: un usuario de otra entidad no ve ni usa estos certificados.</li>
+      <li>Las credenciales y certificados sin entidad siguen usando el Zitadel global (el de esta consola).</li>
     </ol>
   </details>
 );

@@ -8,7 +8,7 @@ import type { TenantLogosProps } from '../types';
 
 const OUTDATED_TENANT_LOGOS = 'Esta versión de tramitedoc-api aún no gestiona logos por entidad. Actualiza y reinicia la API para subirlos.';
 
-// Logos tab of an entity: the default logos of its systems
+// Logos tab of an entity: the single place for the logos its SGD signs with
 export const TenantLogos = ({ tenant, logos }: TenantLogosProps): JSX.Element => {
   const l = useTenantLogos(tenant, logos);
 
@@ -20,9 +20,9 @@ export const TenantLogos = ({ tenant, logos }: TenantLogosProps): JSX.Element =>
       ownerName={tenant.name}
       intro={
         <>
-          <p className="font-medium text-foreground">Los sistemas de la entidad usan estos logos salvo que suban uno propio.</p>
+          <p className="font-medium text-foreground">El SGD de la entidad firma con estos logos.</p>
           <p>
-            Al firmar se usa el logo del sistema; si no tiene, el de la entidad; si tampoco hay, el logo por defecto. Sube una imagen <strong className="text-foreground">PNG</strong> (de preferencia con fondo transparente) de hasta <strong className="text-foreground">512 KB</strong> y 2000 px por lado.
+            Si un tipo no tiene logo se usa el logo por defecto. Si una credencial del SGD tiene logos propios, reemplazan a estos: la pestaña SGD permite quitarlos. Sube una imagen <strong className="text-foreground">PNG</strong> (de preferencia con fondo transparente) de hasta <strong className="text-foreground">512 KB</strong> y 2000 px por lado.
           </p>
         </>
       }

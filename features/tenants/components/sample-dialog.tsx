@@ -50,7 +50,7 @@ export const SampleDialog = ({ tenant, open, sample, guideGroups, onClose, onSav
           <Field label="Descripción (opcional)" htmlFor="sample-description">
             <Input id="sample-description" value={f.values.description} disabled={f.busy} onChange={(e): void => f.setValues({ description: e.target.value })} placeholder="Tipo de documento del SGD, área…" />
           </Field>
-          <Field label="Guía de firma" htmlFor="sample-guide" hint="Perfil (global o de un sistema de la entidad) con la posición y páginas del sello, o solo un tipo de sello.">
+          <Field label="Guía de firma" htmlFor="sample-guide" hint="Perfil (global o del SGD de la entidad) con la posición y páginas del sello, o solo un tipo de sello.">
             <GuideSelect id="sample-guide" value={f.values.guide} groups={guideGroups} disabled={f.busy} onChange={(guide): void => f.setValues({ guide })} />
           </Field>
 

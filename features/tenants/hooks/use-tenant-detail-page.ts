@@ -9,6 +9,7 @@ import { useGetKeys } from '@/features/systems/hooks/use-get-keys';
 import { useGetProfiles } from '@/features/systems/hooks/use-get-profiles';
 import { countLogos, LOGO_KINDS } from '@/features/systems/lib/logos';
 import { SLUG_PLACEHOLDER } from '@/features/systems/lib/slug';
+import { sortSgdKeys, usableSgdKeys } from '../lib/sgd-keys';
 import { findTenant, tenantPath } from '../lib/tenant-slug';
 import { parseTenantTab } from '../lib/tenant-tabs';
 import type { UseTenantDetailPageResult } from '../types';
@@ -17,7 +18,7 @@ import { useGetTenantSamples } from './use-get-tenant-samples';
 import { useGetTenants } from './use-get-tenants';
 import { useTenantSlug } from './use-tenant-slug';
 
-// /tenant/<slug>: the entity (from the list), its systems, profiles, samples and logos, the tabs and the edit dialog
+// /tenant/<slug>: the entity (from the list), its SGD credentials, profiles, samples and logos, the tabs and the edit dialog
 export const useTenantDetailPage = (): UseTenantDetailPageResult => {
   const slug = useTenantSlug();
   const router = useRouter();
@@ -39,7 +40,8 @@ export const useTenantDetailPage = (): UseTenantDetailPageResult => {
     if (canonical && tenant && tenant.slug !== slug) router.replace(canonical);
   }, [canonical, tenant, slug, router]);
 
-  const systems = useMemo(() => (tenant ? (keysQuery.data?.keys ?? []).filter((k) => k.tenant_id === tenant.id).sort((a, b) => a.name.localeCompare(b.name)) : []), [keysQuery.data, tenant]);
+  // The entity's SGD credentials: the keys with its tenant_id
+  const systems = useMemo(() => (tenant ? sortSgdKeys((keysQuery.data?.keys ?? []).filter((k) => k.tenant_id === tenant.id)) : []), [keysQuery.data, tenant]);
 
   const { reload: reloadTenants } = tenantsQuery;
   const { reload: reloadKeys } = keysQuery;
@@ -72,6 +74,7 @@ export const useTenantDetailPage = (): UseTenantDetailPageResult => {
     setTab,
     systems,
     systemsLoading: keysQuery.loading && !keysQuery.data,
+    reloadSystems: reloadKeys,
     profiles,
     samples,
     logos,
@@ -80,6 +83,7 @@ export const useTenantDetailPage = (): UseTenantDetailPageResult => {
     sampleCount,
     testCertificateCount,
     tabCounts: {
+      sgd: keysQuery.data ? String(usableSgdKeys(systems).length) : undefined,
       logos: logoCount === null ? undefined : `${logoCount}/${LOGO_KINDS.length}`,
       plantillas: sampleCount === null ? undefined : String(sampleCount),
       certificados: testCertificateCount === null ? undefined : String(testCertificateCount),

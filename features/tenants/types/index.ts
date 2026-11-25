@@ -4,7 +4,7 @@ import type { ApiFailure } from '@/lib/api/types';
 import type { PickedFile } from '@/lib/types';
 import type { StampStyle } from '@/features/profiles/types';
 import type { ServerCertificateList } from '@/features/certificates/types';
-import type { ApiKey, CertificateChoice, CertificateOption, PreviewDoc, ResultRow, RunSummary, SystemLogoList, SystemProfile, SystemProfileList, TemplatePdf, TestTemplate } from '@/features/systems/types';
+import type { AllowedDomain, ApiKey, CertificateChoice, CertificateOption, PreviewDoc, ResultRow, RunSummary, SystemLogoList, SystemProfile, SystemProfileList, TemplatePdf, TestTemplate } from '@/features/systems/types';
 
 // An entity (GORE, municipality…) with its own Zitadel; its systems and certificates belong to it
 export interface Tenant {
@@ -185,7 +185,7 @@ export interface SampleFormValues {
 
 // ─── Entity detail page ───
 
-export type TenantTab = 'resumen' | 'logos' | 'plantillas' | 'certificados' | 'pruebas';
+export type TenantTab = 'resumen' | 'sgd' | 'logos' | 'plantillas' | 'certificados' | 'pruebas';
 
 export interface UseTenantDetailPageResult {
   slug: string;
@@ -196,9 +196,10 @@ export interface UseTenantDetailPageResult {
   reloadAll: () => void;
   tab: TenantTab;
   setTab: HashTabState<TenantTab>['setTab'];
-  // The entity's systems (API keys), by name
+  // The entity's SGD credentials (API keys with its tenant_id), newest first
   systems: ApiKey[];
   systemsLoading: boolean;
+  reloadSystems: () => void;
   profiles: ActionQueryState<SystemProfileList>;
   samples: ActionQueryState<TenantSampleList | null>;
   logos: ActionQueryState<SystemLogoList | null>;
@@ -318,6 +319,7 @@ export interface TenantNotFoundProps {
 
 export interface TenantOverviewProps {
   tenant: Tenant;
+  // SGD credentials
   systems: ApiKey[];
   systemsLoading: boolean;
   sampleCount: number | null;
@@ -360,4 +362,56 @@ export interface TenantTestsProps {
   tenant: Tenant;
   systems: ApiKey[];
   profiles: SystemProfile[];
+  // Opens the SGD tab to create the credential
+  onCreateSgd: () => void;
+}
+
+// ─── SGD tab: the entity's SGD credentials ───
+
+export interface UseTenantSgdResult {
+  keys: ApiKey[];
+  // The credential "En uso" (newest that can sign)
+  currentId: string | null;
+  creating: boolean;
+  setCreating: (open: boolean) => void;
+  editing: ApiKey | null;
+  setEditing: (key: ApiKey | null) => void;
+  domainsOf: ApiKey | null;
+  setDomainsOf: (key: ApiKey | null) => void;
+  // Closing the domains dialog reloads the credentials
+  closeDomains: () => void;
+  revoking: ApiKey | null;
+  setRevoking: (key: ApiKey | null) => void;
+  confirmRevoke: () => Promise<string | null>;
+}
+
+export interface UseSgdKeyCardResult {
+  domains: AllowedDomain[] | null;
+  // Kinds with a logo of the key itself (they replace the entity's); null while unknown
+  ownLogoCount: number | null;
+  clearingLogos: boolean;
+  setClearingLogos: (open: boolean) => void;
+  // Deletes the key's own logos so the entity's apply; resolves with an error message or null
+  clearOwnLogos: () => Promise<string | null>;
+}
+
+export interface TenantSgdProps {
+  tenant: Tenant;
+  keys: ApiKey[];
+  loading: boolean;
+  onChanged: () => void;
+}
+
+export interface SgdKeyCardProps {
+  apiKey: ApiKey;
+  current: boolean;
+  onEdit: () => void;
+  onDomains: () => void;
+  onRevoke: () => void;
+}
+
+export interface SgdStatusCardProps {
+  keys: ApiKey[];
+  loading: boolean;
+  onManage: () => void;
 }
