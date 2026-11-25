@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import type { JSX } from 'react';
-import { SystemsPage } from '@/features/systems/components/systems-page';
+import { SystemsRedirect } from '@/features/systems/components/systems-redirect';
 
-export const metadata: Metadata = { title: 'Sistemas' };
+export const metadata: Metadata = { title: 'Entidades' };
 
-const Page = (): JSX.Element => <SystemsPage />;
+// Kept for old links: the SGD of each entity is managed from /tenant
+const Page = (): JSX.Element => <SystemsRedirect />;
 
 export default Page;

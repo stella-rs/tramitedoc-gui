@@ -15,7 +15,7 @@ describe('currentNavLabel', () => {
   });
 
   it('ignores the trailing slash of the static export', () => {
-    expect(currentNavLabel('/system/', FULL)).toBe('Sistemas');
+    expect(currentNavLabel('/certificate/', FULL)).toBe('Certificados');
     expect(currentNavLabel('/', FULL)).toBe('Inicio');
   });
 
@@ -37,9 +37,9 @@ describe('currentNavLabel', () => {
 
 describe('breadcrumbTrail', () => {
   it('links the section and names the sub-page', () => {
-    expect(breadcrumbTrail('/system', FULL)).toEqual([{ label: 'Sistemas' }]);
-    expect(breadcrumbTrail('/system/abc123', FULL)).toEqual([{ label: 'Sistemas', to: '/system' }, { label: 'abc123' }]);
-    expect(breadcrumbTrail('/system/abc123/', FULL, 'SGD (dev)')).toEqual([{ label: 'Sistemas', to: '/system' }, { label: 'SGD (dev)' }]);
+    expect(breadcrumbTrail('/tenant', FULL)).toEqual([{ label: 'Entidades' }]);
+    expect(breadcrumbTrail('/tenant/abc123', FULL)).toEqual([{ label: 'Entidades', to: '/tenant' }, { label: 'abc123' }]);
+    expect(breadcrumbTrail('/tenant/abc123/', FULL, 'GORE Ayacucho')).toEqual([{ label: 'Entidades', to: '/tenant' }, { label: 'GORE Ayacucho' }]);
   });
 
   it('keeps home and unknown pages to a single crumb', () => {
@@ -61,6 +61,17 @@ describe('visibleSections', () => {
 
   it('shows only the agent and settings on desktop without the API', () => {
     expect(titles(AGENT_ONLY)).toEqual(['Agente local', 'Consola']);
+  });
+});
+
+describe('Sistemas (kept for old links)', () => {
+  it('is not in the sidebar', () => {
+    expect(NAV_SECTIONS.flatMap((s) => s.items).map((i) => i.to)).not.toContain('/system');
+  });
+
+  it('still names /system/<slug> in the breadcrumb', () => {
+    expect(breadcrumbTrail('/system/abc123/', FULL, 'SGD (dev)')).toEqual([{ label: 'Entidades', to: '/tenant' }, { label: 'SGD (dev)' }]);
+    expect(currentNavLabel('/system', AGENT_ONLY)).toBe('No encontrado');
   });
 });
 

@@ -10,6 +10,8 @@ export interface NavItem {
   admin: boolean;
   // Needs the local agent (desktop builds only)
   agent: boolean;
+  // Breadcrumb link when it differs from `to` (pages kept only for old links)
+  linkTo?: string;
 }
 
 // What the build offers, deciding which items show

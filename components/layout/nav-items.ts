@@ -10,7 +10,6 @@ export const NAV_SECTIONS: NavSection[] = [
     title: 'Administración',
     items: [
       { to: '/tenant', label: 'Entidades', icon: Building2, admin: true, agent: false },
-      { to: '/system', label: 'Sistemas', icon: KeyRound, admin: true, agent: false },
       { to: '/profile', label: 'Perfiles de firma', icon: Stamp, admin: true, agent: false },
       { to: '/certificate', label: 'Certificados', icon: ShieldCheck, admin: true, agent: false },
       { to: '/audit', label: 'Auditoría', icon: ClipboardList, admin: true, agent: false },
@@ -29,7 +28,10 @@ export const NAV_SECTIONS: NavSection[] = [
   },
 ];
 
-// trailingSlash: true serves /system/ — compare without the trailing slash
+// Pages kept for old links but not in the sidebar: only the breadcrumb names them
+const COMPAT_ITEMS: NavItem[] = [{ to: '/system', linkTo: '/tenant', label: 'Entidades', icon: KeyRound, admin: true, agent: false }];
+
+// trailingSlash: true serves /tenant/ — compare without the trailing slash
 export const normalizePath = (pathname: string): string => (pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname);
 
 // What this build offers: admin pages (API + login) and the local agent pages (desktop only)
@@ -43,9 +45,7 @@ export const visibleSections = (access: NavAccess): NavSection[] => NAV_SECTIONS
 export const currentNavItem = (pathname: string, access: NavAccess): NavItem | undefined => {
   const path = normalizePath(pathname);
   if (access.admin && path === HOME_ITEM.to) return HOME_ITEM;
-  return visibleSections(access)
-    .flatMap((s) => s.items)
-    .find((i) => path === i.to || path.startsWith(`${i.to}/`));
+  return [...visibleSections(access).flatMap((s) => s.items), ...COMPAT_ITEMS.filter((i) => access.admin || !i.admin)].find((i) => path === i.to || path.startsWith(`${i.to}/`));
 };
 
 // Label of the current page for the header breadcrumb
@@ -59,5 +59,5 @@ export const breadcrumbTrail = (pathname: string, access: NavAccess, detail?: st
     .slice(item.to.length)
     .replace(/^\/+|\/+$/g, '');
   if (item === HOME_ITEM || !rest) return [{ label: item.label }];
-  return [{ label: item.label, to: item.to }, { label: detail || decodeURIComponent(rest.split('/')[0]) }];
+  return [{ label: item.label, to: item.linkTo ?? item.to }, { label: detail || decodeURIComponent(rest.split('/')[0]) }];
 };

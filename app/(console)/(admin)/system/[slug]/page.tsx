@@ -3,7 +3,7 @@ import type { JSX } from 'react';
 import { SystemDetailPage } from '@/features/systems/components/system-detail-page';
 import { SLUG_PLACEHOLDER } from '@/features/systems/lib/slug';
 
-export const metadata: Metadata = { title: 'Sistema' };
+export const metadata: Metadata = { title: 'SGD' };
 
 // Static export: one prerendered page ('_') served for every slug; the page reads the real one from the URL
 export const generateStaticParams = (): { slug: string }[] => [{ slug: SLUG_PLACEHOLDER }];
