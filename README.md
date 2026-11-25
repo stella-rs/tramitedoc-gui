@@ -25,12 +25,12 @@ Un solo código Next.js 16 (App Router, **export estático**) + React 19 + TypeS
 ```
 
 - **tramitedoc-agent**: en cada PC; firma con DNIe / almacén del SO por WebSocket.
-- **tramitedoc-api**: servidor; firma en servidor con API key por sistema,
+- **tramitedoc-api**: servidor; firma en servidor con la API key del SGD de cada entidad,
   perfiles de firma, auditoría; administración protegida con Zitadel (rol `admin`).
 - **tramitedoc-gui** (este repo): la consola.
 
 La plataforma sigue el modelo del **agente automatizado de Firma Perú**: cada
-sistema tiene una credencial (API key) y **perfiles de firma** con parámetros
+SGD de cada entidad tiene una credencial (API key) y **perfiles de firma** con parámetros
 equivalentes al `param` de Firma Perú (`signatureLevel`, `webTsa`,
 `signatureReason`, `stampPage`, `positionx`/`positiony`, …).
 
@@ -38,11 +38,10 @@ equivalentes al `param` de Firma Perú (`signatureLevel`, `webTsa`,
 
 | Página | Login | Qué hace |
 |---|---|---|
-| Inicio | sí | Salud y versión de la API, conteos (sistemas, perfiles, firmas recientes); estado del agente local solo en escritorio |
-| Entidades | sí | Entidades con su Zitadel. Detalle en `/tenant/<slug>/`: resumen y sistemas, logos de la entidad (los heredan sus sistemas), plantillas de prueba generadas por su SGD (cada una con su perfil o tipo de sello), certificados de prueba y pruebas de firma con uno de sus sistemas |
-| Sistemas | sí | API keys: crear (la key en claro se muestra **una sola vez**, con botón copiar), editar nombre / validación de dominios / vencimiento, revocar, dominios permitidos. Detalle en `/system/<slug>/` con pruebas de firma sobre plantillas |
-| Perfiles de firma | sí | Perfiles globales o por sistema; formulario con las mismas reglas que la API; **editor visual de posición** del sello sobre un PDF de muestra; panel de equivalencias con Firma Perú |
-| Auditoría | sí | Registro paginado de firmas con badges de éxito / error y filtros |
+| Inicio | sí | Salud y versión de la API, conteos (credenciales SGD, certificados, perfiles, firmas recientes); estado del agente local solo en escritorio |
+| Entidades | sí | Entidades con su Zitadel. Detalle en `/tenant/<slug>/`: resumen, **SGD** (su credencial/API key: crear —la key en claro se muestra **una sola vez**, con las variables `APP__TRAMITEDOC__API_KEY` / `APP__TRAMITEDOC__API_URL` del sgd-api—, editar, dominios, revocar, rotar), logos (el único lugar para los logos del sello), plantillas de prueba generadas por su SGD (cada una con su perfil o tipo de sello), certificados de prueba y pruebas de firma |
+| Perfiles de firma | sí | Perfiles globales o por entidad («SGD de <entidad>»; en la API siguen siendo por `key_id`); formulario con las mismas reglas que la API; **editor visual de posición** del sello sobre un PDF de muestra; panel de equivalencias con Firma Perú |
+| Auditoría | sí | Registro paginado de firmas (por entidad / SGD) con badges de éxito / error y filtros |
 | Firmar / Validar | no | Prueba con el agente local (**solo escritorio**: la consola web es solo de administración y redirige estas rutas a `/`) |
 | Ajustes | no | Tema, configuración de la compilación; logos del agente **solo en escritorio** |
 
@@ -135,7 +134,7 @@ docker run -p 8080:80 tramitedoc-gui
 ```
 
 `nginx.conf` sirve `out/`: cada página es `<ruta>/index.html` (`trailingSlash: true`) y las
-rutas desconocidas dan `404.html`. `/system/[slug]` y `/tenant/[slug]` se prerenderizan una sola vez como
+rutas desconocidas dan `404.html`. `/system/` (la antigua lista de sistemas) redirige a `/tenant/`; `/system/<slug>/` sigue disponible solo por compatibilidad, sin enlaces desde la consola. `/system/[slug]` y `/tenant/[slug]` se prerenderizan una sola vez como
 `/system/_/` y `/tenant/_/`; nginx sirve esa página (y los `__next.*.txt` que pide el router) para cualquier
 `/system/<slug>/` o `/tenant/<slug>/` de 18 `[a-z0-9]`. Otro servidor estático necesita la misma reescritura.
 

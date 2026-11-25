@@ -33,7 +33,9 @@ features/
         └── index.ts
 ```
 
-Modules: `auth`, `agent` (local agent WebSocket), `home`, `systems`, `profiles`, `certificates`, `audit`, `signer`, `validate`, `settings`.
+Modules: `auth`, `agent` (local agent WebSocket), `home`, `tenants` (entities and their detail page: SGD credential, logos, samples, test certificates, tests), `systems` (API keys, logos and test runs: hooks/actions/components reused by `tenants`; its `/system` pages stay only for old links), `profiles`, `certificates`, `audit`, `signer`, `validate`, `settings`.
+
+The console is centred on each entity's SGD: an API key with `tenant_id` is "the SGD of that entity" and the UI names it «SGD de <entidad>» (`sgdLabels`, `useSgdLabels` in `features/tenants`). Nothing links to `/system`.
 
 Each module keeps its own `components`, `hooks`, `actions` and `types`. Do not move them to global folders if they belong to one feature. Shared, feature-agnostic pieces go to `components/ui`, `components/layout`, `lib/` or `hooks/`.
 
