@@ -4,22 +4,24 @@ import { AlertCircle, FileSearch, FolderOpen, Loader2, ShieldCheck, ShieldQuesti
 import type { JSX } from 'react';
 import { Button } from '@/components/ui/button';
 import { AgentDisconnected } from '@/features/agent/components/agent-disconnected';
+import { AdminLoginNotice } from '@/features/signer/components/admin-login-notice';
 import type { ValidateContentProps } from '../types';
 import { SignatureCard } from './signature-card';
 import { ValidateCentered } from './validate-centered';
 
-// Body of the validation panel: agent, picking, validating, error, no signatures or the result
+// Body of the validation panel: agent or login, picking, validating, error, no signatures or the result
 export const ValidateContent = ({ view }: ValidateContentProps): JSX.Element => {
-  if (!view.isConnected) return <AgentDisconnected />;
-  if (view.pdf.preparing || view.validateStatus === 'validating') {
+  if (view.source === 'agent' && !view.isConnected) return <AgentDisconnected />;
+  if (view.source === 'server' && !view.session.available) return <AdminLoginNotice session={view.session} what="validar el PDF en el servidor" />;
+  if (view.staging || view.validateStatus === 'validating') {
     return (
       <ValidateCentered>
         <Loader2 size={48} className="animate-spin text-brand" />
-        <p className="text-sm text-muted-foreground">{view.pdf.preparing ? 'Enviando el PDF al agente…' : 'Validando firmas…'}</p>
+        <p className="text-sm text-muted-foreground">{view.staging ? 'Enviando el PDF al agente…' : 'Validando firmas…'}</p>
       </ValidateCentered>
     );
   }
-  if (!view.localPath) {
+  if (!view.file) {
     return (
       <ValidateCentered>
         <FileSearch size={48} className="text-muted-foreground opacity-40" />
@@ -37,7 +39,7 @@ export const ValidateContent = ({ view }: ValidateContentProps): JSX.Element => 
           <AlertCircle size={48} />
         </div>
         <h3 className="text-lg font-bold text-destructive">Error al validar</h3>
-        <p className="mx-auto max-w-xs text-sm text-muted-foreground">{view.validateResponse?.message || 'No se pudo leer el documento.'}</p>
+        <p className="mx-auto max-w-xs text-sm text-muted-foreground">{view.message || 'No se pudo leer el documento.'}</p>
       </ValidateCentered>
     );
   }
