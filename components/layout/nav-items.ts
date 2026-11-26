@@ -51,7 +51,9 @@ export const currentNavItem = (pathname: string, access: NavAccess): NavItem | u
 // Label of the current page for the header breadcrumb
 export const currentNavLabel = (pathname: string, access: NavAccess): string => currentNavItem(pathname, access)?.label ?? 'No encontrado';
 
-// Header trail: the section, plus the sub-page (`detail` or the raw path segment) under it
+// Header trail: the section, plus the sub-page under it: its `detail` (e.g. the entity's name), '…' until it loads.
+// Never the raw segment: the static export prerenders /tenant/_/ and the browser hydrates /tenant/<slug>/, so text
+// from the URL would differ between both renders (React #418).
 export const breadcrumbTrail = (pathname: string, access: NavAccess, detail?: string | null): Breadcrumb[] => {
   const item = currentNavItem(pathname, access);
   if (!item) return [{ label: 'No encontrado' }];
@@ -59,5 +61,5 @@ export const breadcrumbTrail = (pathname: string, access: NavAccess, detail?: st
     .slice(item.to.length)
     .replace(/^\/+|\/+$/g, '');
   if (item === HOME_ITEM || !rest) return [{ label: item.label }];
-  return [{ label: item.label, to: item.linkTo ?? item.to }, { label: detail || decodeURIComponent(rest.split('/')[0]) }];
+  return [{ label: item.label, to: item.linkTo ?? item.to }, { label: detail || '…' }];
 };

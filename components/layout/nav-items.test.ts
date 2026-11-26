@@ -38,7 +38,9 @@ describe('currentNavLabel', () => {
 describe('breadcrumbTrail', () => {
   it('links the section and names the sub-page', () => {
     expect(breadcrumbTrail('/tenant', FULL)).toEqual([{ label: 'Entidades' }]);
-    expect(breadcrumbTrail('/tenant/abc123', FULL)).toEqual([{ label: 'Entidades', to: '/tenant' }, { label: 'abc123' }]);
+    // Not the URL segment: the prerender ('_') and the browser (the slug) must render the same text
+    expect(breadcrumbTrail('/tenant/abc123', FULL)).toEqual([{ label: 'Entidades', to: '/tenant' }, { label: '…' }]);
+    expect(breadcrumbTrail('/tenant/_/', FULL)).toEqual(breadcrumbTrail('/tenant/abc123/', FULL));
     expect(breadcrumbTrail('/tenant/abc123/', FULL, 'GORE Ayacucho')).toEqual([{ label: 'Entidades', to: '/tenant' }, { label: 'GORE Ayacucho' }]);
   });
 
