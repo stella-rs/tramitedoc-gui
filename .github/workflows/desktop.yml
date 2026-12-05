@@ -1,19 +1,27 @@
-# Firma desktop app (Tauri) with the agent bundled, per OS. The agent binaries come from a release of
-# this repo (AGENT_RELEASE): tramitedoc-agent is private, so the default token can't read its releases.
+# Firma desktop app (Tauri) with the agent bundled, per OS. Tags desktop-v<version> (= tauri.conf.json)
+# publish a GitHub release with the installers; workflow_dispatch only builds them (artifacts).
+# The agent comes from its public release on R2 (scripts/fetch-agent.*, AGENT_VERSION).
 name: Escritorio
 
 on:
   push:
-    branches: ['feat/desktop-agent-sidecar']
     tags: ['desktop-v*']
+  pull_request:
+    paths:
+      - 'src-tauri/tauri*.conf.json'
+      - 'scripts/fetch-agent.*'
+      - '.github/workflows/desktop.yml'
   workflow_dispatch:
     inputs:
-      agent_release:
-        description: Release de este repo con los binarios del agente
-        default: agent-v2.0.0-beta.1
+      agent_version:
+        description: Versión del agente a empaquetar
+        default: 2.0.0-beta.2
+
+permissions:
+  contents: read
 
 env:
-  AGENT_RELEASE: ${{ inputs.agent_release || 'agent-v2.0.0-beta.1' }}
+  AGENT_VERSION: ${{ inputs.agent_version || '2.0.0-beta.2' }}
   # Tester build without the API: only Sign / Validate / Settings
   APP__API__URL: ''
   APP__ZITADEL__ISSUER: ''
@@ -24,6 +32,7 @@ jobs:
   build:
     name: Firma (${{ matrix.platform }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -67,14 +76,12 @@ jobs:
         with:
           workspaces: src-tauri
 
-      - name: Agente
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p src-tauri/binaries
-          gh release download "$AGENT_RELEASE" -p '${{ matrix.asset }}' -O 'src-tauri/binaries/${{ matrix.dest }}'
-          chmod 755 'src-tauri/binaries/${{ matrix.dest }}'
+      - name: Agente (Windows)
+        if: runner.os == 'Windows'
+        run: pwsh -File scripts/fetch-agent.ps1
+      - name: Agente (macOS / Linux)
+        if: runner.os != 'Windows'
+        run: bash scripts/fetch-agent.sh
 
       - run: pnpm install --frozen-lockfile
       # tauri.<os>.conf.json is merged automatically
@@ -91,3 +98,30 @@ jobs:
             src-tauri/target/release/bundle/deb/*.deb
             src-tauri/target/release/bundle/appimage/*.AppImage
             src-tauri/target/release/bundle/dmg/*.dmg
+
+  release:
+    name: Publicar release
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: La versión del tag coincide con tauri.conf.json
+        run: |
+          VERSION=$(jq -r .version src-tauri/tauri.conf.json)
+          [ "${GITHUB_REF_NAME}" = "desktop-v$VERSION" ] || { echo "::error::tag ${GITHUB_REF_NAME} != desktop-v$VERSION"; exit 1; }
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Release de GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist && sha256sum * > SHA256SUMS && cd ..
+          pre=""; case "${GITHUB_REF_NAME}" in *-*-*) pre="--prerelease" ;; esac
+          gh release create "${GITHUB_REF_NAME}" dist/* $pre --verify-tag \
+            --title "Firma ${GITHUB_REF_NAME#desktop-v}" \
+            --notes "App de escritorio Firma con el agente ${AGENT_VERSION}."

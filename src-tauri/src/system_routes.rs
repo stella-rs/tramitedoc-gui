@@ -14,9 +14,15 @@ const SECTIONS: [&str; 2] = ["system", "tenant"];
 /// `/<section>/<slug>/rest` -> `/<section>/_/rest`; any other path is left alone.
 pub fn rewrite(path: &str) -> Option<String> {
     SECTIONS.iter().find_map(|section| {
-        let rest = path.strip_prefix('/')?.strip_prefix(section)?.strip_prefix('/')?;
+        let rest = path
+            .strip_prefix('/')?
+            .strip_prefix(section)?
+            .strip_prefix('/')?;
         let (slug, tail) = rest.split_once('/').unwrap_or((rest, ""));
-        let is_slug = slug.len() == SLUG_LEN && slug.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit());
+        let is_slug = slug.len() == SLUG_LEN
+            && slug
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit());
         is_slug.then(|| format!("/{section}/_/{tail}"))
     })
 }
@@ -75,16 +81,40 @@ mod tests {
 
     #[test]
     fn maps_slugs_to_the_placeholder() {
-        assert_eq!(rewrite("/system/7a9918f775ba1fc6af/index.html").as_deref(), Some("/system/_/index.html"));
-        assert_eq!(rewrite("/system/7a9918f775ba1fc6af/__next._tree.txt").as_deref(), Some("/system/_/__next._tree.txt"));
-        assert_eq!(rewrite("/system/7a9918f775ba1fc6af").as_deref(), Some("/system/_/"));
-        assert_eq!(rewrite("/tenant/7a9918f775ba1fc6af/index.html").as_deref(), Some("/tenant/_/index.html"));
-        assert_eq!(rewrite("/tenant/7a9918f775ba1fc6af").as_deref(), Some("/tenant/_/"));
+        assert_eq!(
+            rewrite("/system/7a9918f775ba1fc6af/index.html").as_deref(),
+            Some("/system/_/index.html")
+        );
+        assert_eq!(
+            rewrite("/system/7a9918f775ba1fc6af/__next._tree.txt").as_deref(),
+            Some("/system/_/__next._tree.txt")
+        );
+        assert_eq!(
+            rewrite("/system/7a9918f775ba1fc6af").as_deref(),
+            Some("/system/_/")
+        );
+        assert_eq!(
+            rewrite("/tenant/7a9918f775ba1fc6af/index.html").as_deref(),
+            Some("/tenant/_/index.html")
+        );
+        assert_eq!(
+            rewrite("/tenant/7a9918f775ba1fc6af").as_deref(),
+            Some("/tenant/_/")
+        );
     }
 
     #[test]
     fn leaves_other_paths_alone() {
-        for p in ["/system/index.html", "/system/_/index.html", "/system/ABCDEFGHIJKLMNOPQR/", "/profile/7a9918f775ba1fc6af/", "/tenant/index.html", "/tenant/_/index.html", "/systemx/7a9918f775ba1fc6af/", "/index.html"] {
+        for p in [
+            "/system/index.html",
+            "/system/_/index.html",
+            "/system/ABCDEFGHIJKLMNOPQR/",
+            "/profile/7a9918f775ba1fc6af/",
+            "/tenant/index.html",
+            "/tenant/_/index.html",
+            "/systemx/7a9918f775ba1fc6af/",
+            "/index.html",
+        ] {
             assert_eq!(rewrite(p), None, "{p}");
         }
     }
