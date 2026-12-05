@@ -8,27 +8,39 @@ else
 	RM := rm -rf
 endif
 IMAGE ?= tramitedoc-gui
-.PHONY: help deps check lint test typecheck dev/web build/web preview/web docker \
+.PHONY: help deps check lint test typecheck check/desktop fmt/desktop lint/desktop test/desktop dev/web build/web preview/web docker \
 	dev/desktop build/desktop fetch-agent build/windows build/macos build/linux clean
 
 # Info
 help:
 	@awk '/^# /{h=substr($$0,3);next} /^[a-zA-Z_\/-]+:/{if(h!=""){printf "%s%s\n",(n++?"\n":""),h;h=""} sub(/:.*/,"");print "  "$$0}' $(MAKEFILE_LIST)
 
-# Dependencies and quality
+# Dependencies and quality (same as CI); test accepts T=<file or pattern>, e.g. make test T=sign-placement
 deps:
-	pnpm install
+	pnpm install --frozen-lockfile
 
-check: lint typecheck test build/web
+check: lint typecheck test build/web check/desktop
 
 lint: deps
 	pnpm lint
 
 test: deps
-	pnpm test
+	pnpm test $(T)
 
 typecheck: deps
 	pnpm typecheck
+
+# Desktop app's Rust (src-tauri); needs the agent sidecar: make fetch-agent
+check/desktop: fmt/desktop lint/desktop test/desktop
+
+fmt/desktop:
+	cd src-tauri && cargo fmt --check
+
+lint/desktop:
+	cd src-tauri && cargo clippy --all-targets --locked -- -D warnings
+
+test/desktop:
+	cd src-tauri && cargo test --locked
 
 # Web console (http://localhost:1420); build/web writes the static export to out/ (serve it as nginx.conf does)
 dev/web: deps

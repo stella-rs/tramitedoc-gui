@@ -118,7 +118,7 @@ requisitos de Tauri de cada SO.
 ```bash
 cp .env.example .env.local   # completa los valores
 make dev/web                 # http://localhost:1420
-make check                   # eslint + tsc + vitest + build web
+make check                   # lo mismo que la CI: web (eslint, tsc, vitest, build) y Rust de escritorio
 ```
 
 | Make                 | pnpm               |                                                     |
@@ -127,9 +127,22 @@ make check                   # eslint + tsc + vitest + build web
 | `make build/web`     | `pnpm build`       | Export estático en `out/`                           |
 | `make lint`          | `pnpm lint`        | ESLint (`eslint-config-next`)                       |
 | `make test`          | `pnpm test`        | Tests (vitest, `*.test.ts` junto a cada módulo)     |
+| `make test T=sign-placement` | `pnpm test sign-placement` | Solo los tests que coinciden            |
+| `make check/desktop` |                    | Rust de escritorio: `cargo fmt`, clippy y tests (antes, `make fetch-agent`) |
 | `make typecheck`     | `pnpm typecheck`   | `tsc --noEmit`                                      |
 | `make dev/desktop`   | `pnpm tauri dev`   | App de escritorio en desarrollo                     |
 | `make build/desktop` | `pnpm tauri build` | App de escritorio para el SO actual                 |
+
+### CI/CD
+
+| Workflow | Cuándo | Qué hace |
+| --- | --- | --- |
+| `ci.yml` | Cada PR y push a `main` | Consola web (`make lint typecheck test build/web`) y Rust de escritorio (`make check/desktop`) |
+| `release.yml` | Tag `v<versión>` (= `package.json`) | Publica `ghcr.io/stella-rs/tramitedoc-gui:<versión>` y `:beta`/`:latest`. En PRs que tocan `Dockerfile`/`nginx.conf` solo construye y prueba la imagen |
+| `desktop.yml` | Tag `desktop-v<versión>` (= `tauri.conf.json`) | Instaladores de Firma (Windows, macOS, Linux) con el agente `AGENT_VERSION`, en una release de GitHub |
+
+La imagen incrusta `APP__API__URL` y `APP__ZITADEL__*` al construirse: configúralas como variables del
+repositorio (Settings → Secrets and variables → Actions → Variables) antes del primer tag.
 
 ### Despliegue (Docker + nginx)
 

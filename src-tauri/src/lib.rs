@@ -24,10 +24,12 @@ pub fn run() {
 
     // macOS/Linux: the app starts its bundled agent; Windows installs it as a scheduled task
     #[cfg(not(windows))]
-    let builder = builder.manage(agent_sidecar::AgentChild::default()).setup(|app| {
-        agent_sidecar::start(app.handle());
-        Ok(())
-    });
+    let builder = builder
+        .manage(agent_sidecar::AgentChild::default())
+        .setup(|app| {
+            agent_sidecar::start(app.handle());
+            Ok(())
+        });
 
     builder
         .build(context)

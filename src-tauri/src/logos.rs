@@ -43,11 +43,20 @@ pub fn get_logo_status(kind: String) -> Result<LogoStatus, String> {
     let filename = filename_for(&kind)?;
     let path = assets_dir().join(filename);
     if path.exists() {
-        let bytes = fs::read(&path).map_err(|e| format!("No se pudo leer {}: {e}", path.display()))?;
+        let bytes =
+            fs::read(&path).map_err(|e| format!("No se pudo leer {}: {e}", path.display()))?;
         let data_url = format!("data:image/png;base64,{}", BASE64.encode(&bytes));
-        Ok(LogoStatus { exists: true, data_url: Some(data_url), path: path.display().to_string() })
+        Ok(LogoStatus {
+            exists: true,
+            data_url: Some(data_url),
+            path: path.display().to_string(),
+        })
     } else {
-        Ok(LogoStatus { exists: false, data_url: None, path: path.display().to_string() })
+        Ok(LogoStatus {
+            exists: false,
+            data_url: None,
+            path: path.display().to_string(),
+        })
     }
 }
 
@@ -66,10 +75,17 @@ pub fn reset_logo(app: tauri::AppHandle, kind: String) -> Result<(), String> {
     let filename = filename_for(&kind)?;
     let resource_path = app
         .path()
-        .resolve(format!("assets/{filename}"), tauri::path::BaseDirectory::Resource)
+        .resolve(
+            format!("assets/{filename}"),
+            tauri::path::BaseDirectory::Resource,
+        )
         .map_err(|e| format!("No se pudo ubicar el recurso empaquetado: {e}"))?;
-    let bytes = fs::read(&resource_path)
-        .map_err(|e| format!("No se encontró el logo original empaquetado ({}): {e}", resource_path.display()))?;
+    let bytes = fs::read(&resource_path).map_err(|e| {
+        format!(
+            "No se encontró el logo original empaquetado ({}): {e}",
+            resource_path.display()
+        )
+    })?;
     let dir = assets_dir();
     fs::create_dir_all(&dir).map_err(|e| format!("No se pudo crear {}: {e}", dir.display()))?;
     fs::write(dir.join(filename), &bytes).map_err(|e| e.to_string())

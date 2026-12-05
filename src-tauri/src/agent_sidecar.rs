@@ -38,7 +38,9 @@ fn assets_dir() -> PathBuf {
 
 /// Copies the bundled logos and font only where the user has none (never overwrites theirs).
 fn seed_assets(app: &tauri::AppHandle) {
-    let Ok(bundled) = app.path().resource_dir().map(|d| d.join("assets")) else { return };
+    let Ok(bundled) = app.path().resource_dir().map(|d| d.join("assets")) else {
+        return;
+    };
     let dest = assets_dir();
     if std::fs::create_dir_all(&dest).is_err() {
         return;
@@ -60,7 +62,12 @@ pub fn start(app: &tauri::AppHandle) {
         eprintln!("No se encontró el agente empaquetado junto a la aplicación");
         return;
     };
-    match Command::new(&path).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn() {
+    match Command::new(&path)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+    {
         Ok(child) => *app.state::<AgentChild>().0.lock().unwrap() = Some(child),
         Err(e) => eprintln!("No se pudo iniciar el agente ({}): {e}", path.display()),
     }

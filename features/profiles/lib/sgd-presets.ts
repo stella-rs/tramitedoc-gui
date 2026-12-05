@@ -5,7 +5,7 @@ import { A4, clampStamp, STAMP_SIZE } from './stamp-math';
 // Gap between the SGD signature block and the stamp, in points
 const GAP = 8;
 
-// SGD signature block per template (pdf.js on testdata/pdf/sgd-*.pdf): right edge and top in points, page 1
+// SGD signature block per template (pdf.js on test/pdf/sgd-*.pdf of tramitedoc-agent): right edge and top in points, page 1
 const BLOCKS: { template: string; doc: string; right: number; top: number }[] = [
   { template: 'sgd-carta', doc: 'Carta', right: 403, top: 350 },
   { template: 'sgd-informe', doc: 'Informe', right: 425, top: 531 },
