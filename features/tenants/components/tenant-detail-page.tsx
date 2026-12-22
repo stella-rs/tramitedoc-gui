@@ -1,6 +1,6 @@
 'use client';
 
-import { FileKey, FileText, FlaskConical, ImageIcon, KeyRound, LayoutDashboard, Loader2, ShieldCheck } from 'lucide-react';
+import { FileKey, FileText, FlaskConical, ImageIcon, KeyRound, LayoutDashboard, Loader2, ShieldCheck, Stamp } from 'lucide-react';
 import type { JSX, ReactNode } from 'react';
 import { ApiErrorAlert } from '@/components/layout/api-error-alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -16,6 +16,7 @@ import { TenantNotFound } from './tenant-not-found';
 import { TenantOverview } from './tenant-overview';
 import { TenantTemplates } from './tenant-templates';
 import { TenantSgd } from './tenant-sgd';
+import { TenantStamps } from './tenant-stamps';
 import { TenantTests } from './tenant-tests';
 
 const TAB_ICONS: Record<TenantTab, ReactNode> = {
@@ -23,12 +24,13 @@ const TAB_ICONS: Record<TenantTab, ReactNode> = {
   sgd: <KeyRound size={15} />,
   logos: <ImageIcon size={15} />,
   plantillas: <FileText size={15} />,
+  sellos: <Stamp size={15} />,
   certificados: <FileKey size={15} />,
   'certificados-prueba': <ShieldCheck size={15} />,
   pruebas: <FlaskConical size={15} />,
 };
 
-// /tenant/<slug>: header with the entity's actions, then tabs (summary, SGD credential, certificates, logos, templates, test certificates, tests)
+// /tenant/<slug>: header with the entity's actions, then tabs (summary, SGD credential, certificates, logos, templates, stamps, test certificates, tests)
 export const TenantDetailPage = (): JSX.Element => {
   const page = useTenantDetailPage();
   const tenant = page.tenant;
@@ -72,6 +74,9 @@ export const TenantDetailPage = (): JSX.Element => {
         </TabsContent>
         <TabsContent value="plantillas">
           <TenantTemplates tenant={tenant} types={page.documentTypes} samples={page.samples} profiles={profiles} systems={page.systems} />
+        </TabsContent>
+        <TabsContent value="sellos">
+          <TenantStamps tenant={tenant} types={page.documentTypes} />
         </TabsContent>
         <TabsContent value="certificados">
           <TenantCertificatesPanel tenant={tenant} query={page.certificates} />

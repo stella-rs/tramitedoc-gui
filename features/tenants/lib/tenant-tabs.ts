@@ -8,6 +8,7 @@ export const TENANT_TABS: { value: TenantTab; label: string }[] = [
   { value: 'certificados', label: 'Certificados' },
   { value: 'logos', label: 'Logos' },
   { value: 'plantillas', label: 'Plantillas' },
+  { value: 'sellos', label: 'Sellos' },
   { value: 'certificados-prueba', label: 'Certificados de prueba' },
   { value: 'pruebas', label: 'Pruebas' },
 ];

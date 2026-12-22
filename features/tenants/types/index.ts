@@ -2,7 +2,7 @@ import type { FormEvent } from 'react';
 import type { ActionQueryState, HashTabState } from '@/hooks/types';
 import type { ApiFailure } from '@/lib/api/types';
 import type { PickedFile } from '@/lib/types';
-import type { StampStyle } from '@/features/profiles/types';
+import type { Fraction, PageMode, StampStyle } from '@/features/profiles/types';
 import type { ServerCertificateList } from '@/features/certificates/types';
 import type { AllowedDomain, ApiKey, CertificateChoice, CertificateOption, PreviewDoc, ResultRow, RunSummary, SystemLogoList, SystemProfile, SystemProfileList, TemplatePdf, TestTemplate } from '@/features/systems/types';
 
@@ -191,7 +191,7 @@ export interface SampleFormValues {
 
 // ─── Entity detail page ───
 
-export type TenantTab = 'resumen' | 'sgd' | 'certificados' | 'logos' | 'plantillas' | 'certificados-prueba' | 'pruebas';
+export type TenantTab = 'resumen' | 'sgd' | 'certificados' | 'logos' | 'plantillas' | 'sellos' | 'certificados-prueba' | 'pruebas';
 
 export interface UseTenantDetailPageResult {
   slug: string;
@@ -566,4 +566,102 @@ export interface TemplateDocxCellProps {
 
 export interface TemplateSyncBadgeProps {
   state: TemplateSyncState;
+}
+
+// Fixed stamp position of a document type and style (GET /api/admin/tenants/{ref}/stamps); the SGD edits the same rows
+export interface DocTypeStamp {
+  code: string;
+  stamp_style: StampStyle;
+  page_mode: PageMode;
+  // 1-based pages when page_mode is "list"
+  pages: number[];
+  // Page fractions from the top-left corner (left edge and top edge of the stamp); 0,0 = the engine default
+  stamp_x: number;
+  stamp_y: number;
+  // The signing request cannot change the position or the pages
+  locked: boolean;
+  version: number;
+  // "console:<sub>" or "sgd:<key id>"
+  updated_by: string;
+  updated_at: string;
+}
+
+export interface DocTypeStampList {
+  stamps: DocTypeStamp[];
+}
+
+// PUT body; without `version` it creates or overwrites
+export interface PutDocTypeStampInput {
+  page_mode: PageMode;
+  pages?: number[];
+  stamp_x: number;
+  stamp_y: number;
+  locked: boolean;
+  version?: number;
+}
+
+// The stamp dialog as it holds it
+export interface StampFormValues {
+  code: string;
+  style: StampStyle;
+  pageMode: PageMode;
+  // "1, 3-5" when pageMode is "list"
+  pages: string;
+  position: Fraction;
+  locked: boolean;
+}
+
+export interface StampRow {
+  stamp: DocTypeStamp;
+  // Catalog name of the type ('' if it left the SGD catalog)
+  typeName: string;
+}
+
+export interface UseDeleteDocTypeStampResult {
+  // Resolves with the error message or null
+  run: (ref: string, code: string, style: StampStyle) => Promise<string | null>;
+}
+
+export interface UseStampFormResult {
+  values: StampFormValues;
+  setValues: (changes: Partial<StampFormValues>) => void;
+  busy: boolean;
+  error: string | null;
+  // The row changed elsewhere since it was read: reload before saving again
+  conflict: boolean;
+  submit: (e: FormEvent) => Promise<void>;
+}
+
+export interface UseTenantStampsResult {
+  outdated: boolean;
+  loading: boolean;
+  error: ApiFailure | null;
+  rows: StampRow[];
+  types: DocumentType[];
+  emptyCatalog: boolean;
+  // Open dialog: null = closed; stamp null = new
+  dialog: { stamp: DocTypeStamp | null } | null;
+  openNew: () => void;
+  openEdit: (stamp: DocTypeStamp) => void;
+  closeDialog: () => void;
+  deleting: DocTypeStamp | null;
+  askDelete: (stamp: DocTypeStamp) => void;
+  cancelDelete: () => void;
+  confirmDelete: () => Promise<string | null>;
+  reload: () => void;
+}
+
+export interface TenantStampsProps {
+  tenant: Tenant;
+  types: ActionQueryState<DocumentTypeList | null>;
+}
+
+export interface StampDialogProps {
+  tenant: Tenant;
+  open: boolean;
+  stamp: DocTypeStamp | null;
+  types: DocumentType[];
+  existing: DocTypeStamp[];
+  onClose: () => void;
+  onSaved: () => void;
 }
