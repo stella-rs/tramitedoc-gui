@@ -4,3 +4,10 @@ allowBuilds:
   # Their postinstalls only print a reminder to run `astryx init`
   '@astryxdesign/core': false
   '@astryxdesign/cli': false
+
+# Dependabot: versiones corregidas de dependencias transitivas (solo desarrollo)
+overrides:
+  # GHSA cross-spawn: inyección de comandos/argumentos en Windows (vía eslint)
+  'cross-spawn@>=7.0.0 <7.1.1': ^7.1.1
+  # GHSA css-what: desbordamiento de pila y delimitadores CSS (vía @astryxdesign/cli → linkedom)
+  'css-what@<8.1.0': ^8.1.0
