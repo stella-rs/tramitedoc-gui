@@ -13,7 +13,7 @@ The console is **one static export** (`output: 'export'`, `trailingSlash: true`)
 - No server actions (`'use server'`), no route handlers, no `proxy.ts`/middleware, no cookies, no `headers()`, no ISR, no `next/image` optimization (`images.unoptimized`).
 - Pages are prerendered at build time. Anything that touches `window`, `localStorage`, `navigator`, WebSocket, pdf.js or Tauri runs **only in the browser**: inside effects/handlers, behind `useSyncExternalStore`, or in a module loaded with `next/dynamic(..., { ssr: false })` (e.g. `components/layout/pdf-viewer.tsx`).
 - Tauri plugins (`@tauri-apps/*`) are imported dynamically inside the function that needs them (see `lib/pick-pdf.ts`, `lib/save-file.ts`).
-- Desktop vs web is a **build-time constant**: `IS_TAURI` / `ADMIN_ENABLED` / `AGENT_ENABLED` / `AUTH_CONFIGURED` in `lib/env.ts`. `AGENT_ENABLED` (today always true: web and desktop) gates the agent (provider, header badge, `/sign`, `/validate`); read it with `useOptionalAgent()` outside the agent pages. Firmar / Validar are outside the admin gate: their server options (test certificate, profiles, server validation) call `/api/admin/*` only when `useAdminSession().available`. Never detect Tauri from `window`.
+- Desktop vs web is a **build-time constant**: `IS_TAURI` / `ADMIN_ENABLED` / `AGENT_ENABLED` / `AUTH_CONFIGURED` in `lib/env.ts`. `AGENT_ENABLED` (today always true: web and desktop) gates the agent (provider, header badge, `/sign`, `/validate`); read it with `useOptionalAgent()` outside the agent pages. Firmar / Validar are outside the admin gate: their server options (test certificate, server validation) call `/api/admin/*` only when `useAdminSession().available`. Never detect Tauri from `window`.
 - Build variables: only the `APP__*` whitelist in `next.config.ts` reaches the bundle, read through `config` in `lib/env.ts`.
 - Dynamic routes need `generateStaticParams`. `/system/[slug]` (and `/tenant/[slug]`, the same way) exports a single `'_'` page (`SLUG_PLACEHOLDER`); nginx (`nginx.conf`) and Tauri (`src-tauri/src/system_routes.rs`) serve it for every real slug, and the page reads the real slug from the URL with `useSystemSlug()` (`features/systems/hooks/use-system-slug.ts`), never from `params`.
 - Links use `next/link` / `useRouter` from `next/navigation`. Paths end with `/` at runtime (`/system/`); compare paths with `normalizePath` (`components/layout/nav-items.ts`).
@@ -33,7 +33,7 @@ features/
         └── index.ts
 ```
 
-Modules: `auth`, `agent` (local agent WebSocket), `home`, `tenants` (entities and their detail page: SGD credential, logos, samples, test certificates, tests), `systems` (API keys, logos and test runs: hooks/actions/components reused by `tenants`; its `/system` pages stay only for old links), `profiles`, `certificates`, `audit`, `signer`, `validate`, `settings`.
+Modules: `auth`, `agent` (local agent WebSocket), `home`, `tenants` (entities and their detail page: SGD credential, logos, samples, test certificates, tests), `systems` (API keys, logos and test runs: hooks/actions/components reused by `tenants`; its `/system` pages stay only for old links), `profiles` (stamp styles, geometry and the position editor), `certificates`, `audit`, `signer`, `validate`.
 
 The console is centred on each entity's SGD: an API key with `tenant_id` is "the SGD of that entity" and the UI names it «SGD de <entidad>» (`sgdLabels`, `useSgdLabels` in `features/tenants`). Nothing links to `/system`.
 
@@ -45,7 +45,7 @@ Each module keeps its own `components`, `hooks`, `actions` and `types`. Do not m
 
 # 2. Types and Interfaces
 
-All types and interfaces of a module live in `features/<module>/types/index.ts` — including component props. Do not create `*.types.ts` / `*.interface.ts` files. Components, hooks and actions import from `../types`. Never duplicate a type across modules: import it from the module that owns it (e.g. `import type { SigningProfile } from '@/features/profiles/types'`).
+All types and interfaces of a module live in `features/<module>/types/index.ts` — including component props. Do not create `*.types.ts` / `*.interface.ts` files. Components, hooks and actions import from `../types`. Never duplicate a type across modules: import it from the module that owns it (e.g. `import type { StampStyle } from '@/features/profiles/types'`).
 
 Cross-feature API plumbing types (`ActionResult`, `ApiFailure`, `RequestOptions`) live in `lib/api/types.ts`.
 
@@ -137,7 +137,7 @@ No transformation, but the same separation: Component → Hook → Action.
 
 # 10. Specialized GET
 
-One action per endpoint, even when the same endpoint is called with or without filters/pagination: parameters are optional arguments of that single action (e.g. `getAuditAction({ limit, offset })`, `getProfilesAction({ keyId })`).
+One action per endpoint, even when the same endpoint is called with or without filters/pagination: parameters are optional arguments of that single action (e.g. `getAuditAction({ limit, offset })`).
 
 ---
 
