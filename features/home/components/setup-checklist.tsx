@@ -18,7 +18,7 @@ export const SetupChecklist = ({ steps }: SetupChecklistProps): JSX.Element => {
             {done} de {steps.length}
           </span>
         </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done} aria-label="Progreso de la puesta en marcha">
+        <div className="h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done} aria-label="Progreso de la puesta en marcha">
           <div className="h-full rounded-full bg-linear-to-r from-brand to-brand-vivid transition-[width]" style={{ width: `${(done / steps.length) * 100}%` }} />
         </div>
       </header>

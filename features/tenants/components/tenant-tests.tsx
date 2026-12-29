@@ -6,21 +6,23 @@ import { ApiErrorAlert } from '@/components/layout/api-error-alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox, Select } from '@/components/ui/form';
+import { CertificateKeyDialog } from '@/features/certificates/components/certificate-key-dialog';
 import { CertificateSelect } from '@/features/systems/components/certificate-select';
 import { PdfPreviewDialog } from '@/features/systems/components/pdf-preview-dialog';
 import { TestResultCard } from '@/features/systems/components/test-result-card';
 import { caseKey } from '@/features/systems/lib/test-runs';
+import { isTenantTemplate } from '@/features/systems/lib/test-sign-body';
 import { useTenantTests } from '../hooks/use-tenant-tests';
 import type { TenantTestsProps } from '../types';
 
-// Pruebas tab of an entity: signs its samples (each with its guide) and, optionally, the SGD templates as its SGD
-export const TenantTests = ({ tenant, systems, profiles, onCreateSgd, typeNames }: TenantTestsProps): JSX.Element => {
-  const t = useTenantTests(tenant, systems, profiles, typeNames);
+// Pruebas tab of an entity: signs its templates (each with its stamp) and, optionally, the SGD templates as its SGD
+export const TenantTests = ({ tenant, systems, version, onCreateSgd }: TenantTestsProps): JSX.Element => {
+  const t = useTenantTests(tenant, systems, version);
 
   return (
     <section aria-label="Pruebas de firma de la entidad" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <p className="max-w-2xl text-sm text-muted-foreground">Firma todas las plantillas de prueba de la entidad, cada una con su guía, como su SGD (sus perfiles y los logos de la entidad) y valida cada PDF. No usa la API key ni se registra en la auditoría.</p>
+        <p className="max-w-2xl text-sm text-muted-foreground">Firma el PDF de cada plantilla de la entidad (el subido o el generado del .docx), con el sello elegido y en la posición que tiene su tipo en «Sellos», como su SGD (con los logos de la entidad), y valida cada PDF. No usa la API key; la prueba queda en la auditoría.</p>
         <div className="flex items-center gap-2">
           {t.busy && (
             <Button variant="outline" size="sm" className="gap-1.5" onClick={t.stop}>
@@ -69,7 +71,7 @@ export const TenantTests = ({ tenant, systems, profiles, onCreateSgd, typeNames 
           </label>
           <CertificateSelect id="tenant-test-certificate" options={t.certificateOptions} value={t.certificateChoice} disabled={t.busy} onChange={t.setCertificateChoice} />
         </div>
-        <Checkbox className="sm:col-span-2" label="Incluir las plantillas del SGD de la API" description="Las firma con el perfil SGD de la entidad para ese tipo de documento, o sin perfil." checked={t.includeBuiltin} disabled={t.busy} onChange={(e): void => t.setIncludeBuiltin(e.target.checked)} />
+        <Checkbox className="sm:col-span-2" label="Incluir las plantillas del SGD de la API" description="Las firma con el sello de firma en la posición por defecto." checked={t.includeBuiltin} disabled={t.busy} onChange={(e): void => t.setIncludeBuiltin(e.target.checked)} />
       </fieldset>
 
       <div className="space-y-2">
@@ -77,14 +79,14 @@ export const TenantTests = ({ tenant, systems, profiles, onCreateSgd, typeNames 
         {t.loading ? (
           <Loader2 size={18} className="animate-spin text-brand" />
         ) : t.plan.length === 0 ? (
-          <p className="text-xs text-muted-foreground">No hay PDF de prueba: súbelos en «Plantillas» o incluye las plantillas del SGD de la API.</p>
+          <p className="text-xs text-muted-foreground">La entidad no tiene plantillas .docx: súbelas en «Plantillas» o incluye las plantillas del SGD de la API.</p>
         ) : (
           <ul className="flex flex-wrap gap-2">
             {t.plan.map((row) => (
               <li key={`${row.template.source ?? 'builtin'}:${row.template.id}`} className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs">
                 <span className="font-medium">{row.name}</span>
-                <span className="text-muted-foreground">· {row.guideLabel}</span>
-                {row.template.source !== 'tenant' && <Badge variant="outline">API</Badge>}
+                <span className="text-muted-foreground">· {row.stampLabel}</span>
+                {!isTenantTemplate(row.template) && <Badge variant="outline">API</Badge>}
               </li>
             ))}
           </ul>
@@ -109,6 +111,7 @@ export const TenantTests = ({ tenant, systems, profiles, onCreateSgd, typeNames 
           </div>
         </div>
       )}
+      <CertificateKeyDialog {...t.keyDialog} />
       <PdfPreviewDialog doc={t.preview} onClose={t.closePreview} />
     </section>
   );

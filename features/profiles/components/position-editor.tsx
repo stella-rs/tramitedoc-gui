@@ -9,7 +9,7 @@ import type { PositionEditorProps } from '../types';
 export const PositionEditor: ComponentType<PositionEditorProps> = dynamic(() => import('./position-editor-canvas').then((m) => m.PositionEditorCanvas), {
   ssr: false,
   loading: (): JSX.Element => (
-    <div className="flex h-64 items-center justify-center rounded-lg bg-secondary">
+    <div className="flex h-64 items-center justify-center rounded-lg bg-muted">
       <Loader2 size={20} className="animate-spin text-brand/50" />
     </div>
   ),

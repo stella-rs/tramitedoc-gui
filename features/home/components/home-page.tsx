@@ -10,14 +10,14 @@ import { useHomePage } from '../hooks/use-home-page';
 import { EXPIRY_WARNING_DAYS } from '../lib/home-stats';
 import type { PlatformState } from '../types';
 import { HeroIllustration } from './hero-illustration';
-import { AgentIcon, ApiIcon, CertificateIcon, SignatureIcon, StampIcon, SystemsIcon } from './home-icons';
+import { AgentIcon, ApiIcon, CertificateIcon, SignatureIcon, SystemsIcon } from './home-icons';
 import { RecentActivity } from './recent-activity';
 import { ServiceRow } from './service-row';
 import { SetupChecklist } from './setup-checklist';
 import { StatCard } from './stat-card';
 
 const PLATFORM: Record<PlatformState, { label: string; pill: string; dot: string }> = {
-  checking: { label: 'Comprobando servicios…', pill: 'bg-secondary text-muted-foreground', dot: 'animate-pulse bg-warning' },
+  checking: { label: 'Comprobando servicios…', pill: 'bg-muted text-muted-foreground', dot: 'animate-pulse bg-warning' },
   ok: { label: 'Plataforma operativa', pill: 'bg-success/10 text-success', dot: 'bg-success' },
   degraded: { label: 'Servicio parcial', pill: 'bg-warning/10 text-warning', dot: 'bg-warning' },
   down: { label: 'API sin conexión', pill: 'bg-destructive/10 text-destructive', dot: 'bg-destructive' },
@@ -48,12 +48,12 @@ export const HomePage = (): JSX.Element => {
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild size="lg" className="rounded-full font-semibold">
                 <Link href="/tenant/">
-                  Administrar entidades <ArrowRight aria-hidden="true" />
+                  Administrar entidades <ArrowRight aria-hidden="true" size={16} />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="secondary" className="rounded-full font-semibold">
                 <Link href="/certificate/">
-                  <ShieldCheck aria-hidden="true" /> Certificados
+                  <ShieldCheck aria-hidden="true" size={16} /> Certificados
                 </Link>
               </Button>
             </div>
@@ -66,7 +66,7 @@ export const HomePage = (): JSX.Element => {
 
       <ApiErrorAlert error={h.keys.error ?? h.audit.error} />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatCard icon={SystemsIcon} title="Credenciales SGD activas" to="/tenant/" loading={h.keys.loading} value={h.keys.data ? h.activeKeys : '—'}>
           de {h.keys.data?.total ?? 0} registradas
         </StatCard>
@@ -80,9 +80,6 @@ export const HomePage = (): JSX.Element => {
           ) : (
             `de ${h.certificates.data?.total ?? 0} en custodia`
           )}
-        </StatCard>
-        <StatCard icon={StampIcon} title="Perfiles de firma" to="/profile/" loading={h.profiles.loading} value={h.profiles.data?.total ?? '—'}>
-          {h.profiles.error ? `No disponible: ${h.profiles.error.message}` : `${h.globalProfiles} globales · resto por entidad`}
         </StatCard>
         <StatCard icon={SignatureIcon} title="Firmas recientes" to="/audit/" loading={h.audit.loading} value={h.audit.data ? h.recent.length : '—'}>
           {h.successRate === null ? 'sin registros todavía' : `${h.successRate}% correctas · ${h.failures} con error`}
@@ -107,7 +104,7 @@ export const HomePage = (): JSX.Element => {
         </div>
       </div>
 
-      {!setupPending && <p className="text-center text-xs text-muted-foreground">Puesta en marcha completa: entidades con su SGD, certificados, perfiles y firmas en funcionamiento.</p>}
+      {!setupPending && <p className="text-center text-xs text-muted-foreground">Puesta en marcha completa: entidades con su SGD, certificados y firmas en funcionamiento.</p>}
     </div>
   );
 };

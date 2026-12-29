@@ -23,7 +23,7 @@ export const PositionReadout = ({ value, page, stamp }: PositionReadoutProps): J
       <Cell label="x, y (pt, sup. izq.)" value={`${pts.x.toFixed(1)}, ${pts.y.toFixed(1)}`} />
       <Cell label="Rect PDF (pt)" value={`${rect.llx.toFixed(0)} ${rect.lly.toFixed(0)} ${rect.urx.toFixed(0)} ${rect.ury.toFixed(0)}`} />
       <p className="col-span-full text-[11px] text-muted-foreground">
-        Página de {page.w.toFixed(1)} × {page.h.toFixed(1)} pt · sello ≈ {stamp.w} × {stamp.h} pt. Las fracciones valen para cualquier tamaño de página.
+        Página de {page.w.toFixed(1)} × {page.h.toFixed(1)} pt · sello ≈ {stamp.w.toFixed(0)} × {stamp.h.toFixed(0)} pt. Las fracciones valen para cualquier tamaño de página.
       </p>
     </div>
   );

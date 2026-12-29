@@ -1,6 +1,6 @@
 'use client';
 
-import { FlaskConical, ImageIcon, LayoutDashboard, Loader2, Stamp } from 'lucide-react';
+import { FlaskConical, ImageIcon, LayoutDashboard, Loader2 } from 'lucide-react';
 import type { JSX, ReactNode } from 'react';
 import { ApiErrorAlert } from '@/components/layout/api-error-alert';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -15,18 +15,16 @@ import { SystemHeader } from './system-header';
 import { SystemLogos } from './system-logos';
 import { SystemNotFound } from './system-not-found';
 import { SystemOverview } from './system-overview';
-import { SystemProfiles } from './system-profiles';
 import { SystemTests } from './system-tests';
 import { tenantPath } from '@/features/tenants/lib/tenant-slug';
 
 const TAB_ICONS: Record<SystemTab, ReactNode> = {
-  resumen: <LayoutDashboard size={15} />,
+  summary: <LayoutDashboard size={15} />,
   logos: <ImageIcon size={15} />,
-  pruebas: <FlaskConical size={15} />,
-  perfiles: <Stamp size={15} />,
+  tests: <FlaskConical size={15} />,
 };
 
-// /system/<slug>: header with the system's actions, then tabs (summary, logos, signing tests, profiles)
+// /system/<slug>: header with the system's actions, then tabs (summary, logos, signing tests)
 export const SystemDetailPage = (): JSX.Element => {
   const page = useSystemDetailPage();
   const key = page.apiKey;
@@ -54,22 +52,19 @@ export const SystemDetailPage = (): JSX.Element => {
             <TabsTrigger key={value} value={value}>
               {TAB_ICONS[value]}
               {label}
-              {page.tabCounts[value] && <span className="rounded-full bg-secondary px-1.5 py-px text-[10px] font-semibold text-secondary-foreground tabular-nums">{page.tabCounts[value]}</span>}
+              {page.tabCounts[value] && <span className="rounded-full bg-muted px-1.5 py-px text-[10px] font-semibold text-muted-foreground tabular-nums">{page.tabCounts[value]}</span>}
             </TabsTrigger>
           ))}
         </TabsList>
 
-        <TabsContent value="resumen">
-          <SystemOverview apiKey={key} tenantName={page.tenantName} tenantHref={page.tenant ? tenantPath(page.tenant) : null} logoCount={page.logoCount} profileRows={page.profileRows} onTab={page.setTab} onDomains={page.openDomains} />
+        <TabsContent value="summary">
+          <SystemOverview apiKey={key} tenantName={page.tenantName} tenantHref={page.tenant ? tenantPath(page.tenant) : null} logoCount={page.logoCount} onTab={page.setTab} onDomains={page.openDomains} />
         </TabsContent>
         <TabsContent value="logos">
           <SystemLogos apiKey={key} logos={page.logos} />
         </TabsContent>
-        <TabsContent value="pruebas">
-          <SystemTests apiKey={key} profiles={page.profiles} logos={page.logos} />
-        </TabsContent>
-        <TabsContent value="perfiles">
-          <SystemProfiles apiKey={key} rows={page.profileRows} loading={page.profiles.loading} loaded={!!page.profiles.data} error={page.profiles.error} onCreated={page.profiles.reload} />
+        <TabsContent value="tests">
+          <SystemTests apiKey={key} logos={page.logos} />
         </TabsContent>
       </Tabs>
 

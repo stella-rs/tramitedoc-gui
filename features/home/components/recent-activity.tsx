@@ -1,6 +1,7 @@
 import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import type { JSX } from 'react';
+import { actionLabel } from '@/features/audit/lib/audit-labels';
 import { formatDateTime } from '@/lib/format';
 import { timeAgo } from '../lib/home-stats';
 import type { RecentActivityProps } from '../types';
@@ -39,7 +40,7 @@ export const RecentActivity = ({ entries, loading }: RecentActivityProps): JSX.E
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm">
                 <span className="font-medium">{e.signer?.name || e.key_name || 'Sin SGD'}</span>
-                <span className="text-muted-foreground"> · {e.action}</span>
+                <span className="text-muted-foreground"> · {actionLabel(e.action)}</span>
               </p>
               <p className="truncate text-xs text-muted-foreground">{e.success ? `${e.key_name ?? '—'}${e.pages_stamped ? ` · ${e.pages_stamped} pág.` : ''}${e.signer?.mfa ? ' · con MFA' : ''}` : (e.error ?? 'Error')}</p>
             </div>

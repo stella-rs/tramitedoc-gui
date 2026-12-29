@@ -1,14 +1,18 @@
 'use client';
 
 import { useCallback } from 'react';
+import { useCertificateKey } from '@/features/certificates/hooks/use-certificate-key';
+import type { HeldKey } from '@/features/certificates/types';
 import { base64ToBytes } from '@/lib/bytes';
 import { testSignAction } from '../actions/test-sign';
 import type { RunState, TestSignInput, UseTestSignResult } from '../types';
 
-// One test run: done (even if signing failed) or failed (request error); the signed PDF is decoded once here
+// One test run: done (even if signing failed) or failed (request error); the signed PDF is decoded once here; asks for the certificate's key
 export const useTestSign = (): UseTestSignResult => {
-  const testSign = useCallback(async (id: string, input: TestSignInput): Promise<RunState> => {
-    const result = await testSignAction(id, input);
+  const { run, dialog } = useCertificateKey();
+  const testSign = useCallback(async (id: string, input: TestSignInput, held?: HeldKey): Promise<RunState | null> => {
+    const result = await run((key) => testSignAction(id, { ...input, certificate_key: key }), held);
+    if (!result) return null;
     if (!result.ok) return { status: 'failed', error: result.message };
     let pdf: Uint8Array | null = null;
     try {
@@ -17,6 +21,6 @@ export const useTestSign = (): UseTestSignResult => {
       pdf = null;
     }
     return { status: 'done', result: result.data, pdf };
-  }, []);
-  return { testSign };
+  }, [run]);
+  return { testSign, keyDialog: dialog };
 };

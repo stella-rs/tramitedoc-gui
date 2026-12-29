@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RunState, TestSignResult, ValidatedSignature } from '../types';
-import { allSubjects, buildCases, caseKey, caseStampStyle, expectedRejection, failureReason, formatBytes, profilesForSystem, resultPreview, resultRow, resultThumb, selectedSubjects, signedFilename, summarize, verdict } from './test-runs';
+import { buildCases, caseKey, caseStampStyle, expectedRejection, failureReason, formatBytes, resultPreview, resultRow, resultThumb, signedFilename, summarize, verdict } from './test-runs';
 
 const sig = (over: Partial<ValidatedSignature> = {}): ValidatedSignature => ({
   field_name: 'Signature1',
@@ -22,7 +22,6 @@ const sig = (over: Partial<ValidatedSignature> = {}): ValidatedSignature => ({
 
 const result = (over: Partial<TestSignResult> = {}): TestSignResult => ({
   template: 'a4-1p',
-  profile_id: null,
   ok: true,
   error: null,
   duration_ms: 120,
@@ -36,28 +35,10 @@ const result = (over: Partial<TestSignResult> = {}): TestSignResult => ({
 const done = (over: Partial<TestSignResult> = {}, pdf: Uint8Array | null = null): RunState => ({ status: 'done', result: result(over), pdf });
 
 describe('buildCases / caseKey', () => {
-  it('crosses templates and profiles in template order', () => {
-    const cases = buildCases(
-      ['a4-1p', 'a4-3p'],
-      [
-        { profileId: null, stampStyle: null },
-        { profileId: 'p1', stampStyle: null },
-      ],
-    );
-    expect(cases.map(caseKey)).toEqual(['a4-1p|-', 'a4-1p|p1', 'a4-3p|-', 'a4-3p|p1']);
-  });
-
-  it('tells "sin perfil" runs apart by stamp style', () => {
-    const cases = buildCases(['a4-1p'], selectedSubjects([null, 'p1'], 'recibido'));
-    expect(cases).toEqual([
-      { template: 'a4-1p', profileId: null, stampStyle: 'recibido' },
-      { template: 'a4-1p', profileId: 'p1', stampStyle: null },
-    ]);
-    expect(cases.map(caseKey)).toEqual(['a4-1p|-:recibido', 'a4-1p|p1']);
-  });
-
-  it('lists every subject: each style without a profile, then the profiles', () => {
-    expect(allSubjects(['p1']).map((s) => s.profileId ?? s.stampStyle)).toEqual(['firma', 'visto_bueno', 'solo_logo', 'recibido', 'p1']);
+  it('crosses templates and stamp styles in template order', () => {
+    const cases = buildCases(['a4-1p', 'a4-3p'], ['firma', 'recibido']);
+    expect(cases[1]).toEqual({ template: 'a4-1p', stampStyle: 'recibido' });
+    expect(cases.map(caseKey)).toEqual(['a4-1p|firma', 'a4-1p|recibido', 'a4-3p|firma', 'a4-3p|recibido']);
   });
 });
 
@@ -108,19 +89,6 @@ describe('negative templates (expect: rejected)', () => {
   });
 });
 
-describe('profilesForSystem', () => {
-  it('keeps the system own and global profiles, own first, each by name', () => {
-    const profiles = [
-      { id: '1', key_id: null, name: 'Global B' },
-      { id: '2', key_id: 'k', name: 'Propio Z' },
-      { id: '3', key_id: 'other', name: 'Ajeno' },
-      { id: '4', key_id: null, name: 'Global A' },
-      { id: '5', key_id: 'k', name: 'Propio A' },
-    ];
-    expect(profilesForSystem(profiles, 'k').map((p) => p.id)).toEqual(['5', '2', '4', '1']);
-  });
-});
-
 describe('formatBytes', () => {
   it('shows KB (at least 1) or MB', () => {
     expect(formatBytes(100)).toBe('1 KB');
@@ -130,23 +98,21 @@ describe('formatBytes', () => {
 });
 
 describe('caseStampStyle', () => {
-  const c = { template: 'a4-1p', profileId: 'p1', stampStyle: null };
-
-  it('prefers what the API echoed, then the asked style, then the profile', () => {
-    expect(caseStampStyle(c, result({ stamp_style: 'solo_logo' }), { id: 'p1', key_id: null, name: 'P', stamp_style: 'recibido' })).toBe('solo_logo');
-    expect(caseStampStyle({ ...c, profileId: null, stampStyle: 'recibido' }, result(), undefined)).toBe('recibido');
-    expect(caseStampStyle(c, null, { id: 'p1', key_id: null, name: 'P', visto_bueno: true })).toBe('visto_bueno');
-    expect(caseStampStyle(c, null, undefined)).toBe('firma');
+  it('prefers what the API echoed, then the asked style', () => {
+    const c = { template: 'a4-1p', stampStyle: 'recibido' as const };
+    expect(caseStampStyle(c, result({ stamp_style: 'solo_logo' }))).toBe('solo_logo');
+    expect(caseStampStyle(c, result())).toBe('recibido');
+    expect(caseStampStyle(c, null)).toBe('recibido');
   });
 });
 
 describe('resultThumb / resultPreview', () => {
   const pdf = new Uint8Array([1, 2, 3]);
-  const row = (state: RunState) => ({ state, result: state.status === 'done' ? state.result : null, testCase: { template: 'a4-1p', profileId: null, stampStyle: 'firma' as const }, templateName: 'A4 · 1 página', profileName: 'Sin perfil', stampLabel: 'Firma digital' });
+  const row = (state: RunState) => ({ state, result: state.status === 'done' ? state.result : null, testCase: { template: 'a4-1p', stampStyle: 'firma' as const }, templateName: 'A4 · 1 página', stampLabel: 'Firma digital' });
 
   it('shows the signed PDF when there is one', () => {
     expect(resultThumb(done({}, pdf))).toEqual({ kind: 'pdf', bytes: pdf });
-    expect(resultPreview(row(done({}, pdf)))).toEqual({ title: 'A4 · 1 página · firmado', description: 'Sin perfil · Sello: Firma digital', filename: 'a4-1p-firmado.pdf', bytes: pdf, damaged: false });
+    expect(resultPreview(row(done({}, pdf)))).toEqual({ title: 'A4 · 1 página · firmado', description: 'Sello: Firma digital', filename: 'a4-1p-firmado.pdf', bytes: pdf, damaged: false });
   });
 
   it('shows an icon for running, failed and rejected runs, which have no preview', () => {
@@ -163,7 +129,7 @@ describe('resultThumb / resultPreview', () => {
   });
 
   it('names the signed file after the template when the API sends none', () => {
-    expect(signedFilename({ result: result({ filename: '' }), testCase: { template: 'a4-3p', profileId: null, stampStyle: null } })).toBe('a4-3p-firmado.pdf');
+    expect(signedFilename({ result: result({ filename: '' }), testCase: { template: 'a4-3p', stampStyle: 'firma' } })).toBe('a4-3p-firmado.pdf');
   });
 });
 
@@ -172,14 +138,13 @@ describe('resultRow', () => {
 
   it('names the certificate and the logo source of a run', () => {
     const state = done({ certificate: { id: 'c', subject: 'CN=PRUEBA', source: 'tenant' }, stamp_style: 'firma' });
-    const row = resultRow({ template: 'a4-1p', profileId: null, stampStyle: 'firma' }, state, { templateName: 'A4', profile: undefined, logos: { own: [], inherited: [logo] } });
+    const row = resultRow({ template: 'a4-1p', stampStyle: 'firma' }, state, { templateName: 'A4', logos: { own: [], inherited: [logo] } });
     expect(row.certificateLabel).toBe('CN=PRUEBA');
     expect(row.logoLabel).toBe('Logo de la entidad');
-    expect(row.profileName).toBe('Sin perfil');
     expect(row.stampLabel).toBe('Firma digital');
   });
 
   it('leaves the logo source empty while the logos are unknown', () => {
-    expect(resultRow({ template: 'a4-1p', profileId: null, stampStyle: 'firma' }, { status: 'running' }, { templateName: 'A4', profile: undefined, logos: null }).logoLabel).toBe('');
+    expect(resultRow({ template: 'a4-1p', stampStyle: 'firma' }, { status: 'running' }, { templateName: 'A4', logos: null }).logoLabel).toBe('');
   });
 });

@@ -1,139 +1,142 @@
 'use client';
 
-import { Download, Eye, FileUp, Info, Link2, Loader2, Pencil, Play, Trash2 } from 'lucide-react';
-import { useState, type JSX } from 'react';
+import { Download, Loader2, Play, Trash2 } from 'lucide-react';
+import type { JSX } from 'react';
 import { ApiErrorAlert } from '@/components/layout/api-error-alert';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { Select } from '@/components/ui/form';
 import { EmptyRow, Table, Td, Th, THead, Tr } from '@/components/ui/table';
+import { CardsHeader, ViewToggle } from '@/components/ui/view-toggle';
+import { CertificateKeyDialog } from '@/features/certificates/components/certificate-key-dialog';
 import { OutdatedApiNotice } from '@/features/systems/components/outdated-api-notice';
 import { PdfPreviewDialog } from '@/features/systems/components/pdf-preview-dialog';
-import { PdfThumbnail } from '@/features/systems/components/pdf-thumbnail';
-import { TestResultCard } from '@/features/systems/components/test-result-card';
-import { caseKey } from '@/features/systems/lib/test-runs';
+import { TestVerdictBadge } from '@/features/systems/components/test-verdict-badge';
+import { useViewMode } from '@/hooks/use-view-mode';
 import { formatDateTime } from '@/lib/format';
 import { useTenantTemplates } from '../hooks/use-tenant-templates';
-import type { TenantTemplatesProps } from '../types';
-import { GuideSelect } from './guide-select';
-import { SampleDialog } from './sample-dialog';
+import type { TemplateRow, TemplateRowParts, TenantTemplatesProps } from '../types';
+import { TemplateCard } from './template-card';
 import { TemplateDocxCell } from './template-docx-cell';
+import { TemplatePdfCell } from './template-pdf-cell';
+import { TemplatePreviewDialog } from './template-preview-dialog';
 import { TemplateSyncBadge } from './template-sync-badge';
+import { TemplateThumbnail } from './template-thumbnail';
+import { TestSignDialog } from './test-sign-dialog';
+import { TypeGuideCell } from './type-guide-cell';
 
 const OUTDATED = 'Esta versión de tramitedoc-api aún no gestiona las plantillas del SGD. Actualiza y reinicia la API.';
 
-// Plantillas tab: one row per SGD document type with its .docx, status in the SGD, test PDF, guide and a test run
-export const TenantTemplates = ({ tenant, types, samples, profiles, systems }: TenantTemplatesProps): JSX.Element => {
-  const t = useTenantTemplates(tenant, types, samples, profiles, systems);
-  const [linkTo, setLinkTo] = useState<Record<string, string>>({});
+// Plantillas tab, as a list or cards: one item per SGD document type with its .docx, status in the SGD, PDF, stamp and a test run
+export const TenantTemplates = ({ tenant, types, samples, systems }: TenantTemplatesProps): JSX.Element => {
+  const t = useTenantTemplates(tenant, types, samples, systems);
+  const view = useViewMode('templates-view');
 
   if (t.outdated) return <OutdatedApiNotice message={OUTDATED} />;
-  const results = t.rows.flatMap((r) => (r.result ? [r.result] : []));
+
+  // The same controls in both views
+  const rowParts = (row: TemplateRow): TemplateRowParts => ({
+    thumbnail: (size): JSX.Element => (
+      <TemplateThumbnail size={size} tenantRef={tenant.id} code={row.type.code} template={row.type.template} label={row.type.name} onOpen={(): void => t.previewDocx({ code: row.type.code, title: `${row.type.name} · Plantilla`, filename: row.type.template?.filename ?? '' })} />
+    ),
+    docx: <TemplateDocxCell row={row} onUpload={(f): void => t.uploadDocx(row.type.code, f)} onReject={(m): void => t.rejectDocx(row.type.code, m)} onDownload={(): void => t.downloadDocx(row.type.code)} onDelete={(): void => t.askDeleteDocx(row.type.code)} />,
+    pdf: <TemplatePdfCell row={row} onUpload={(f): void => t.uploadPdf(row.type.code, f)} onReject={(m): void => t.rejectPdf(row.type.code, m)} onView={(): void => t.viewPdf(row.type.code)} onDelete={(): void => t.askDeletePdf(row.type.code)} />,
+    guide: <TypeGuideCell row={row} onChange={(g): void => t.setGuide(row.type.code, g)} />,
+    test: (
+      <div className="flex flex-col items-end gap-1.5">
+      <Button variant="outline" size="sm" className="gap-1.5" title={row.type.template || row.type.pdf ? undefined : 'Sube primero la plantilla .docx o un PDF'} disabled={!(row.type.template || row.type.pdf) || row.pdfBusy || row.busy || !t.canTest || row.result?.state.status === 'running'} onClick={(): void => t.test(row.type.code)}>
+        {row.result?.state.status === 'running' ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />} Probar
+      </Button>
+      {row.result && (
+        <button type="button" title="Ver resultado" className="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50" onClick={(): void => t.showResult(row.type.code)}>
+          <TestVerdictBadge state={row.result.state} />
+        </button>
+      )}
+      </div>
+    ),
+  });
 
   return (
     <section aria-label="Plantillas" className="space-y-4">
-      <p className="flex max-w-3xl items-start gap-3 rounded-lg border bg-surface p-3 text-xs text-muted-foreground">
-        <Info size={15} className="mt-0.5 shrink-0 text-brand" />
-        <span>Sube aquí la plantilla .docx de cada tipo: el SGD la descarga al sincronizar. El PDF de prueba (generado desde esa plantilla) y su guía sirven para probar la firma y para la vista previa en el SGD.</span>
-      </p>
       <ApiErrorAlert error={t.error} />
       {t.testHint && <p className="text-xs text-muted-foreground">{t.testHint}</p>}
 
       {t.emptyCatalog ? (
         <p className="rounded-lg border border-warning/20 bg-warning/10 p-4 text-sm text-warning">El SGD aún no envió sus tipos de documento: sincroniza desde el SGD (Configuración → Firma Digital → Sincronizar).</p>
       ) : (
-        <Table>
-          <THead>
-            <tr>
-              <Th>Tipo de documento</Th>
-              <Th>Plantilla .docx</Th>
-              <Th>En el SGD</Th>
-              <Th>PDF de prueba</Th>
-              <Th>Guía</Th>
-              <Th className="text-right">Prueba</Th>
-            </tr>
-          </THead>
-          <tbody>
-            {t.loading && !t.loaded ? (
-              <EmptyRow colSpan={6}>
-                <Loader2 size={18} className="mx-auto animate-spin text-brand" />
-              </EmptyRow>
-            ) : (
-              t.rows.map((row) => {
-                const ready = row.pdf?.status === 'ready';
-                return (
-                  <Tr key={row.type.code} className="align-top">
-                    <Td>
-                      <p className="font-medium">{row.type.name}</p>
-                      <p className="font-mono text-[11px] text-muted-foreground">
-                        {row.type.code}
-                        {row.type.group && ` · ${row.type.group}`}
-                        {!row.type.active && ' · inactivo'}
-                      </p>
-                    </Td>
-                    <Td>
-                      <TemplateDocxCell row={row} onUpload={(f): void => t.uploadDocx(row.type.code, f)} onReject={(m): void => t.rejectDocx(row.type.code, m)} onDownload={(): void => t.downloadDocx(row.type.code)} onDelete={(): void => t.askDeleteDocx(row.type.code)} />
-                    </Td>
-                    <Td>
-                      <TemplateSyncBadge state={row.sync} />
-                    </Td>
-                    <Td>
-                      {row.sample ? (
-                        <div className="flex items-center gap-2">
-                          <PdfThumbnail label={row.type.name} bytes={ready && row.pdf?.status === 'ready' ? row.pdf.bytes : null} loading={!row.pdf || row.pdf.status === 'loading'} failed={row.pdf?.status === 'failed'} onOpen={ready ? (): void => t.previewSample(row) : undefined} />
-                          <div className="flex flex-col gap-0.5">
-                            <Button variant="ghost" size="sm" className="h-6 justify-start gap-1 px-1.5 text-xs" disabled={!ready} onClick={(): void => t.previewSample(row)}>
-                              <Eye size={12} /> Ver
-                            </Button>
-                            <Button variant="ghost" size="sm" className="h-6 justify-start gap-1 px-1.5 text-xs" onClick={(): void => t.openPdfDialog(row.type, row.sample)}>
-                              <Pencil size={12} /> Editar
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-6 justify-start gap-1 px-1.5 text-xs text-destructive"
-                              onClick={(): void => {
-                                if (row.sample) t.askDeleteSample(row.sample);
-                              }}
-                            >
-                              <Trash2 size={12} /> Eliminar
-                            </Button>
+        <>
+          {view.mode === 'cards' && t.loaded ? (
+            <>
+              <CardsHeader title="Tipo de documento" view={view} />
+              <div className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+                {t.rows.map((row) => (
+                  <TemplateCard key={row.type.code} row={row} parts={rowParts(row)} />
+                ))}
+              </div>
+            </>
+          ) : (
+            <Table className="[&_td]:px-3 [&_th]:px-3">
+              <THead>
+                <tr>
+                  <Th>Tipo de documento</Th>
+                  <Th>Plantilla .docx</Th>
+                  <Th>PDF con guías</Th>
+                  <Th>Sello</Th>
+                  <Th>
+                    <div className="flex items-center justify-end gap-3">
+                      Prueba
+                      <ViewToggle {...view} />
+                    </div>
+                  </Th>
+                </tr>
+              </THead>
+              <tbody>
+                {t.loading && !t.loaded ? (
+                  <EmptyRow colSpan={5}>
+                    <Loader2 size={18} className="mx-auto animate-spin text-brand" />
+                  </EmptyRow>
+                ) : (
+                  t.rows.map((row) => {
+                    const parts = rowParts(row);
+                    return (
+                      <Tr key={row.type.code} className="align-top">
+                        <Td>
+                          <div className="flex items-start gap-3">
+                            {parts.thumbnail('list')}
+                            <div>
+                              <p className="font-medium">{row.type.name}</p>
+                              <p className="font-mono text-[11px] whitespace-nowrap text-muted-foreground">
+                                {row.type.code}
+                                {row.type.group && ` · ${row.type.group}`}
+                                {!row.type.active && ' · inactivo'}
+                              </p>
+                              <div className="mt-1.5">
+                                <TemplateSyncBadge state={row.sync} />
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                      ) : (
-                        <Button variant="outline" size="sm" className="h-7 gap-1 px-2 text-xs" onClick={(): void => t.openPdfDialog(row.type, null)}>
-                          <FileUp size={12} /> Subir PDF
-                        </Button>
-                      )}
-                    </Td>
-                    <Td className="min-w-52">
-                      <GuideSelect id={`guide-${row.type.code}`} value={row.guide} groups={t.guideGroups} disabled={!row.sample || row.busy} onChange={(g): void => t.setGuide(row.type.code, g)} />
-                      {!row.sample && <p className="mt-1 text-[11px] text-muted-foreground">Sube primero el PDF de prueba.</p>}
-                    </Td>
-                    <Td className="text-right">
-                      <Button variant="outline" size="sm" className="gap-1.5" disabled={!row.sample || !t.canTest || row.result?.state.status === 'running'} onClick={(): void => t.test(row.type.code)}>
-                        {row.result?.state.status === 'running' ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />} Probar
-                      </Button>
-                    </Td>
-                  </Tr>
-                );
-              })
-            )}
-          </tbody>
-        </Table>
+                        </Td>
+                        <Td>
+                          {parts.docx}
+                        </Td>
+                        <Td>
+                          {parts.pdf}
+                        </Td>
+                        <Td>
+                          {parts.guide}
+                        </Td>
+                        <Td className="text-right">
+                          {parts.test}
+                        </Td>
+                      </Tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </Table>
+          )}
+        </>
       )}
       {t.catalogUpdatedAt && <p className="text-xs text-muted-foreground">Catálogo del SGD actualizado {formatDateTime(t.catalogUpdatedAt)}.</p>}
-
-      {results.length > 0 && (
-        <div className="space-y-3">
-          <h3 className="text-sm font-medium">Resultados</h3>
-          <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
-            {results.map((r) => (
-              <TestResultCard key={caseKey(r.testCase)} row={r} onOpen={(): void => t.previewResult(r)} onDownload={(): void => t.downloadResult(r)} />
-            ))}
-          </div>
-        </div>
-      )}
 
       {t.orphans.length > 0 && (
         <div className="space-y-2">
@@ -142,6 +145,7 @@ export const TenantTemplates = ({ tenant, types, samples, profiles, systems }: T
           <ul className="divide-y rounded-lg border text-xs">
             {t.orphans.map((o) => (
               <li key={o.code ?? o.sha256} className="flex flex-wrap items-center gap-2 px-3 py-2">
+                <TemplateThumbnail size="list" tenantRef={tenant.id} code={o.code} template={o} label={o.code ?? o.filename} onOpen={(): void => t.previewDocx({ code: o.code as string, title: `${o.code} · Plantilla`, filename: o.filename })} />
                 <span className="font-mono">{o.code ?? '—'}</span>
                 <span className="min-w-0 flex-1 truncate">{o.filename}</span>
                 <span className="text-muted-foreground">{formatDateTime(o.updated_at)}</span>
@@ -161,26 +165,15 @@ export const TenantTemplates = ({ tenant, types, samples, profiles, systems }: T
         </div>
       )}
 
-      {t.freeSamples.length > 0 && (
+      {t.oldSamples.length > 0 && (
         <div className="space-y-2">
           <h3 className="text-sm font-medium">Otros PDF de prueba</h3>
-          <p className="text-xs text-muted-foreground">Subidos antes del catálogo del SGD: vincúlalos al tipo de documento que les corresponde.</p>
-          {t.linkError && <p className="text-xs text-destructive">{t.linkError}</p>}
+          <p className="text-xs text-muted-foreground">PDF sin tipo de documento: se firman en «Pruebas».</p>
           <ul className="divide-y rounded-lg border text-xs">
-            {t.freeSamples.map((s) => (
-              <li key={s.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
+            {t.oldSamples.map((s) => (
+              <li key={s.id} className="flex items-center gap-2 px-3 py-2">
                 <span className="min-w-0 flex-1 truncate font-medium">{s.name}</span>
-                <Select className="h-7 w-auto text-xs" aria-label={`Tipo para ${s.name}`} value={linkTo[s.id] ?? ''} onChange={(e): void => setLinkTo((cur) => ({ ...cur, [s.id]: e.target.value }))}>
-                  <option value="">Elegir tipo…</option>
-                  {t.linkableTypes.map((ty) => (
-                    <option key={ty.code} value={ty.code}>
-                      {ty.name}
-                    </option>
-                  ))}
-                </Select>
-                <Button variant="outline" size="sm" className="h-7 gap-1 px-2 text-xs" disabled={!linkTo[s.id]} onClick={(): void => t.linkSample(s.id, linkTo[s.id])}>
-                  <Link2 size={12} /> Vincular
-                </Button>
+                <span className="text-muted-foreground">{s.filename}</span>
                 <Button variant="ghost" size="icon" className="size-7 text-destructive" title="Eliminar" onClick={(): void => t.askDeleteSample(s)}>
                   <Trash2 size={13} />
                 </Button>
@@ -190,10 +183,13 @@ export const TenantTemplates = ({ tenant, types, samples, profiles, systems }: T
         </div>
       )}
 
-      <SampleDialog tenant={tenant} open={!!t.dialog} sample={t.dialog?.sample ?? null} docType={t.dialog?.docType ?? null} guideGroups={t.guideGroups} onClose={t.closePdfDialog} onSaved={t.reload} />
+      <TemplatePreviewDialog tenantRef={tenant.id} target={t.docxPreview} onClose={t.closeDocxPreview} />
+      <CertificateKeyDialog {...t.keyDialog} />
+      <TestSignDialog row={t.shownResult} onClose={t.closeResult} onDownload={t.downloadResult} />
       <PdfPreviewDialog doc={t.preview} onClose={t.closePreview} />
       <ConfirmDialog open={!!t.deletingDocx} onOpenChange={(o): void => (!o ? t.cancelDeleteDocx() : undefined)} title="Eliminar plantilla" destructive confirmLabel="Eliminar" description={<p>Se borra el .docx de «{t.deletingDocx}» de tramitedoc. El SGD dejará de recibirlo al sincronizar.</p>} onConfirm={t.confirmDeleteDocx} />
-      <ConfirmDialog open={!!t.deletingSample} onOpenChange={(o): void => (!o ? t.cancelDeleteSample() : undefined)} title="Eliminar PDF de prueba" destructive confirmLabel="Eliminar" description={<p>«{t.deletingSample?.name}» se borra y deja de usarse en las pruebas y en la vista previa del SGD.</p>} onConfirm={t.confirmDeleteSample} />
+      <ConfirmDialog open={!!t.deletingPdf} onOpenChange={(o): void => (!o ? t.cancelDeletePdf() : undefined)} title="Eliminar PDF" destructive confirmLabel="Eliminar" description={<p>Se borra «{t.deletingPdf?.pdf?.filename}» de {t.deletingPdf?.name}. {t.deletingPdf?.template ? 'Las pruebas vuelven a usar el PDF generado del .docx.' : 'El tipo queda sin PDF para probar.'}</p>} onConfirm={t.confirmDeletePdf} />
+      <ConfirmDialog open={!!t.deletingSample} onOpenChange={(o): void => (!o ? t.cancelDeleteSample() : undefined)} title="Eliminar PDF de prueba" destructive confirmLabel="Eliminar" description={<p>«{t.deletingSample?.name}» se borra de tramitedoc. No afecta a las plantillas.</p>} onConfirm={t.confirmDeleteSample} />
     </section>
   );
 };

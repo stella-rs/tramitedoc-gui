@@ -1,10 +1,10 @@
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode, RefObject } from 'react';
 import type { ActionQueryState, HashTabState } from '@/hooks/types';
 import type { ApiFailure } from '@/lib/api/types';
 import type { PickedFile } from '@/lib/types';
-import type { Fraction, PageMode, StampStyle } from '@/features/profiles/types';
-import type { ServerCertificateList } from '@/features/certificates/types';
-import type { AllowedDomain, ApiKey, CertificateChoice, CertificateOption, PreviewDoc, ResultRow, RunSummary, SystemLogoList, SystemProfile, SystemProfileList, TemplatePdf, TestTemplate } from '@/features/systems/types';
+import type { Fraction, PageMode, StampLogo, StampStyle } from '@/features/profiles/types';
+import type { CertificateKeyDialogProps, ServerCertificate, ServerCertificateList } from '@/features/certificates/types';
+import type { AllowedDomain, ApiKey, CertificateChoice, CertificateOption, LogoCardData, PreviewDoc, ResultRow, RunSummary, SystemLogo, SystemLogoList, TestTemplate } from '@/features/systems/types';
 
 // An entity (GORE, municipality…) with its own Zitadel; its systems and certificates belong to it
 export interface Tenant {
@@ -19,6 +19,8 @@ export interface Tenant {
   // User metadata key (or claim) holding the DNI
   dni_claim: string;
   is_active: boolean;
+  // «| Firma Digital» next to the logo of its firma stamps; missing in older APIs
+  logo_label?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -40,6 +42,7 @@ export interface CreateTenantInput {
 // PATCH /api/admin/tenants/{ref} body
 export interface UpdateTenantInput extends Partial<CreateTenantInput> {
   is_active?: boolean;
+  logo_label?: boolean;
 }
 
 // Raw form as the dialog holds it
@@ -64,6 +67,8 @@ export interface UseUpdateTenantResult {
   error: string | null;
   updateTenant: (id: string, input: UpdateTenantInput) => Promise<boolean>;
   clearError: () => void;
+  // Same, resolving with the error message or null
+  updateTenantResult: (id: string, input: UpdateTenantInput) => Promise<string | null>;
 }
 
 export interface UseDeleteTenantResult {
@@ -119,7 +124,7 @@ export interface TenantsHelpProps {
   className?: string;
 }
 
-// ─── Entity samples (GET/POST /api/admin/tenants/{ref}/samples): PDFs made from the entity's SGD templates ───
+// ─── Entity samples (GET/POST /api/admin/tenants/{ref}/samples): PDFs of the entity ───
 
 export interface TenantSample {
   id: string;
@@ -130,8 +135,7 @@ export interface TenantSample {
   pages: number;
   size_bytes: number;
   sha256: string;
-  // Linked guide: a signing profile (global or of one of the entity's systems) or a stamp style; both null = none
-  profile_id: string | null;
+  // The stamp it is signed with; null = firma
   stamp_style: StampStyle | null;
   // SGD document type the PDF was generated for (one sample per type); null = a free sample
   doc_type_code?: string | null;
@@ -148,50 +152,48 @@ export interface TenantSamplePdf extends TenantSample {
   pdf_base64: string;
 }
 
-export interface CreateSampleInput {
-  name: string;
-  description?: string;
-  pdf_base64: string;
-  filename?: string;
-  profile_id?: string;
-  stamp_style?: StampStyle;
-  // SGD document type (must be in its catalog: 422; one sample per type: 409)
-  doc_type_code?: string;
+// ─── SGD users of an entity ───
+
+// An active SGD user: only DNI and name travel
+export interface TenantUser {
+  dni: string;
+  full_name: string;
+  // Last time the name changed
+  updated_at: string;
 }
 
-export interface UpdateSampleInput {
-  name?: string;
-  description?: string;
-  // null clears the link
-  profile_id?: string | null;
-  stamp_style?: StampStyle | null;
-  // null unlinks the sample from its document type
-  doc_type_code?: string | null;
+// GET /api/admin/tenants/{ref}/users
+export interface TenantUserList {
+  users: TenantUser[];
+  total: number;
 }
 
-// Guide select value: '' (none), 'profile:<id>' or 'style:<stamp style>'
-export type GuideValue = string;
-
-export interface GuideOption {
-  value: GuideValue;
-  label: string;
+export interface TenantUserRow {
+  user: TenantUser;
+  certificates: ServerCertificate[];
 }
 
-export interface GuideOptionGroup {
-  label: string;
-  options: GuideOption[];
+export interface TenantUsersProps {
+  users: ActionQueryState<TenantUserList | null>;
+  certificates: ActionQueryState<ServerCertificateList | null>;
 }
 
-// Raw sample form as the dialog holds it
-export interface SampleFormValues {
-  name: string;
-  description: string;
-  guide: GuideValue;
+export interface UseTenantUsersResult {
+  // At most MAX_USER_ROWS of the found ones
+  rows: TenantUserRow[];
+  found: number;
+  total: number;
+  search: string;
+  setSearch: (text: string) => void;
+  loading: boolean;
+  // The API has no users route (404)
+  outdated: boolean;
+  error: ApiFailure | null;
 }
 
 // ─── Entity detail page ───
 
-export type TenantTab = 'resumen' | 'sgd' | 'certificados' | 'logos' | 'plantillas' | 'sellos' | 'certificados-prueba' | 'pruebas';
+export type TenantTab = 'summary' | 'sgd' | 'users' | 'certificates' | 'logos' | 'templates' | 'stamps' | 'test-certificates' | 'tests';
 
 export interface UseTenantDetailPageResult {
   slug: string;
@@ -200,53 +202,40 @@ export interface UseTenantDetailPageResult {
   error: ApiFailure | string | null;
   notFound: boolean;
   reloadAll: () => void;
+  reloadTenants: () => void;
   tab: TenantTab;
   setTab: HashTabState<TenantTab>['setTab'];
   // The entity's SGD credentials (API keys with its tenant_id), newest first
   systems: ApiKey[];
   systemsLoading: boolean;
   reloadSystems: () => void;
-  profiles: ActionQueryState<SystemProfileList>;
   samples: ActionQueryState<TenantSampleList | null>;
-  // The SGD catalog with each type's template, test PDF and guide
+  // The SGD catalog with each type's template and guide
   documentTypes: ActionQueryState<DocumentTypeList | null>;
-  // Document type name of each linked sample id (Pruebas tab)
-  sampleTypeNames: Map<string, string>;
+  testsVersion: string;
   logos: ActionQueryState<SystemLogoList | null>;
   // Every certificate of the entity: the real ones feed Certificados, the test ones Certificados de prueba
   certificates: ActionQueryState<ServerCertificateList | null>;
+  users: ActionQueryState<TenantUserList | null>;
   // What each SGD credential last reported ([] = never, or an API without sync)
   sgdReports: SgdReport[];
-  // Uploaded logos / known kinds, samples and test certificates; null while unknown
-  logoCount: number | null;
-  sampleCount: number | null;
+  // The institution's logo, .docx templates and test certificates; null while unknown
+  institution: InstitutionLogo | null;
+  templateCount: number | null;
   testCertificateCount: number | null;
   tabCounts: Partial<Record<TenantTab, string>>;
   editing: boolean;
   setEditing: (open: boolean) => void;
 }
 
-export interface UseSampleFormResult {
-  values: SampleFormValues;
-  setValues: (changes: Partial<SampleFormValues>) => void;
-  // Create only: the PDF picked or dropped
-  file: PickedFile | null;
-  pick: () => Promise<void>;
-  setFile: (file: PickedFile) => void;
-  busy: boolean;
-  error: string | null;
-  setError: (message: string | null) => void;
-  submit: (e: FormEvent) => Promise<void>;
-}
-
 export interface TenantTestRow {
   template: TestTemplate;
-  // The sample's SGD document type when linked, else its own name
   name: string;
-  guideLabel: string;
+  stampLabel: string;
 }
 
 export interface UseTenantTestsResult {
+  keyDialog: CertificateKeyDialogProps;
   systemOptions: ApiKey[];
   systemId: string;
   setSystemId: (id: string) => void;
@@ -277,20 +266,6 @@ export interface UseDeleteSampleResult {
   remove: (tenantRef: string, sampleId: string) => Promise<string | null>;
 }
 
-export interface UseSampleMutationResult {
-  busy: boolean;
-  error: string | null;
-  clearError: () => void;
-}
-
-export interface UseCreateSampleResult extends UseSampleMutationResult {
-  create: (tenantRef: string, input: CreateSampleInput) => Promise<boolean>;
-}
-
-export interface UseUpdateSampleResult extends UseSampleMutationResult {
-  update: (tenantRef: string, sampleId: string, input: UpdateSampleInput) => Promise<boolean>;
-}
-
 // ─── Entity detail components ───
 
 export interface TenantHeaderProps {
@@ -309,9 +284,9 @@ export interface TenantOverviewProps {
   // SGD credentials
   systems: ApiKey[];
   systemsLoading: boolean;
-  sampleCount: number | null;
+  templateCount: number | null;
   testCertificateCount: number | null;
-  logoCount: number | null;
+  institution: InstitutionLogo | null;
   sgdReports: SgdReport[];
   onTab: (tab: TenantTab) => void;
 }
@@ -319,36 +294,60 @@ export interface TenantOverviewProps {
 export interface TenantLogosProps {
   tenant: Tenant;
   logos: ActionQueryState<SystemLogoList | null>;
+  // After changing the entity's own data (the label option)
+  onTenantChanged: () => void;
 }
 
-export interface SampleDialogProps {
-  tenant: Tenant;
-  open: boolean;
-  // null = upload a new sample
-  sample: TenantSample | null;
-  // New sample for this SGD document type (its name is the default)
-  docType?: Pick<DocumentType, 'code' | 'name'> | null;
-  guideGroups: GuideOptionGroup[];
-  onClose: () => void;
-  onSaved: () => void;
+export interface InstitutionLogo {
+  logo: SystemLogo | null;
+  // Every stamp kind has that same image
+  uniform: boolean;
 }
 
-export interface GuideSelectProps {
-  id: string;
-  value: GuideValue;
-  groups: GuideOptionGroup[];
-  onChange: (value: GuideValue) => void;
-  disabled?: boolean;
+export interface UseUploadTenantLogoResult {
+  // Resolves with an error message, or null when stored
+  upload: (id: string, pngBase64: string) => Promise<string | null>;
+}
+
+export interface UseDeleteTenantLogoResult {
+  // Resolves with an error message, or null when deleted
+  remove: (id: string) => Promise<string | null>;
+}
+
+export interface UseTenantLogosResult {
+  card: LogoCardData;
+  // Logos uploaded per stamp before: not all the same
+  mixed: boolean;
+  loading: boolean;
+  loaded: boolean;
+  // The API has no entity logos (404)
+  outdated: boolean;
+  error: ApiFailure | null;
+  // Why the logo can't be changed, or null
+  locked: string | null;
+  // Opens the picker, or uploads `given` (a dropped PNG)
+  upload: (given?: PickedFile) => void;
+  reject: (message: string) => void;
+  // Stores the shown logo for every stamp
+  useForAll: () => void;
+  label: { value: boolean | undefined; busy: boolean; error: string | null; set: (on: boolean) => void };
+  deleting: boolean;
+  setDeleting: (open: boolean) => void;
+  confirmDelete: () => Promise<string | null>;
+}
+
+export interface StampPreviewsProps {
+  logo: StampLogo;
+  label: boolean;
 }
 
 export interface TenantTestsProps {
   tenant: Tenant;
   systems: ApiKey[];
-  profiles: SystemProfile[];
+  // Changes with the entity's templates, guides and old test PDFs (the tab stays mounted while hidden)
+  version: string;
   // Opens the SGD tab to create the credential
   onCreateSgd: () => void;
-  // Document type name of each linked sample id
-  typeNames: Map<string, string>;
 }
 
 // ─── SGD tab: the entity's SGD credentials ───
@@ -462,7 +461,7 @@ export interface TemplateFile extends TemplateMeta {
   docx_base64: string;
 }
 
-// One document type of the SGD catalog, with its template, test PDF and guide
+// One document type of the SGD catalog, with its template and guide
 export interface DocumentType {
   code: string;
   name: string;
@@ -472,8 +471,40 @@ export interface DocumentType {
   sgd_template_sha256: string | null;
   template: TemplateMeta | null;
   in_sync: boolean;
-  sample: TenantSample | null;
-  guide: { profile_id: string | null; profile_name: string | null; stamp_style: StampStyle | null } | null;
+  guide: TypeGuide | null;
+  // The PDF uploaded to test-sign it; null = the one made from its .docx
+  pdf: TypePdfMeta | null;
+}
+
+export interface TypePdfMeta {
+  filename: string;
+  pages: number;
+  size_bytes: number;
+  sha256: string;
+  updated_at: string;
+}
+
+// The stamp a type is test-signed with
+export interface TypeGuide {
+  stamp_style: StampStyle | null;
+}
+
+export interface TypeGuideResult {
+  guide: TypeGuide | null;
+}
+
+export interface UsePutTypeGuideResult {
+  // Resolves with an error message, or null on success
+  save: (tenantRef: string, code: string, guide: StampStyle) => Promise<string | null>;
+}
+
+export interface TemplatePdfFile {
+  code: string;
+  filename: string;
+  pages: number;
+  // The .docx version it was made from; null = uploaded
+  docx_sha256: string | null;
+  pdf_base64: string;
 }
 
 export interface DocumentTypeList {
@@ -494,16 +525,21 @@ export interface UseTemplateFileMutationResult {
 export interface TemplateRow {
   type: DocumentType;
   sync: TemplateSyncState;
-  // The type's test PDF (from the samples list, fresher than the catalog's copy)
-  sample: TenantSample | null;
-  pdf: TemplatePdf | undefined;
-  guide: GuideValue;
+  guide: StampStyle;
   busy: boolean;
   error: string | null;
+  pdfBusy: boolean;
+  pdfError: string | null;
   result: ResultRow | null;
 }
 
+export interface UseLoadTypePdfResult {
+  // Resolves with the document, or an error message
+  load: (tenantRef: string, code: string, title: string) => Promise<PreviewDoc | string>;
+}
+
 export interface UseTenantTemplatesResult {
+  keyDialog: CertificateKeyDialogProps;
   loading: boolean;
   loaded: boolean;
   // The API has no document types yet (404)
@@ -514,45 +550,48 @@ export interface UseTenantTemplatesResult {
   catalogUpdatedAt: string | null;
   rows: TemplateRow[];
   orphans: TemplateMeta[];
-  // Samples without a document type, and the types they can still be linked to
-  freeSamples: TenantSample[];
-  linkableTypes: DocumentType[];
-  guideGroups: GuideOptionGroup[];
+  // Test PDFs without document type: only to delete them
+  oldSamples: TenantSample[];
   uploadDocx: (code: string, given?: PickedFile) => void;
   rejectDocx: (code: string, message: string) => void;
   downloadDocx: (code: string) => void;
   askDeleteDocx: (code: string) => void;
   deletingDocx: string | null;
+  // The .docx shown in the preview dialog
+  docxPreview: TemplatePreviewTarget | null;
+  previewDocx: (target: TemplatePreviewTarget) => void;
+  closeDocxPreview: () => void;
   cancelDeleteDocx: () => void;
   confirmDeleteDocx: () => Promise<string | null>;
-  // Test PDF dialog: a new one for a type, or editing one
-  dialog: { sample: TenantSample | null; docType: Pick<DocumentType, 'code' | 'name'> | null } | null;
-  openPdfDialog: (type: DocumentType, sample: TenantSample | null) => void;
-  closePdfDialog: () => void;
   askDeleteSample: (sample: TenantSample) => void;
   deletingSample: TenantSample | null;
   cancelDeleteSample: () => void;
   confirmDeleteSample: () => Promise<string | null>;
-  setGuide: (code: string, guide: GuideValue) => void;
-  linkSample: (sampleId: string, code: string) => void;
-  linkError: string | null;
+  setGuide: (code: string, guide: StampStyle) => void;
+  uploadPdf: (code: string, given?: PickedFile) => void;
+  rejectPdf: (code: string, message: string) => void;
+  viewPdf: (code: string) => void;
+  askDeletePdf: (code: string) => void;
+  deletingPdf: DocumentType | null;
+  cancelDeletePdf: () => void;
+  confirmDeletePdf: () => Promise<string | null>;
   preview: PreviewDoc | null;
-  previewSample: (row: TemplateRow) => void;
   closePreview: () => void;
-  // "Probar": signs the type's PDF with its guide as the SGD in use
+  // "Probar": signs the type's PDF with its guide, as the SGD in use
   canTest: boolean;
   testHint: string | null;
   test: (code: string) => void;
-  previewResult: (row: ResultRow) => void;
+  // The run shown in the result dialog (null = closed)
+  shownResult: ResultRow | null;
+  showResult: (code: string) => void;
+  closeResult: () => void;
   downloadResult: (row: ResultRow) => void;
-  reload: () => void;
 }
 
 export interface TenantTemplatesProps {
   tenant: Tenant;
   types: ActionQueryState<DocumentTypeList | null>;
   samples: ActionQueryState<TenantSampleList | null>;
-  profiles: SystemProfile[];
   systems: ApiKey[];
 }
 
@@ -562,6 +601,93 @@ export interface TemplateDocxCellProps {
   onReject: (message: string) => void;
   onDownload: () => void;
   onDelete: () => void;
+}
+
+export interface TemplatePdfCellProps {
+  row: TemplateRow;
+  onUpload: (given?: PickedFile) => void;
+  onReject: (message: string) => void;
+  onView: () => void;
+  onDelete: () => void;
+}
+
+export interface TestSignDialogProps {
+  // null = closed
+  row: ResultRow | null;
+  onClose: () => void;
+  onDownload: (row: ResultRow) => void;
+}
+
+export interface TypeGuideCellProps {
+  row: TemplateRow;
+  onChange: (guide: StampStyle) => void;
+}
+
+export interface TemplatePreviewTarget {
+  code: string;
+  title: string;
+  filename: string;
+}
+
+export interface TemplatePreviewDialogProps {
+  tenantRef: string;
+  // null = closed
+  target: TemplatePreviewTarget | null;
+  onClose: () => void;
+}
+
+export interface TemplatePreviewBodyProps {
+  tenantRef: string;
+  code: string;
+}
+
+export type TemplateThumbnailSize = 'list' | 'card';
+
+// Controls of a document type, shared by its row and its card
+export interface TemplateRowParts {
+  thumbnail: (size: TemplateThumbnailSize) => ReactNode;
+  docx: ReactNode;
+  pdf: ReactNode;
+  guide: ReactNode;
+  test: ReactNode;
+}
+
+export interface TemplateCardProps {
+  row: TemplateRow;
+  parts: TemplateRowParts;
+}
+
+export interface TemplateThumbnailProps {
+  size: TemplateThumbnailSize;
+  tenantRef: string;
+  code: string | undefined;
+  // null = the type has no .docx yet
+  template: TemplateMeta | null;
+  label: string;
+  onOpen: () => void;
+}
+
+export interface TemplateThumbnailPageProps {
+  tenantRef: string;
+  code: string;
+  // Changes when the .docx is replaced
+  sha256: string;
+  size: TemplateThumbnailSize;
+}
+
+export interface DocxThumbnailProps {
+  bytes: Uint8Array;
+  size: TemplateThumbnailSize;
+}
+
+export interface DocxViewProps {
+  bytes: Uint8Array;
+}
+
+export interface UseDocxViewResult {
+  // Element whose shadow root holds the drawn document
+  hostRef: RefObject<HTMLDivElement | null>;
+  status: 'rendering' | 'ready' | 'failed';
 }
 
 export interface TemplateSyncBadgeProps {
@@ -600,8 +726,10 @@ export interface PutDocTypeStampInput {
   version?: number;
 }
 
-// The stamp dialog as it holds it
+// One stamp of the dialog as it holds it
 export interface StampFormValues {
+  // Has a position of its own; without it the stamp goes where the SGD asks or at the default one
+  own: boolean;
   code: string;
   style: StampStyle;
   pageMode: PageMode;
@@ -611,20 +739,41 @@ export interface StampFormValues {
   locked: boolean;
 }
 
-export interface StampRow {
-  stamp: DocTypeStamp;
-  // Catalog name of the type ('' if it left the SGD catalog)
-  typeName: string;
-}
-
 export interface UseDeleteDocTypeStampResult {
   // Resolves with the error message or null
   run: (ref: string, code: string, style: StampStyle) => Promise<string | null>;
 }
 
-export interface UseStampFormResult {
+// A document type with its own positions by style
+export interface TypeStampsRow {
+  code: string;
+  // Catalog name of the type ('' if it left the SGD catalog)
+  typeName: string;
+  // The SGD has a template or PDF of it to place the stamp over
+  hasPdf: boolean;
+  stamps: Partial<Record<StampStyle, DocTypeStamp>>;
+}
+
+export interface TypeStampsFormInput {
+  tenant: Tenant;
+  row: TypeStampsRow;
+  initialStyle: StampStyle;
+  onChanged: () => void;
+  onTenantChanged: () => void;
+  onClose: () => void;
+}
+
+export interface UseTypeStampsFormResult {
+  // Style shown
+  style: StampStyle;
+  setStyle: (style: StampStyle) => void;
+  drafts: Record<StampStyle, StampFormValues>;
+  // The shown style's draft
   values: StampFormValues;
   setValues: (changes: Partial<StampFormValues>) => void;
+  // The entity's «| Firma Digital» option, for all its documents
+  label: boolean;
+  setLabel: (on: boolean) => void;
   busy: boolean;
   error: string | null;
   // The row changed elsewhere since it was read: reload before saving again
@@ -636,32 +785,38 @@ export interface UseTenantStampsResult {
   outdated: boolean;
   loading: boolean;
   error: ApiFailure | null;
-  rows: StampRow[];
-  types: DocumentType[];
+  rows: TypeStampsRow[];
   emptyCatalog: boolean;
-  // Open dialog: null = closed; stamp null = new
-  dialog: { stamp: DocTypeStamp | null } | null;
-  openNew: () => void;
-  openEdit: (stamp: DocTypeStamp) => void;
+  // The entity's logo for each stamp; missing while it loads or without one
+  logos: Partial<Record<StampStyle, StampLogo>>;
+  // Open dialog; null = closed
+  dialog: { row: TypeStampsRow; style: StampStyle } | null;
+  open: (row: TypeStampsRow, style: StampStyle) => void;
   closeDialog: () => void;
-  deleting: DocTypeStamp | null;
-  askDelete: (stamp: DocTypeStamp) => void;
-  cancelDelete: () => void;
-  confirmDelete: () => Promise<string | null>;
   reload: () => void;
 }
 
 export interface TenantStampsProps {
   tenant: Tenant;
   types: ActionQueryState<DocumentTypeList | null>;
+  logos: ActionQueryState<SystemLogoList | null>;
+  // After changing the entity's label option
+  onTenantChanged: () => void;
 }
 
-export interface StampDialogProps {
-  tenant: Tenant;
-  open: boolean;
-  stamp: DocTypeStamp | null;
-  types: DocumentType[];
-  existing: DocTypeStamp[];
-  onClose: () => void;
-  onSaved: () => void;
+export interface StampDialogProps extends TypeStampsFormInput {
+  logos: UseTenantStampsResult['logos'];
+}
+
+export interface StampCellProps {
+  stamp: DocTypeStamp | undefined;
+  style: StampStyle;
+  onOpen: () => void;
+}
+
+export interface UseTypeSamplePdfResult {
+  loading: boolean;
+  pdf: Pick<PickedFile, 'name' | 'bytes'> | null;
+  // Why the type's PDF could not be loaded
+  error: string | null;
 }

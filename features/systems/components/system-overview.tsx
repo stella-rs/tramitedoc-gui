@@ -1,29 +1,25 @@
 'use client';
 
-import { Activity, FlaskConical, Globe, ImageIcon, ShieldCheck, Stamp } from 'lucide-react';
+import { Activity, FlaskConical, Globe, ImageIcon, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import type { JSX } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatDateTime } from '@/lib/format';
 import { LOGO_KINDS, logoCountHint } from '../lib/logos';
-import { countByScope } from '../lib/system-profiles';
 import type { SystemOverviewProps } from '../types';
 import { SystemFact } from './system-fact';
 import { SystemFactCard } from './system-fact-card';
 import { SystemIdentifier } from './system-identifier';
 import { SystemStatTile } from './system-stat-tile';
 
-// Resumen tab: what the system is, how it is protected, and shortcuts to its logos, profiles and tests
-export const SystemOverview = ({ apiKey, tenantName, tenantHref, logoCount, profileRows, onTab, onDomains }: SystemOverviewProps): JSX.Element => {
-  const scopes = countByScope(profileRows);
-
+// Resumen tab: what the system is, how it is protected, and shortcuts to its logos and tests
+export const SystemOverview = ({ apiKey, tenantName, tenantHref, logoCount, onTab, onDomains }: SystemOverviewProps): JSX.Element => {
   return (
     <div className="space-y-6">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         <SystemStatTile label="Logos" icon={<ImageIcon size={18} />} value={logoCount === null ? '—' : `${logoCount} de ${LOGO_KINDS.length}`} hint={logoCountHint(logoCount)} onClick={(): void => onTab('logos')} />
-        <SystemStatTile label="Perfiles disponibles" icon={<Stamp size={18} />} value={profileRows.length} hint={`${scopes.propio} propio(s) · ${scopes.global} global(es)`} onClick={(): void => onTab('perfiles')} />
-        <SystemStatTile label="Pruebas de firma" icon={<FlaskConical size={18} />} value="Probar firma" hint="Con el certificado de prueba" onClick={(): void => onTab('pruebas')} />
+        <SystemStatTile label="Pruebas de firma" icon={<FlaskConical size={18} />} value="Probar firma" hint="Con el certificado de prueba" onClick={(): void => onTab('tests')} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">

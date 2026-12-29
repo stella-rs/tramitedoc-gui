@@ -22,7 +22,7 @@ export const MIN_FRACTION = 0.0001;
 
 const clamp = (v: number, min: number, max: number): number => Math.min(max, Math.max(min, v));
 
-// Rounded to 4 decimals (what the profile stores)
+// Rounded to 4 decimals (what the API stores)
 export const roundFraction = (v: number): number => Math.round(v * 10000) / 10000;
 
 export const isDefaultPosition = (f: Fraction): boolean => f.x === 0 && f.y === 0;
@@ -55,11 +55,3 @@ export const centeredAt = (px: number, py: number, rendered: Size, page: Size, s
   const scale = rendered.w / page.w;
   return clampStamp(pixelsToFraction(px - (stamp.w * scale) / 2, py - (stamp.h * scale) / 2, rendered), page, stamp);
 };
-
-// Firma Perú positionx / positiony (integer points), assuming the same top-left origin as stamp_x / stamp_y
-export const toFirmaPeruPosition = (f: Fraction, page: Size): { positionx: number; positiony: number } => {
-  const { x, y } = fractionToPoints(f, page);
-  return { positionx: Math.round(x), positiony: Math.round(y) };
-};
-
-export const fromFirmaPeruPosition = (positionx: number, positiony: number, page: Size): Fraction => ({ x: roundFraction(positionx / page.w), y: roundFraction(positiony / page.h) });

@@ -53,16 +53,6 @@ export const CertificateIcon = (p: HomeIconProps): JSX.Element => (
   </Svg>
 );
 
-// Profiles: a stamp over its imprint
-export const StampIcon = (p: HomeIconProps): JSX.Element => (
-  <Svg {...p}>
-    <path d="M5 15.5h14v2.5H5z" {...TINT} />
-    <path d="M9.5 11.5V9.8a3 3 0 1 1 5 0v1.7" />
-    <path d="M5 15.5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2.5H5z" />
-    <path d="M7 21h10" />
-  </Svg>
-);
-
 // Signatures: a document with a handwritten stroke
 export const SignatureIcon = (p: HomeIconProps): JSX.Element => (
   <Svg {...p}>

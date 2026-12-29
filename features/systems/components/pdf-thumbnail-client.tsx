@@ -29,7 +29,7 @@ const PdfThumbnailClient = ({ bytes, loading, failed, damaged = false, label, on
   ) : (
     <FileText size={18} className="text-muted-foreground" />
   );
-  const frame = 'relative flex h-[78px] w-[56px] shrink-0 items-center justify-center overflow-hidden rounded-md border bg-white shadow-sm transition';
+  const frame = 'relative flex h-[78px] w-[56px] shrink-0 items-center justify-center overflow-hidden rounded border bg-white shadow-sm transition';
 
   // Without onOpen the thumbnail is decorative: the row or card around it is what opens the preview
   if (!onOpen)

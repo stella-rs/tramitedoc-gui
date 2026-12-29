@@ -6,31 +6,30 @@ import { useBreadcrumbTitle } from '@/components/layout/breadcrumb-context';
 import { useHashTab } from '@/hooks/use-hash-tab';
 import { useGetTenantCertificates } from '@/features/certificates/hooks/use-get-tenant-certificates';
 import { useGetKeys } from '@/features/systems/hooks/use-get-keys';
-import { useGetProfiles } from '@/features/systems/hooks/use-get-profiles';
-import { countLogos, LOGO_KINDS } from '@/features/systems/lib/logos';
+import { testsVersion } from '../lib/tenant-tests';
+import { institutionLogo } from '../lib/institution-logo';
 import { SLUG_PLACEHOLDER } from '@/features/systems/lib/slug';
 import { sortSgdKeys, usableSgdKeys } from '../lib/sgd-keys';
 import { findTenant, tenantPath } from '../lib/tenant-slug';
 import { parseTenantTab } from '../lib/tenant-tabs';
 import type { SgdReport, UseTenantDetailPageResult } from '../types';
 import { useGetTenantLogos } from './use-get-tenant-logos';
-import { sampleTypeNames } from '../lib/document-templates';
 import { useGetDocumentTypes } from './use-get-document-types';
 import { useGetTenantSamples } from './use-get-tenant-samples';
 import { useGetTenantSgdStatus } from './use-get-tenant-sgd-status';
+import { useGetTenantUsers } from './use-get-tenant-users';
 import { useGetTenants } from './use-get-tenants';
 import { useTenantSlug } from './use-tenant-slug';
 
 // Stable empty list while nothing is loaded or the API has no sync (404)
 const NO_REPORTS: SgdReport[] = [];
 
-// /tenant/<slug>: the entity (from the list), its SGD credentials, profiles, SGD templates, samples and logos, the tabs and the edit dialog
+// /tenant/<slug>: the entity (from the list), its SGD credentials, SGD templates, samples and logos, the tabs and the edit dialog
 export const useTenantDetailPage = (): UseTenantDetailPageResult => {
   const slug = useTenantSlug();
   const router = useRouter();
   const tenantsQuery = useGetTenants();
   const keysQuery = useGetKeys();
-  const profiles = useGetProfiles();
   const { tab, setTab } = useHashTab(parseTenantTab);
   const [editing, setEditing] = useState(false);
 
@@ -39,6 +38,7 @@ export const useTenantDetailPage = (): UseTenantDetailPageResult => {
   const documentTypes = useGetDocumentTypes(tenant?.id ?? null);
   const logos = useGetTenantLogos(tenant?.id ?? null);
   const certificates = useGetTenantCertificates(tenant?.id ?? null);
+  const users = useGetTenantUsers(tenant?.id ?? null);
   const sgdStatus = useGetTenantSgdStatus(tenant?.id ?? null);
   useBreadcrumbTitle(tenant?.name ?? null);
 
@@ -53,27 +53,26 @@ export const useTenantDetailPage = (): UseTenantDetailPageResult => {
 
   const { reload: reloadTenants } = tenantsQuery;
   const { reload: reloadKeys } = keysQuery;
-  const { reload: reloadProfiles } = profiles;
   const { reload: reloadSamples } = samples;
   const { reload: reloadDocumentTypes } = documentTypes;
   const { reload: reloadLogos } = logos;
   const { reload: reloadCertificates } = certificates;
+  const { reload: reloadUsers } = users;
   const { reload: reloadSgdStatus } = sgdStatus;
   const reloadAll = useCallback((): void => {
     reloadTenants();
     reloadKeys();
-    reloadProfiles();
     reloadSamples();
     reloadDocumentTypes();
     reloadLogos();
     reloadCertificates();
+    reloadUsers();
     reloadSgdStatus();
-  }, [reloadTenants, reloadKeys, reloadProfiles, reloadSamples, reloadDocumentTypes, reloadLogos, reloadCertificates, reloadSgdStatus]);
+  }, [reloadTenants, reloadKeys, reloadSamples, reloadDocumentTypes, reloadLogos, reloadCertificates, reloadUsers, reloadSgdStatus]);
 
-  const logoCount = logos.data ? countLogos(logos.data.logos) : null;
-  const sampleCount = samples.data ? samples.data.total : null;
+  const institution = logos.data ? institutionLogo(logos.data.logos) : null;
   const catalog = documentTypes.data?.types;
-  const sampleTypeNamesMap = useMemo(() => sampleTypeNames(catalog ?? [], samples.data?.samples ?? []), [catalog, samples.data]);
+  const templateCount = catalog ? catalog.filter((t) => t.template).length : null;
   const testCertificateCount = certificates.data ? certificates.data.certificates.filter((c) => c.is_test).length : null;
   const realCertificateCount = certificates.data ? certificates.data.certificates.filter((c) => !c.is_test).length : null;
   const error = tenantsQuery.error?.status === 404 ? 'Esta versión de tramitedoc-api no tiene entidades: actualízala.' : tenantsQuery.error;
@@ -85,27 +84,28 @@ export const useTenantDetailPage = (): UseTenantDetailPageResult => {
     error,
     notFound: !slug || slug === SLUG_PLACEHOLDER || (!!tenantsQuery.data && !tenant),
     reloadAll,
+    reloadTenants,
     tab,
     setTab,
     systems,
     systemsLoading: keysQuery.loading && !keysQuery.data,
     reloadSystems: reloadKeys,
-    profiles,
     samples,
     documentTypes,
-    sampleTypeNames: sampleTypeNamesMap,
+    testsVersion: testsVersion(catalog ?? [], samples.data?.samples ?? []),
     logos,
-    logoCount,
+    institution,
     certificates,
+    users,
     sgdReports: sgdStatus.data?.systems ?? NO_REPORTS,
-    sampleCount,
+    templateCount,
     testCertificateCount,
     tabCounts: {
       sgd: keysQuery.data ? String(usableSgdKeys(systems).length) : undefined,
-      logos: logoCount === null ? undefined : `${logoCount}/${LOGO_KINDS.length}`,
-      plantillas: catalog?.length ? `${catalog.filter((t) => t.template).length}/${catalog.length}` : undefined,
-      certificados: realCertificateCount === null ? undefined : String(realCertificateCount),
-      'certificados-prueba': testCertificateCount === null ? undefined : String(testCertificateCount),
+      users: users.data ? String(users.data.total) : undefined,
+      templates: catalog?.length ? `${templateCount}/${catalog.length}` : undefined,
+      certificates: realCertificateCount === null ? undefined : String(realCertificateCount),
+      'test-certificates': testCertificateCount === null ? undefined : String(testCertificateCount),
     },
     editing,
     setEditing,

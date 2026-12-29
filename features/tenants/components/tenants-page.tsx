@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Input } from '@/components/ui/form';
 import { EmptyRow, Table, Td, Th, THead, Tr } from '@/components/ui/table';
+import { useRowLink } from '@/hooks/use-row-link';
 import { formatDateTime } from '@/lib/format';
 import { useDeleteTenant } from '../hooks/use-delete-tenant';
 import { useTenantsPage } from '../hooks/use-tenants-page';
@@ -22,6 +23,7 @@ import { TenantsHelp } from './tenants-help';
 export const TenantsPage = (): JSX.Element => {
   const { query, rows, search, setSearch, error } = useTenantsPage();
   const { remove } = useDeleteTenant();
+  const openRow = useRowLink();
   const [dialog, setDialog] = useState<{ open: boolean; tenant: Tenant | null }>({ open: false, tenant: null });
   const [removing, setRemoving] = useState<Tenant | null>(null);
   const total = query.data?.total ?? 0;
@@ -72,12 +74,12 @@ export const TenantsPage = (): JSX.Element => {
             rows.map((t) => {
               const href = tenantPath(t);
               return (
-                <Tr key={t.id}>
+                <Tr key={t.id} className={href ? 'group cursor-pointer' : undefined} onClick={href ? (e): void => openRow(e, href) : undefined}>
                   <Td>
                     {href ? (
-                      <Link href={href} className="group inline-flex items-center gap-1 rounded-sm font-semibold outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50" title="Ver el SGD, logos, plantillas, certificados y pruebas de la entidad">
+                      <Link href={href} className="inline-flex items-center gap-1 rounded-sm font-semibold outline-none group-hover:underline focus-visible:ring-3 focus-visible:ring-ring/50" title="Ver el SGD, logos, plantillas, certificados y pruebas de la entidad">
                         {t.name}
-                        <ChevronRight size={14} aria-hidden="true" className="text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
+                        <ChevronRight size={14} aria-hidden="true" className="text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100" />
                       </Link>
                     ) : (
                       <p className="font-semibold">{t.name}</p>

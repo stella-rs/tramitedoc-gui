@@ -5,7 +5,7 @@ import type { TenantsHelpProps } from '../types';
 
 // How an entity with its own Zitadel is set up
 export const TenantsHelp = ({ className }: TenantsHelpProps): JSX.Element => (
-  <details className={cn('mb-4 rounded-lg border border-border bg-secondary/40 p-3 text-xs', className)}>
+  <details className={cn('mb-4 rounded-lg border border-border bg-muted/40 p-3 text-xs', className)}>
     <summary className="flex cursor-pointer items-center gap-2 font-medium">
       <Info size={14} className="text-brand" /> Cómo dar de alta una entidad
     </summary>

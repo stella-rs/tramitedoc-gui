@@ -6,53 +6,51 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Checkbox, Field, Input, Select } from '@/components/ui/form';
 import { PositionEditor } from '@/features/profiles/components/position-editor';
-import { PAGE_MODE_LABELS } from '@/features/profiles/lib/profile-options';
-import { PAGE_MODES } from '@/features/profiles/lib/profile-validation';
+import { PAGE_MODE_LABELS, PAGE_MODES } from '@/features/profiles/lib/page-modes';
 import { STAMP_STYLE_HINTS, STAMP_STYLE_LABELS, STAMP_STYLES } from '@/features/profiles/lib/stamp-style';
-import type { PageMode, StampStyle } from '@/features/profiles/types';
-import { useStampForm } from '../hooks/use-stamp-form';
+import type { PageMode } from '@/features/profiles/types';
+import { cn } from '@/lib/utils';
+import { useTypeSamplePdf } from '../hooks/use-type-sample-pdf';
+import { useTypeStampsForm } from '../hooks/use-type-stamps-form';
 import { MAX_STAMP_PAGES } from '../lib/doc-type-stamps';
 import type { StampDialogProps } from '../types';
 
-// New or edit dialog of a type's fixed stamp position; the type and style of an existing one cannot change
-export const StampDialog = ({ tenant, open, stamp, types, existing, onClose, onSaved }: StampDialogProps): JSX.Element => {
-  const f = useStampForm(tenant.id, stamp, existing, open, onSaved);
-  const editing = !!stamp;
-  const v = f.values;
+// Every stamp of a document type, placed to scale over the type's own PDF
+export const StampDialog = ({ logos, ...input }: StampDialogProps): JSX.Element => {
+  const { tenant, row, onClose, onChanged } = input;
+  const f = useTypeStampsForm(input);
+  const sample = useTypeSamplePdf(tenant.id, row.code, row.hasPdf);
+  const { style, values: v } = f;
+  const off = f.busy || !v.own;
+  // The engine draws the label only next to the entity's own logo
+  const canLabel = tenant.logo_label !== undefined && !!logos.firma;
 
   return (
-    <Dialog open={open} onOpenChange={(o): void => (!o && !f.busy ? onClose() : undefined)}>
-      <DialogContent className="sm:max-w-3xl">
-        <form onSubmit={f.submit} className="space-y-4">
+    <Dialog open onOpenChange={(o): void => (!o && !f.busy ? onClose() : undefined)}>
+      <DialogContent className="max-h-[96dvh] overflow-y-auto sm:max-w-[min(96vw,84rem)] lg:h-[96dvh] lg:overflow-hidden">
+        <form onSubmit={f.submit} className="flex min-h-0 flex-col gap-4">
           <DialogHeader>
-            <DialogTitle>{editing ? `Posición del sello · ${types.find((t) => t.code === v.code)?.name ?? v.code}` : 'Nueva posición de sello'}</DialogTitle>
-            <DialogDescription>Dónde va el sello en los documentos de este tipo. El SGD edita la misma posición: los cambios de un lado se ven en el otro.</DialogDescription>
+            <DialogTitle>Sellos · {row.typeName || row.code}</DialogTitle>
+            <DialogDescription>Elige un sello y colócalo sobre la página. El SGD edita las mismas posiciones: los cambios de un lado se ven en el otro.</DialogDescription>
           </DialogHeader>
 
-          <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-            <div className="space-y-4">
-              <Field label="Tipo de documento" htmlFor="stamp-type">
-                <Select id="stamp-type" value={v.code} disabled={editing || f.busy} onChange={(e): void => f.setValues({ code: e.target.value })}>
-                  {!editing && <option value="">Elegir tipo…</option>}
-                  {editing && !types.some((t) => t.code === v.code) && <option value={v.code}>{v.code}</option>}
-                  {types.map((t) => (
-                    <option key={t.code} value={t.code}>
-                      {t.name} ({t.code})
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Field label="Estilo de sello" htmlFor="stamp-style" hint={STAMP_STYLE_HINTS[v.style]}>
-                <Select id="stamp-style" value={v.style} disabled={editing || f.busy} onChange={(e): void => f.setValues({ style: e.target.value as StampStyle })}>
-                  {STAMP_STYLES.map((s) => (
-                    <option key={s} value={s}>
-                      {STAMP_STYLE_LABELS[s]}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
+          <div className="grid min-h-0 flex-1 gap-5 lg:grid-cols-[20rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
+            <div className="min-h-0 space-y-4 lg:overflow-y-auto lg:pr-1">
+              <div role="group" aria-label="Sello" className="grid grid-cols-2 gap-1.5">
+                {STAMP_STYLES.map((s) => (
+                  <button key={s} type="button" aria-pressed={s === style} onClick={(): void => f.setStyle(s)} className={cn('rounded-md border px-3 py-2 text-left transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50', s === style ? 'border-brand bg-brand-soft' : 'hover:bg-muted')}>
+                    <span className="block text-xs font-semibold">{STAMP_STYLE_LABELS[s]}</span>
+                    <span className="block text-[10px] text-muted-foreground">{f.drafts[s].own ? 'Posición propia' : s === 'firma' ? 'Por defecto' : 'Sin posición propia'}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="text-[11px] text-muted-foreground">{STAMP_STYLE_HINTS[style]}</p>
+
+              <Checkbox checked={v.own} disabled={f.busy} onChange={(e): void => f.setValues({ own: e.target.checked })} label="Posición propia en este documento" description="Sin marcar, el sello va donde pida el SGD o en la posición por defecto." />
+              {style === 'firma' && <Checkbox checked={f.label} disabled={f.busy || !canLabel} onChange={(e): void => f.setLabel(e.target.checked)} label="Agregar «| Firma Digital» junto al logo" description={canLabel ? 'El sello se ensancha. Es la misma opción de la pestaña Logos: vale para todos los documentos de la entidad.' : 'Sube primero el logo de la institución (pestaña Logos).'} />}
+
               <Field label="Hojas" htmlFor="stamp-pages-mode">
-                <Select id="stamp-pages-mode" value={v.pageMode} disabled={f.busy} onChange={(e): void => f.setValues({ pageMode: e.target.value as PageMode })}>
+                <Select id="stamp-pages-mode" value={v.pageMode} disabled={off} onChange={(e): void => f.setValues({ pageMode: e.target.value as PageMode })}>
                   {PAGE_MODES.map((m) => (
                     <option key={m} value={m}>
                       {PAGE_MODE_LABELS[m]}
@@ -62,25 +60,46 @@ export const StampDialog = ({ tenant, open, stamp, types, existing, onClose, onS
               </Field>
               {v.pageMode === 'list' && (
                 <Field label="Páginas" htmlFor="stamp-pages" hint={`Por ejemplo 1, 3-5 · hasta ${MAX_STAMP_PAGES} páginas.`}>
-                  <Input id="stamp-pages" value={v.pages} disabled={f.busy} onChange={(e): void => f.setValues({ pages: e.target.value })} placeholder="1, 3-5" />
+                  <Input id="stamp-pages" value={v.pages} disabled={off} onChange={(e): void => f.setValues({ pages: e.target.value })} placeholder="1, 3-5" />
                 </Field>
               )}
-              <Checkbox checked={v.locked} disabled={f.busy} onChange={(e): void => f.setValues({ locked: e.target.checked })} label="Posición fija" description="El SGD no puede mover el sello ni cambiar las hojas al firmar. Sin marcar, es solo la posición sugerida." />
-              <p className="text-[11px] text-muted-foreground">
-                Posición: {Math.round(v.position.x * 1000) / 10} % desde la izquierda · {Math.round(v.position.y * 1000) / 10} % desde arriba
-                {v.position.x === 0 && v.position.y === 0 && ' (la del motor por defecto)'}.
-              </p>
+              <Checkbox checked={v.locked} disabled={off} onChange={(e): void => f.setValues({ locked: e.target.checked })} label="Posición fija" description="El SGD no puede mover el sello ni cambiar las hojas al firmar. Sin marcar, es solo la posición sugerida." />
             </div>
-            <PositionEditor value={v.position} onChange={(position): void => f.setValues({ position })} vistoBueno={v.style === 'visto_bueno'} />
+
+            <div className="min-h-0 lg:overflow-y-auto lg:pr-1">
+              {sample.loading ? (
+                <div className="flex h-64 items-center justify-center rounded-lg bg-muted">
+                  <Loader2 size={20} className="animate-spin text-brand/50" />
+                </div>
+              ) : (
+                <>
+                  {sample.error && <p className="mb-2 text-xs text-warning">No se pudo cargar el PDF de este tipo: {sample.error}</p>}
+                  {/* Placing the stamp gives it a position of its own */}
+                  <PositionEditor fill value={v.own ? v.position : { x: 0, y: 0 }} onChange={(position): void => (f.busy ? undefined : f.setValues({ own: true, position }))} style={style} logo={logos[style] ?? null} label={f.label && canLabel} initialPdf={sample.pdf} />
+                </>
+              )}
+            </div>
           </div>
 
-          {f.error && <p className="text-xs text-destructive">{f.error}</p>}
+          {f.error && (
+            <p role="alert" className="text-xs text-destructive">
+              {f.error}
+            </p>
+          )}
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose} disabled={f.busy}>
               Cancelar
             </Button>
             {f.conflict ? (
-              <Button type="button" variant="outline" className="gap-2" onClick={onSaved}>
+              <Button
+                type="button"
+                variant="outline"
+                className="gap-2"
+                onClick={(): void => {
+                  onChanged();
+                  onClose();
+                }}
+              >
                 <RotateCcw size={14} /> Cerrar y recargar
               </Button>
             ) : (

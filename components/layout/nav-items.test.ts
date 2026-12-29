@@ -10,8 +10,8 @@ const AGENT_ONLY: NavAccess = { admin: false, agent: true };
 describe('currentNavLabel', () => {
   it('resolves the current page, including sub-paths', () => {
     expect(currentNavLabel('/', FULL)).toBe('Inicio');
-    expect(currentNavLabel('/profile', FULL)).toBe('Perfiles de firma');
-    expect(currentNavLabel('/profile/abc', FULL)).toBe('Perfiles de firma');
+    expect(currentNavLabel('/audit', FULL)).toBe('Auditoría');
+    expect(currentNavLabel('/tenant/abc', FULL)).toBe('Entidades');
   });
 
   it('ignores the trailing slash of the static export', () => {
@@ -54,15 +54,15 @@ describe('visibleSections', () => {
   const titles = (access: NavAccess): string[] => visibleSections(access).map((s) => s.title);
 
   it('drops the "Firma" section in a build without the agent', () => {
-    expect(titles(WEB)).toEqual(['Administración', 'Consola']);
+    expect(titles(WEB)).toEqual(['Administración']);
   });
 
   it('keeps every section on desktop with the API', () => {
-    expect(titles(FULL)).toEqual(['Administración', 'Firma', 'Consola']);
+    expect(titles(FULL)).toEqual(['Administración', 'Firma']);
   });
 
-  it('shows only the agent and settings on desktop without the API', () => {
-    expect(titles(AGENT_ONLY)).toEqual(['Firma', 'Consola']);
+  it('shows only the agent section on desktop without the API', () => {
+    expect(titles(AGENT_ONLY)).toEqual(['Firma']);
   });
 });
 

@@ -13,3 +13,10 @@ export interface HashTabState<T extends string> {
   tab: T;
   setTab: (tab: T) => void;
 }
+
+export type ViewMode = 'list' | 'cards';
+
+export interface ViewModeState {
+  mode: ViewMode;
+  setMode: (mode: ViewMode) => void;
+}

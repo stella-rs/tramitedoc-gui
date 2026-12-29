@@ -18,7 +18,7 @@ export const TestResultCard = ({ row, onOpen, onDownload }: TestResultCardProps)
     <article
       role={open ? 'button' : undefined}
       tabIndex={open ? 0 : undefined}
-      aria-label={open ? `Ver PDF firmado: ${row.templateName}, ${row.profileName}` : undefined}
+      aria-label={open ? `Ver PDF firmado: ${row.templateName}, ${row.stampLabel}` : undefined}
       onClick={open}
       onKeyDown={(e: KeyboardEvent<HTMLElement>): void => {
         if (!open || e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
@@ -34,7 +34,6 @@ export const TestResultCard = ({ row, onOpen, onDownload }: TestResultCardProps)
             <p className="truncate text-sm font-medium" title={row.templateName}>
               {row.templateName}
             </p>
-            <p className="truncate text-xs text-muted-foreground">{row.profileName}</p>
           </div>
           <TestVerdictBadge state={row.state} />
         </div>
