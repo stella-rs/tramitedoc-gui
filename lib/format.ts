@@ -22,3 +22,10 @@ export const localInputToIso = (value: string): string | undefined => {
   const d = new Date(value);
   return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
 };
+
+// Lowercase without accents, so "perez" finds "Pérez"
+export const fold = (s: string): string =>
+  s
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();

@@ -1,6 +1,7 @@
 import type { ActionQueryState } from '@/hooks/types';
+import type { Tenant } from '@/features/tenants/types';
 
-// One server signature log entry (GET /api/admin/audit)
+// One audit log entry (GET /api/admin/audit)
 export interface AuditEntry {
   id: string;
   api_key_id: string | null;
@@ -18,6 +19,31 @@ export interface AuditEntry {
   cert_serial?: string;
   client_ip?: string;
   session_id?: string;
+  // The key's entity, or the one the event is about; the name is null when it was deleted
+  tenant_id?: string;
+  tenant_name?: string | null;
+  // Only in events (changes, tests and rejected attempts); a signature has none of these
+  kind?: 'event';
+  // null = someone signed in without the admin role
+  actor?: AuditActor | null;
+  target?: AuditTarget | null;
+  detail?: string | null;
+  // Names of the changed fields, comma separated
+  fields?: string | null;
+}
+
+export interface AuditActor {
+  type: 'admin' | 'system' | 'signer';
+  sub: string;
+  name: string;
+  email: string;
+  dni: string;
+}
+
+export interface AuditTarget {
+  type: string;
+  id: string | null;
+  name: string | null;
 }
 
 // Zitadel user who signed (`X-Signer-Token`)
@@ -34,29 +60,39 @@ export interface AuditPage {
   audit: AuditEntry[];
   limit: number;
   offset: number;
+  // Matching records; absent in an API without events
+  total?: number;
 }
 
 export interface AuditQuery {
   limit: number;
   offset: number;
+  filters: AuditFilters;
 }
+
+export type AuditKindFilter = 'all' | 'signature' | 'event';
 
 export type AuditStatusFilter = 'all' | 'ok' | 'error';
 
-// Client-side filters over the loaded page (the endpoint only paginates)
 export interface AuditFilters {
   text: string;
   status: AuditStatusFilter;
   action: string;
+  kind: AuditKindFilter;
+  // Entity id, or 'all'
+  tenant: string;
 }
 
 export interface UseAuditPageResult {
   query: ActionQueryState<AuditPage>;
-  // "SGD de <entidad>" of the entry's key, else the key name ('' = none)
-  ownerOf: (entry: AuditEntry) => string;
   entries: AuditEntry[];
-  rows: AuditEntry[];
-  actions: string[];
+  total: number | undefined;
+  // The API still records only signatures
+  outdated: boolean;
+  tenants: Tenant[];
+  // Search box; it reaches the filters shortly after typing
+  text: string;
+  setText: (text: string) => void;
   filters: AuditFilters;
   setFilter: (patch: Partial<AuditFilters>) => void;
   limit: number;
@@ -71,6 +107,4 @@ export interface UseAuditPageResult {
 
 export interface AuditRowProps {
   entry: AuditEntry;
-  // Entity SGD (or key name) that signed
-  owner: string;
 }

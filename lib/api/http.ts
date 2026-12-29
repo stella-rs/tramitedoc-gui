@@ -4,12 +4,14 @@ import type { HttpClient, HttpClientOptions, Query, RequestOptions } from './typ
 export class ApiError extends Error {
   readonly status: number;
   readonly detail: unknown;
+  readonly code: string | undefined;
 
-  constructor(status: number, message: string, detail?: unknown) {
+  constructor(status: number, message: string, detail?: unknown, code?: string) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.detail = detail;
+    this.code = code;
   }
 
   get isUnauthorized(): boolean {
@@ -90,7 +92,8 @@ export const createHttpClient = ({ baseUrl, getToken, onUnauthorized, fetch: fet
 
       if (!response.ok) {
         const detail = data && typeof data === 'object' && 'detail' in data ? (data as { detail: unknown }).detail : data;
-        const error = new ApiError(response.status, formatDetail(detail, `Error HTTP ${response.status}`), detail);
+        const code = data && typeof data === 'object' && 'code' in data && typeof data.code === 'string' ? data.code : undefined;
+        const error = new ApiError(response.status, formatDetail(detail, `Error HTTP ${response.status}`), detail, code);
         if (error.isUnauthorized && !options.anonymous) onUnauthorized?.();
         throw error;
       }

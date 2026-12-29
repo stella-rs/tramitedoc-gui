@@ -26,6 +26,8 @@ export interface ApiFailure {
   status: number;
   message: string;
   detail?: unknown;
+  // Machine code of a refusal (e.g. certificate_key_required)
+  code?: string;
 }
 
 // What every feature action returns: never throws

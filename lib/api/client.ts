@@ -19,7 +19,7 @@ const http: HttpClient = createHttpClient({ baseUrl: config.apiUrl, getToken: ()
 
 // Any thrown value as an ApiFailure
 export const toFailure = (error: unknown): ApiFailure => {
-  if (error instanceof ApiError) return { status: error.status, message: error.message, detail: error.detail };
+  if (error instanceof ApiError) return { status: error.status, message: error.message, detail: error.detail, code: error.code };
   return { status: 0, message: error instanceof Error ? error.message : 'Error inesperado.' };
 };
 
