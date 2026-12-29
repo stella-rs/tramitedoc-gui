@@ -23,18 +23,6 @@ export interface HomeKeyList {
   total: number;
 }
 
-// The fields of a signing profile the home counts read (key_id null = global)
-export interface HomeProfile {
-  id: string;
-  key_id: string | null;
-}
-
-// GET /api/admin/profiles
-export interface HomeProfileList {
-  profiles: HomeProfile[];
-  total: number;
-}
-
 // The fields of a stored certificate the home counts read
 export interface HomeCertificate {
   id: string;
@@ -67,12 +55,10 @@ export interface UseHomePageResult {
   agentInfo: AgentInfo | null;
   health: ActionQueryState<Health>;
   keys: ActionQueryState<HomeKeyList>;
-  profiles: ActionQueryState<HomeProfileList>;
   certificates: ActionQueryState<HomeCertificateList>;
   audit: ActionQueryState<AuditPage>;
   platform: PlatformState;
   activeKeys: number;
-  globalProfiles: number;
   validCertificates: number;
   expiringCertificates: number;
   recent: AuditEntry[];

@@ -1,9 +1,9 @@
+import type { CertificateKeyDialogProps } from '@/features/certificates/types';
 import type { PickedFile } from '@/lib/types';
 import type { Dispatch, SetStateAction } from 'react';
 import type { CertError, Certificate, SignRequest } from '@/features/agent/types';
-import type { SigningProfile, StampStyle } from '@/features/profiles/types';
+import type { StampStyle } from '@/features/profiles/types';
 import type { CertificateChoice, CertificateOption, ValidationReport } from '@/features/systems/types';
-import type { ApiFailure } from '@/lib/api/types';
 
 // Firma Digital or Visto Bueno: each mode starts with a clean signer
 export type SignerMode = 'firma' | 'visto_bueno';
@@ -68,8 +68,6 @@ export interface SignChoices {
   pageMode: PageMode;
   selectedPages: number[];
   stampPos: StampPos;
-  // Advanced only: a signing profile places the stamp (position, pages, reason, cargo, place, style)
-  profile?: GuideProfile | null;
 }
 
 export interface UseSignerStateOptions {
@@ -85,7 +83,6 @@ export interface UseSignerStateOptions {
   defaultPageMode?: PageMode;
   logoUrl?: string;
   logo?: SignLogo | null;
-  profile?: GuideProfile | null;
 }
 
 export interface SignerState {
@@ -135,11 +132,6 @@ export interface SignerViewModel {
   isConnected: boolean;
   // PNG for this signature (staged in the agent), or the agent's default logo
   logo: UseSignLogoResult;
-  // Signing profiles (needs the admin session) and the one placing the stamp ('' = manual)
-  session: AdminSession;
-  guides: UseProfileGuidesResult;
-  profileId: string;
-  setProfileId: (id: string) => void;
   signingStatus: 'idle' | 'signing' | 'success' | 'error';
   signErrorMessage?: string;
   pdf: UseAgentPdfResult;
@@ -175,7 +167,6 @@ export interface SignerContentProps {
 
 export interface SignerViewProps {
   mode: SignerMode;
-  session: AdminSession;
 }
 
 export interface SignerTabSelectorProps {
@@ -210,6 +201,12 @@ export interface PinModalProps {
   isOpen: boolean;
   onConfirm: (pin: string) => void;
   onCancel: () => void;
+  title?: string;
+  description?: string;
+  label?: string;
+  placeholder?: string;
+  // Why the last one was refused
+  error?: string | null;
 }
 
 export interface PinInput {
@@ -239,24 +236,17 @@ export interface SigningErrorProps {
   message?: string;
 }
 
-// ─── Certificate source, logo and guide (profile) of a signature ───
+// ─── Certificate source, logo and placement of a signature ───
 
 // "Mi certificado (agente)" or "Certificado de prueba (servidor)", only to check the stamp position
 export type SignSource = 'agent' | 'test';
 
-// The fields of a signing profile that place a stamp
-export type GuideProfile = Pick<SigningProfile, 'id' | 'key_id' | 'name' | 'stamp_x' | 'stamp_y' | 'page_mode' | 'pages' | 'reason' | 'cargo' | 'lugar' | 'visto_bueno'> & Partial<Pick<SigningProfile, 'stamp_style'>>;
-
-// Where and how the stamp goes, from a profile or the manual choices
+// Where the stamp goes
 export interface Placement {
   stampX: number;
   stampY: number;
   pageMode: PageMode;
   pages: number[];
-  motivo?: string;
-  cargo?: string;
-  lugar?: string;
-  stampStyle?: StampStyle;
 }
 
 // A PNG for one signature (never stored); `path` once the agent holds a copy (open_base64_doc)
@@ -277,21 +267,7 @@ export interface UseSignLogoResult {
   clear: () => void;
 }
 
-export interface ProfileGuideOption {
-  id: string;
-  // "<perfil> · Global" or "<perfil> · SGD de <entidad>"
-  label: string;
-  global: boolean;
-}
-
-export interface UseProfileGuidesResult {
-  options: ProfileGuideOption[];
-  loading: boolean;
-  error: ApiFailure | null;
-  find: (id: string) => GuideProfile | null;
-}
-
-// Admin session for the server options (test certificate, profiles, server validation)
+// Admin session for the server options (test certificate, server validation)
 export interface AdminSession {
   available: boolean;
   loading: boolean;
@@ -301,12 +277,13 @@ export interface AdminSession {
 
 // POST /api/admin/test-sign-pdf body
 export interface TestSignPdfInput {
+  // Key of the certificate, when it has one
+  certificate_key?: string;
   pdf_base64: string;
   filename?: string;
   tenant?: string;
   certificate_id?: string;
   logo_png_base64?: string;
-  profile_id?: string;
   stamp_style?: StampStyle;
   stamp_x?: number;
   stamp_y?: number;
@@ -317,8 +294,7 @@ export interface TestSignPdfInput {
   lugar?: string;
 }
 
-// 'profile': the chosen profile's logo_url (no PNG uploaded)
-export type TestLogoSource = 'upload' | 'profile' | 'tenant' | 'default';
+export type TestLogoSource = 'upload' | 'tenant' | 'default';
 
 export interface TestSignPdfResult {
   ok: boolean;
@@ -341,8 +317,6 @@ export interface TestSignChoices {
   tenantId: string;
   certificateChoice: CertificateChoice;
   logo: Pick<SignLogo, 'base64'> | null;
-  // Profile id ('' = manual position)
-  profileId: string;
   stampPos: StampPos;
   pageMode: PageMode;
   selectedPages: number[];
@@ -355,10 +329,12 @@ export interface UseTestSignPdfResult {
   result: TestSignPdfResult | null;
   signedBytes: Uint8Array | null;
   sign: (input: TestSignPdfInput) => Promise<void>;
+  keyDialog: CertificateKeyDialogProps;
   reset: () => void;
 }
 
 export interface TestSignerViewModel {
+  keyDialog: CertificateKeyDialogProps;
   file: PickedFile | null;
   fileError: string | null;
   pickFile: (given?: PickedFile) => Promise<void>;
@@ -371,9 +347,6 @@ export interface TestSignerViewModel {
   logo: UseSignLogoResult;
   // What is stamped without an uploaded PNG
   defaultLogoLabel: string;
-  guides: UseProfileGuidesResult;
-  profileId: string;
-  setProfileId: (id: string) => void;
   motivo: string;
   setMotivo: (value: string) => void;
   pageMode: PageMode;
@@ -409,14 +382,6 @@ export interface SignLogoPickerProps {
   logo: UseSignLogoResult;
   defaultLabel: string;
   hint?: string;
-  disabled?: boolean;
-}
-
-export interface ProfileGuideSelectProps {
-  id: string;
-  guides: UseProfileGuidesResult;
-  value: string;
-  onChange: (id: string) => void;
   disabled?: boolean;
 }
 

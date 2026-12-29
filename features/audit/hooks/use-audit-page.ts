@@ -1,51 +1,53 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
-import { useGetKeys } from '@/features/systems/hooks/use-get-keys';
-import { useSgdLabels } from '@/features/tenants/hooks/use-sgd-labels';
-import { EMPTY_FILTERS, distinctActions, filterAudit } from '../lib/audit-filters';
-import type { AuditEntry, AuditFilters, UseAuditPageResult } from '../types';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useGetTenants } from '@/features/tenants/hooks/use-get-tenants';
+import { EMPTY_FILTERS } from '../lib/audit-filters';
+import type { AuditFilters, AuditQuery, UseAuditPageResult } from '../types';
 import { useGetAudit } from './use-get-audit';
 
 const PAGE_SIZES = [25, 50, 100, 200];
+// Wait after the last key before searching
+const SEARCH_DELAY_MS = 300;
 
-// Pagination (server), text/status/action filters over the loaded page, and each entry's entity SGD
+// Audit log page: filters and pagination, both resolved by the API
 export const useAuditPage = (): UseAuditPageResult => {
-  const [limit, setLimitState] = useState(50);
-  const [offset, setOffset] = useState(0);
-  const [filters, setFilters] = useState<AuditFilters>(EMPTY_FILTERS);
-  const query = useGetAudit({ limit, offset });
-  const keysQuery = useGetKeys();
-  const keys = useMemo(() => keysQuery.data?.keys ?? [], [keysQuery.data]);
-  const labelOf = useSgdLabels(keys);
-  const ownerOf = useCallback((e: AuditEntry): string => labelOf(e.api_key_id, e.key_name), [labelOf]);
+  const [query, setQuery] = useState<AuditQuery>({ limit: 50, offset: 0, filters: EMPTY_FILTERS });
+  const [text, setText] = useState('');
+  const page = useGetAudit(query);
+  const tenants = useGetTenants();
+  const { limit, offset, filters } = query;
 
-  const entries = useMemo(() => query.data?.audit ?? [], [query.data]);
-  const actions = useMemo(() => distinctActions(entries), [entries]);
-  const rows = useMemo(() => filterAudit(entries, filters, ownerOf), [entries, filters, ownerOf]);
+  // Any change of filter starts over at the first record
+  const setFilter = useCallback((patch: Partial<AuditFilters>): void => setQuery((q) => ({ ...q, offset: 0, filters: { ...q.filters, ...patch } })), []);
 
-  const setFilter = useCallback((patch: Partial<AuditFilters>): void => setFilters((f) => ({ ...f, ...patch })), []);
-  // A new page size starts over at the first record
-  const setLimit = useCallback((n: number): void => {
-    setLimitState(n);
-    setOffset(0);
-  }, []);
+  useEffect(() => {
+    if (text === filters.text) return undefined;
+    const timer = setTimeout(() => setFilter({ text }), SEARCH_DELAY_MS);
+    return (): void => clearTimeout(timer);
+  }, [text, filters.text, setFilter]);
+
+  const entries = useMemo(() => page.data?.audit ?? [], [page.data]);
+  const total = page.data?.total;
 
   return {
-    query,
-    ownerOf,
+    query: page,
     entries,
-    rows,
-    actions,
+    total,
+    // Only an API with events sends the total
+    outdated: !!page.data && total === undefined,
+    tenants: tenants.data?.tenants ?? [],
+    text,
+    setText,
     filters,
     setFilter,
     limit,
     offset,
     pageSizes: PAGE_SIZES,
-    setLimit,
+    setLimit: (n: number): void => setQuery((q) => ({ ...q, limit: n, offset: 0 })),
     hasPrevious: offset > 0,
-    hasNext: entries.length === limit,
-    previous: (): void => setOffset(Math.max(0, offset - limit)),
-    next: (): void => setOffset(offset + limit),
+    hasNext: total === undefined ? entries.length === limit : offset + entries.length < total,
+    previous: (): void => setQuery((q) => ({ ...q, offset: Math.max(0, q.offset - q.limit) })),
+    next: (): void => setQuery((q) => ({ ...q, offset: q.offset + q.limit })),
   };
 };

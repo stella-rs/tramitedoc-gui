@@ -12,11 +12,11 @@ import type { TemplateDocxCellProps } from '../types';
 export const TemplateDocxCell = ({ row, onUpload, onReject, onDownload, onDelete }: TemplateDocxCellProps): JSX.Element => {
   const t = row.type.template;
   return (
-    <FileDropZone extensions={['docx']} label="Suelta el .docx" disabled={row.busy} onFiles={([file]): void => onUpload(file)} onReject={onReject} className="min-w-48 space-y-1.5 rounded-md">
+    <FileDropZone extensions={['docx']} label="Suelta el .docx" disabled={row.busy} onFiles={([file]): void => onUpload(file)} onReject={onReject} className="min-w-40 space-y-1.5 rounded-md">
       {t ? (
         <p className="flex flex-wrap items-center gap-1.5 text-xs">
           <FileType2 size={13} className="shrink-0 text-brand" />
-          <span className="max-w-44 truncate font-medium" title={t.filename}>
+          <span className="max-w-36 truncate font-medium" title={t.filename}>
             {t.filename}
           </span>
           <span className="text-muted-foreground">{formatBytes(t.size_bytes)}</span>

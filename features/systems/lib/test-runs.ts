@@ -1,27 +1,16 @@
-import { profileStampStyle, STAMP_STYLE_LABELS, STAMP_STYLES } from '@/features/profiles/lib/stamp-style';
+import { STAMP_STYLE_LABELS } from '@/features/profiles/lib/stamp-style';
 import type { StampStyle } from '@/features/profiles/types';
-import type { PreviewDoc, ResultRow, ResultRowContext, ResultThumb, RunState, RunSummary, SystemProfile, TestCase, TestSignResult, TestSubject, Verdict } from '../types';
+import type { PreviewDoc, ResultRow, ResultRowContext, ResultThumb, RunState, RunSummary, TestCase, TestSignResult, Verdict } from '../types';
 import { LOGO_ORIGIN_LABELS, resolveLogo } from './logos';
 import { resultCertificateLabel } from './test-sign-body';
 
-const NO_PROFILE = '-';
+export const caseKey = (c: TestCase): string => `${c.template}|${c.stampStyle}`;
 
-export const NO_PROFILE_LABEL = 'Sin perfil';
+// Templates × stamp styles, in template order (the order "Ejecutar todas" runs them)
+export const buildCases = (templates: string[], styles: StampStyle[]): TestCase[] => templates.flatMap((template) => styles.map((stampStyle) => ({ template, stampStyle })));
 
-// A run without a profile is told apart by its stamp style
-export const caseKey = (c: TestCase): string => `${c.template}|${c.profileId ?? (c.stampStyle ? `${NO_PROFILE}:${c.stampStyle}` : NO_PROFILE)}`;
-
-// Templates × subjects, in template order (the order "Ejecutar todas" runs them)
-export const buildCases = (templates: string[], subjects: TestSubject[]): TestCase[] => templates.flatMap((template) => subjects.map((s) => ({ template, ...s })));
-
-// The selected profiles as subjects; "sin perfil" (null) signs with `noProfileStyle`
-export const selectedSubjects = (selected: (string | null)[], noProfileStyle: StampStyle): TestSubject[] => selected.map((profileId) => ({ profileId, stampStyle: profileId === null ? noProfileStyle : null }));
-
-// Every subject a result can belong to: "sin perfil" with each style, then the profiles
-export const allSubjects = (profileIds: string[]): TestSubject[] => [...STAMP_STYLES.map((stampStyle) => ({ profileId: null, stampStyle })), ...profileIds.map((profileId) => ({ profileId, stampStyle: null }))];
-
-// The style a case stamps with: what the API echoed, else the one asked for or the profile's
-export const caseStampStyle = (c: TestCase, result: TestSignResult | null, profile: SystemProfile | undefined): StampStyle => result?.stamp_style ?? c.stampStyle ?? profileStampStyle(profile ?? {});
+// The style a case stamps with: what the API echoed, else the one asked for
+export const caseStampStyle = (c: TestCase, result: TestSignResult | null): StampStyle => result?.stamp_style ?? c.stampStyle;
 
 export const stampStyleLabel = (style: StampStyle): string => STAMP_STYLE_LABELS[style];
 
@@ -66,9 +55,6 @@ export const summarize = (states: RunState[]): RunSummary => {
   return s;
 };
 
-// The system's own profiles first, then the global ones, each by name; other systems' profiles are left out
-export const profilesForSystem = (profiles: SystemProfile[], keyId: string): SystemProfile[] => profiles.filter((p) => p.key_id === keyId || p.key_id === null).sort((a, b) => Number(a.key_id === null) - Number(b.key_id === null) || a.name.localeCompare(b.name));
-
 // Template size for the table: KB (at least 1) or MB
 export const formatBytes = (n: number): string => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
@@ -83,20 +69,19 @@ export const resultThumb = (state: RunState): ResultThumb => {
 export const signedFilename = (row: Pick<ResultRow, 'result' | 'testCase'>): string => row.result?.filename || `${row.testCase.template}-firmado.pdf`;
 
 // The preview of a result's signed PDF (download only for a negative template); null when nothing was signed
-export const resultPreview = (row: Pick<ResultRow, 'state' | 'result' | 'testCase' | 'templateName' | 'profileName' | 'stampLabel'>): PreviewDoc | null => {
+export const resultPreview = (row: Pick<ResultRow, 'state' | 'result' | 'testCase' | 'templateName' | 'stampLabel'>): PreviewDoc | null => {
   if (row.state.status !== 'done' || !row.state.pdf) return null;
-  return { title: `${row.templateName} · firmado`, description: `${row.profileName} · Sello: ${row.stampLabel}`, filename: signedFilename(row), bytes: row.state.pdf, damaged: expectsRejection(row.state.result) };
+  return { title: `${row.templateName} · firmado`, description: `Sello: ${row.stampLabel}`, filename: signedFilename(row), bytes: row.state.pdf, damaged: expectsRejection(row.state.result) };
 };
 
 // One result card's data, shared by the system and entity test tabs
 export const resultRow = (c: TestCase, state: RunState, ctx: ResultRowContext): ResultRow => {
   const result = state.status === 'done' ? state.result : null;
-  const style = caseStampStyle(c, result, ctx.profile);
+  const style = caseStampStyle(c, result);
   return {
     testCase: c,
     state,
     templateName: ctx.templateName,
-    profileName: c.profileId === null ? NO_PROFILE_LABEL : (ctx.profile?.name ?? c.profileId),
     stampLabel: stampStyleLabel(style),
     certificateLabel: resultCertificateLabel(result),
     logoLabel: ctx.logos ? LOGO_ORIGIN_LABELS[resolveLogo(style, ctx.logos.own, ctx.logos.inherited).origin] : '',
@@ -106,4 +91,12 @@ export const resultRow = (c: TestCase, state: RunState, ctx: ResultRowContext): 
     reason: failureReason(state),
     rejectedOk: expectedRejection(state),
   };
+};
+
+// The runs with one replaced; a cancelled one (null) is left out
+export const withRun = (runs: Record<string, RunState>, key: string, state: RunState | null): Record<string, RunState> => {
+  const next = { ...runs };
+  if (state) next[key] = state;
+  else delete next[key];
+  return next;
 };

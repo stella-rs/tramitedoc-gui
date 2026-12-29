@@ -16,7 +16,7 @@ export const HeroIllustration = (): JSX.Element => (
     <rect x="8" y="16" width="304" height="212" rx="24" fill="url(#hero-dots)" />
 
     <g transform="rotate(-7 150 130)">
-      <rect x="86" y="38" width="138" height="176" rx="12" fill="var(--secondary)" stroke="var(--border)" strokeWidth="2" />
+      <rect x="86" y="38" width="138" height="176" rx="12" fill="var(--muted)" stroke="var(--border)" strokeWidth="2" />
     </g>
 
     <rect x="98" y="30" width="138" height="180" rx="12" fill="var(--background)" stroke="var(--input)" strokeWidth="2" />

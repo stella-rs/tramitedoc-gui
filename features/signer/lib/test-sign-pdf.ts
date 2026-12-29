@@ -4,7 +4,7 @@ import type { TestLogoSource, TestSignChoices, TestSignPdfInput, TestSignPdfResu
 import { manualPlacement } from './sign-placement';
 import { VISTO_BUENO_MOTIVO } from './signer-options';
 
-// POST /api/admin/test-sign-pdf body: the PDF, the entity (its test certificate and logos), an uploaded logo, and a profile or the manual placement
+// POST /api/admin/test-sign-pdf body: the PDF, the entity (its test certificate and logos), an uploaded logo and the placement
 export const buildTestSignPdfBody = (c: TestSignChoices): TestSignPdfInput => {
   const body: TestSignPdfInput = { pdf_base64: bytesToBase64(c.file.bytes), filename: c.file.name };
   // certificate_id only travels with its entity (the API answers 422 otherwise)
@@ -13,8 +13,6 @@ export const buildTestSignPdfBody = (c: TestSignChoices): TestSignPdfInput => {
     if (c.certificateChoice !== BUILTIN_CERTIFICATE) body.certificate_id = c.certificateChoice;
   }
   if (c.logo) body.logo_png_base64 = c.logo.base64;
-  // A profile carries position, pages, reason and style: the server applies it
-  if (c.profileId) return { ...body, profile_id: c.profileId };
   const place = manualPlacement(c.stampPos, c.pageMode, c.selectedPages);
   return {
     ...body,
@@ -28,7 +26,6 @@ export const buildTestSignPdfBody = (c: TestSignChoices): TestSignPdfInput => {
 
 export const TEST_LOGO_LABELS: Record<TestLogoSource, string> = {
   upload: 'Logo subido para esta firma',
-  profile: 'Logo del perfil de firma',
   tenant: 'Logo de la entidad',
   default: 'Logo por defecto del servidor',
 };

@@ -1,17 +1,16 @@
 'use client';
 
 import { useRef } from 'react';
-import { DEFAULT_POSITION, STAMP_SIZE, centeredAt, clampStamp, isDefaultPosition, pixelsToFraction } from '../lib/stamp-math';
+import { centeredAt, clampStamp, isDefaultPosition, pixelsToFraction } from '../lib/stamp-math';
 import type { Fraction, Size, UseStampPlacementResult } from '../types';
 
 // Click or drag the stamp over a page rendered `width` px wide; positions are page fractions
-export const useStampPlacement = (value: Fraction, onChange: (value: Fraction) => void, vistoBueno: boolean, page: Size, width: number): UseStampPlacementResult => {
+export const useStampPlacement = (value: Fraction, onChange: (value: Fraction) => void, stamp: Size, defaultAt: Fraction, page: Size, width: number): UseStampPlacementResult => {
   const dragOffset = useRef<{ dx: number; dy: number } | null>(null);
-  const stamp = STAMP_SIZE[vistoBueno ? 'visto_bueno' : 'firma'];
   const rendered: Size = { w: width, h: width * (page.h / page.w) };
   const scale = width / page.w;
   const isDefault = isDefaultPosition(value);
-  const shown = isDefault ? DEFAULT_POSITION[vistoBueno ? 'visto_bueno' : 'firma'] : value;
+  const shown = isDefault ? defaultAt : clampStamp(value, page, stamp);
 
   const start = (px: number, py: number): void => {
     if (!width) return;

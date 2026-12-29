@@ -1,8 +1,9 @@
+import type { CertificateKeyDialogProps, HeldKey } from '@/features/certificates/types';
 import type { PickedFile } from '@/lib/types';
 import type { FormEvent, ReactNode } from 'react';
 import type { ActionQueryState, HashTabState } from '@/hooks/types';
 import type { ApiFailure } from '@/lib/api/types';
-import type { SigningProfile, StampStyle } from '@/features/profiles/types';
+import type { StampStyle } from '@/features/profiles/types';
 import type { Tenant } from '@/features/tenants/types';
 
 // ─── tramitedoc-api contract (crates/adapters/api-http): dates in ISO 8601 ───
@@ -71,14 +72,6 @@ export interface AddDomainResult {
   domain: string;
 }
 
-// The part of a signing profile this page needs (GET /api/admin/profiles); the full type belongs to features/profiles
-export interface SystemProfile extends Pick<SigningProfile, 'id' | 'key_id' | 'name'>, Partial<Pick<SigningProfile, 'signature_level' | 'reason' | 'cargo' | 'page_mode' | 'pages' | 'visto_bueno' | 'stamp_style'>> {}
-
-export interface SystemProfileList {
-  profiles: SystemProfile[];
-  total: number;
-}
-
 // One bundled template's PDF, for the thumbnail and preview
 export interface TestTemplatePdf {
   id: string;
@@ -88,22 +81,22 @@ export interface TestTemplatePdf {
 
 export type TestExpectation = 'signed' | 'rejected';
 
-// 'builtin': bundled in the API; 'tenant': a sample PDF uploaded to the system's entity
-export type TestTemplateSource = 'builtin' | 'tenant';
+// 'builtin': bundled in the API; 'tenant': a sample PDF uploaded to the system's entity; 'doc_type': one of its .docx templates
+export type TestTemplateSource = 'builtin' | 'tenant' | 'doc_type';
 
-// Test PDF bundled in the API, or (source 'tenant', id = sample uuid) one of the entity's samples
+// Test PDF bundled in the API, or one of the entity's: a sample ('tenant', id = uuid) or a document type ('doc_type', id = code)
 export interface TestTemplate {
   id: string;
   name: string;
   description: string;
-  pages: number;
+  // null for a document type (its PDF is generated on demand)
+  pages: number | null;
   size_bytes: number;
   // What a correct run produces: a signed PDF, or (negative case) a clear rejection. Absent = 'signed'
   expect?: TestExpectation;
   // Absent (older API) = 'builtin'
   source?: TestTemplateSource;
-  // Entity samples only: the guide linked to the sample (profile, or stamp style without profile)
-  profile_id?: string | null;
+  // The entity's only: the stamp it is signed with (null = firma)
   stamp_style?: StampStyle | null;
 }
 
@@ -129,16 +122,17 @@ export interface TestTemplateList {
   tenant_certificates?: TenantTestCertificate[];
 }
 
-// POST /api/admin/keys/{id}/test-sign body: exactly one of `template` (bundled) or `sample_id` (entity sample)
+// POST /api/admin/keys/{id}/test-sign body: exactly one of `template` (bundled), `sample_id` (entity sample) or `doc_type_code`
 export interface TestSignInput {
   template?: string;
   sample_id?: string;
-  // null = no profile ("Sin perfil")
-  profile_id?: string | null;
-  // Only read by the API when there is no profile
+  // A document type of the key's entity: the API signs the PDF made from its .docx
+  doc_type_code?: string;
   stamp_style?: StampStyle;
   // An is_test certificate of the key's entity; absent = the entity's newest, else the built-in one
   certificate_id?: string;
+  // Its key, when it has one
+  certificate_key?: string;
 }
 
 // The certificate a test run signed with
@@ -175,11 +169,10 @@ export interface ValidationReport {
 
 // Result of a test run: 200 even when signing failed (ok: false)
 export interface TestSignResult {
-  // null when an entity sample (sample_id) was signed
+  // null when an entity sample or a document type was signed
   template: string | null;
   // Absent (older API) = 'signed'
   expect?: TestExpectation;
-  profile_id: string | null;
   // Set when an entity sample was signed
   sample_id?: string | null;
   // The style the API stamped with; absent in an older API
@@ -222,7 +215,7 @@ export interface SystemLogoImage extends SystemLogo {
 
 // ─── Module logic ───
 
-export type SystemTab = 'resumen' | 'logos' | 'pruebas' | 'perfiles';
+export type SystemTab = 'summary' | 'logos' | 'tests';
 
 export interface LogoKindInfo {
   kind: SystemLogoKind;
@@ -247,17 +240,12 @@ export interface ResolvedLogo {
 // An uploaded logo's image as loaded for its card
 export type LogoImageState = { status: 'loading' } | { status: 'ready'; src: string } | { status: 'failed'; error: string };
 
-// Who a test signs as: a profile, or no profile with the chosen stamp style
-export interface TestSubject {
-  profileId: string | null;
-  stampStyle: StampStyle | null;
-}
-
 export type KeyStatus = 'active' | 'revoked' | 'expired';
 
-// One cell of the test matrix: a template (bundled, or an entity sample) signed with a profile (null = "Sin perfil")
-export interface TestCase extends TestSubject {
+// One cell of the test matrix: a template (bundled, or the entity's) signed with a stamp style
+export interface TestCase {
   template: string;
+  stampStyle: StampStyle;
   // Absent = 'builtin'
   source?: TestTemplateSource;
 }
@@ -323,7 +311,9 @@ export interface UseDomainMutationResult {
 }
 
 export interface UseTestSignResult {
-  testSign: (id: string, input: TestSignInput) => Promise<RunState>;
+  // `held` keeps the certificate's key for a run of several; null = cancelled when asked for it
+  testSign: (id: string, input: TestSignInput, held?: HeldKey) => Promise<RunState | null>;
+  keyDialog: CertificateKeyDialogProps;
 }
 
 export interface KeyFormValues {
@@ -427,13 +417,6 @@ export interface UseSystemLogosResult {
 
 export type UseSystemTabResult = HashTabState<SystemTab>;
 
-export interface SystemProfileRow {
-  profile: SystemProfile;
-  scope: 'propio' | 'global';
-  stampLabel: string;
-  detail: string;
-}
-
 export interface UseSystemDetailPageResult {
   slug: string;
   apiKey: ApiKeyDetail | undefined;
@@ -447,7 +430,7 @@ export interface UseSystemDetailPageResult {
   // The key came without a slug: the API is older than the console
   outdated: boolean;
   reload: () => void;
-  // The key, its profiles and its logos
+  // The key and its logos
   reloadAll: () => void;
   editing: boolean;
   setEditing: (open: boolean) => void;
@@ -459,8 +442,6 @@ export interface UseSystemDetailPageResult {
   confirmRevoke: () => Promise<string | null>;
   tab: SystemTab;
   setTab: (tab: SystemTab) => void;
-  profiles: ActionQueryState<SystemProfileList>;
-  profileRows: SystemProfileRow[];
   logos: ActionQueryState<SystemLogoList | null>;
   // Uploaded logos / known kinds; null while unknown (loading or older API)
   logoCount: number | null;
@@ -477,7 +458,6 @@ export interface TemplateRow {
 // What a result row needs besides the run: names, and the logos to tell which one the stamp used (null = not loaded)
 export interface ResultRowContext {
   templateName: string;
-  profile: SystemProfile | undefined;
   logos: { own: SystemLogo[]; inherited: SystemLogo[] } | null;
 }
 
@@ -485,7 +465,6 @@ export interface ResultRow {
   testCase: TestCase;
   state: RunState;
   templateName: string;
-  profileName: string;
   stampLabel: string;
   // Certificate the API signed with ('' until known)
   certificateLabel: string;
@@ -499,14 +478,6 @@ export interface ResultRow {
   rejectedOk: string | null;
 }
 
-export interface ProfileChip {
-  id: string | null;
-  name: string;
-  // 'propio' / 'global'; absent for "Sin perfil"
-  scope?: string;
-  selected: boolean;
-}
-
 // One option of the certificate select
 export interface CertificateOption {
   value: CertificateChoice;
@@ -515,6 +486,7 @@ export interface CertificateOption {
 }
 
 export interface UseSystemTestsResult {
+  keyDialog: CertificateKeyDialogProps;
   certificate: TestCertificate | undefined;
   certificateOptions: CertificateOption[];
   certificateChoice: CertificateChoice;
@@ -525,14 +497,8 @@ export interface UseSystemTestsResult {
   templatesOutdated: boolean;
   error: ApiFailure | null;
   pdfError: Extract<TemplatePdf, { status: 'failed' }> | undefined;
-  profileChips: ProfileChip[];
-  profilesLoaded: boolean;
-  noProfiles: boolean;
-  toggleProfile: (id: string | null) => void;
-  // "Sin perfil" is selected, so its stamp style applies
-  noProfileSelected: boolean;
-  noProfileStyle: StampStyle;
-  setNoProfileStyle: (style: StampStyle) => void;
+  stampStyles: StampStyle[];
+  toggleStyle: (style: StampStyle) => void;
   templateRows: TemplateRow[];
   results: ResultRow[];
   summary: RunSummary;
@@ -610,7 +576,6 @@ export interface OutdatedApiNoticeProps {
 
 export interface SystemTestsProps {
   apiKey: ApiKey;
-  profiles: ActionQueryState<SystemProfileList>;
   // The system's logos (and its entity's), to tell which logo each result used
   logos: ActionQueryState<SystemLogoList | null>;
 }
@@ -631,7 +596,6 @@ export interface SystemOverviewProps {
   // Link to the entity's page, when known
   tenantHref: string | null;
   logoCount: number | null;
-  profileRows: SystemProfileRow[];
   onTab: (tab: SystemTab) => void;
   onDomains: () => void;
 }
@@ -682,14 +646,15 @@ export interface SystemLogoCardProps {
   onDelete: () => void;
 }
 
-export interface SystemProfilesProps {
-  apiKey: ApiKeyDetail;
-  rows: SystemProfileRow[];
-  loading: boolean;
-  loaded: boolean;
-  error: ApiFailure | null;
-  // After creating the SGD profiles
-  onCreated: () => void;
+export type LogoViewSize = 'list' | 'card';
+
+export interface LogoPictureProps {
+  card: LogoCardData;
+  size: LogoViewSize;
+}
+
+export interface LogoActionsProps extends Pick<SystemLogoCardProps, 'card' | 'disabled' | 'onUpload' | 'onDelete'> {
+  size: LogoViewSize;
 }
 
 export interface TestResultThumbProps {

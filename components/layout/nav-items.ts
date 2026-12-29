@@ -1,4 +1,4 @@
-import { Building2, ClipboardList, FileCheck, FileSearch, Home, KeyRound, Settings, ShieldCheck, Stamp } from 'lucide-react';
+import { Building2, ClipboardList, FileCheck, FileSearch, Home, KeyRound, ShieldCheck } from 'lucide-react';
 import { ADMIN_ENABLED, AGENT_ENABLED } from '@/lib/env';
 import type { Breadcrumb, NavAccess, NavItem, NavSection } from './types';
 
@@ -10,7 +10,6 @@ export const NAV_SECTIONS: NavSection[] = [
     title: 'Administración',
     items: [
       { to: '/tenant', label: 'Entidades', icon: Building2, admin: true, agent: false },
-      { to: '/profile', label: 'Perfiles de firma', icon: Stamp, admin: true, agent: false },
       { to: '/certificate', label: 'Certificados', icon: ShieldCheck, admin: true, agent: false },
       { to: '/audit', label: 'Auditoría', icon: ClipboardList, admin: true, agent: false },
     ],
@@ -21,10 +20,6 @@ export const NAV_SECTIONS: NavSection[] = [
       { to: '/sign', label: 'Firmar', icon: FileCheck, admin: false, agent: true },
       { to: '/validate', label: 'Validar', icon: FileSearch, admin: false, agent: true },
     ],
-  },
-  {
-    title: 'Consola',
-    items: [{ to: '/settings', label: 'Ajustes', icon: Settings, admin: false, agent: false }],
   },
 ];
 

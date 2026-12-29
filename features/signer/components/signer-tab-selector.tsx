@@ -12,7 +12,7 @@ const TABS: SignerTab[] = ['quick', 'advanced'];
 export const SignerTabSelector = ({ mode, activeTab, onChange }: SignerTabSelectorProps): JSX.Element => {
   const config = TAB_CONFIG[mode];
   return (
-    <div className="flex shrink-0 rounded-lg bg-secondary p-1">
+    <div className="flex shrink-0 rounded-lg bg-muted p-1">
       {TABS.map((tab) => {
         const label = tab === 'quick' ? config.quick.label : config.advanced.label;
         const Icon = tab === 'quick' ? config.quick.icon : Settings2;

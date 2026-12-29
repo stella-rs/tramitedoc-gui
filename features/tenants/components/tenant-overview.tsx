@@ -7,19 +7,19 @@ import { SystemFact } from '@/features/systems/components/system-fact';
 import { SystemFactCard } from '@/features/systems/components/system-fact-card';
 import { SystemIdentifier } from '@/features/systems/components/system-identifier';
 import { SystemStatTile } from '@/features/systems/components/system-stat-tile';
-import { LOGO_KINDS, logoCountHint } from '@/features/systems/lib/logos';
 import { formatDateTime } from '@/lib/format';
+import { institutionLogoSummary } from '../lib/institution-logo';
 import type { TenantOverviewProps } from '../types';
 import { SgdStatusCard } from './sgd-status-card';
 
-// Resumen tab: the entity's Zitadel, its SGD credential and shortcuts to its logos, samples and test certificates
-export const TenantOverview = ({ tenant, systems, systemsLoading, sampleCount, testCertificateCount, logoCount, sgdReports, onTab }: TenantOverviewProps): JSX.Element => (
+// Resumen tab: the entity's Zitadel, its SGD credential and shortcuts to its logos, templates and test certificates
+export const TenantOverview = ({ tenant, systems, systemsLoading, templateCount, testCertificateCount, institution, sgdReports, onTab }: TenantOverviewProps): JSX.Element => (
   <div className="space-y-6">
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <SystemStatTile label="Logos" icon={<ImageIcon size={18} />} value={logoCount === null ? '—' : `${logoCount} de ${LOGO_KINDS.length}`} hint={logoCountHint(logoCount)} onClick={(): void => onTab('logos')} />
-      <SystemStatTile label="Plantillas" icon={<FileText size={18} />} value={sampleCount ?? '—'} hint="PDF de prueba de sus tipos de documento" onClick={(): void => onTab('plantillas')} />
-      <SystemStatTile label="Certificados de prueba" icon={<ShieldCheck size={18} />} value={testCertificateCount ?? '—'} hint={testCertificateCount ? 'Solo para pruebas' : 'Se usa el interno'} onClick={(): void => onTab('certificados-prueba')} />
-      <SystemStatTile label="Pruebas de firma" icon={<FlaskConical size={18} />} value="Probar firma" hint="Con el SGD de la entidad" onClick={(): void => onTab('pruebas')} />
+      <SystemStatTile label="Logo" icon={<ImageIcon size={18} />} {...institutionLogoSummary(institution)} onClick={(): void => onTab('logos')} />
+      <SystemStatTile label="Plantillas" icon={<FileText size={18} />} value={templateCount ?? '—'} hint="Plantillas .docx de sus tipos de documento" onClick={(): void => onTab('templates')} />
+      <SystemStatTile label="Certificados de prueba" icon={<ShieldCheck size={18} />} value={testCertificateCount ?? '—'} hint={testCertificateCount ? 'Solo para pruebas' : 'Se usa el interno'} onClick={(): void => onTab('test-certificates')} />
+      <SystemStatTile label="Pruebas de firma" icon={<FlaskConical size={18} />} value="Probar firma" hint="Con el SGD de la entidad" onClick={(): void => onTab('tests')} />
     </div>
 
     <div className="grid gap-4 lg:grid-cols-2">

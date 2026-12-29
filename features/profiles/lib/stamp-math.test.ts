@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { A4, MIN_FRACTION, STAMP_SIZE, centeredAt, clampStamp, fractionToPoints, fromFirmaPeruPosition, isDefaultPosition, pixelsToFraction, pointsToFraction, roundFraction, toFirmaPeruPosition, toPdfRect } from './stamp-math';
+import { A4, MIN_FRACTION, STAMP_SIZE, centeredAt, clampStamp, fractionToPoints, isDefaultPosition, pixelsToFraction, pointsToFraction, roundFraction, toPdfRect } from './stamp-math';
 
 const LETTER = { w: 612, h: 792 };
 
@@ -53,12 +53,5 @@ describe('pixels', () => {
     const pts = fractionToPoints(f, LETTER);
     expect(pts.x + STAMP_SIZE.firma.w / 2).toBeCloseTo(306, 0);
     expect(pts.y + STAMP_SIZE.firma.h / 2).toBeCloseTo(396, 0);
-  });
-});
-
-describe('Firma Perú positionx/positiony', () => {
-  it('maps fractions to integer points and back', () => {
-    expect(toFirmaPeruPosition({ x: 0.5, y: 0.25 }, LETTER)).toEqual({ positionx: 306, positiony: 198 });
-    expect(fromFirmaPeruPosition(306, 198, LETTER)).toEqual({ x: 0.5, y: 0.25 });
   });
 });

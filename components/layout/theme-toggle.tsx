@@ -23,12 +23,12 @@ export const ThemeToggle = (): JSX.Element => {
     (): boolean => false,
   );
 
-  if (!mounted) return <div aria-hidden="true" className="h-[34px] w-[86px] shrink-0 rounded-lg bg-secondary" />;
+  if (!mounted) return <div aria-hidden="true" className="h-[34px] w-[86px] shrink-0 rounded-lg bg-primary-foreground/10" />;
 
   return (
-    <div role="radiogroup" aria-label="Tema de color" className="flex shrink-0 items-center gap-0.5 rounded-lg bg-secondary p-1">
+    <div role="radiogroup" aria-label="Tema de color" className="flex shrink-0 items-center gap-0.5 rounded-lg bg-primary-foreground/10 p-1">
       {OPTIONS.map(({ value, icon: Icon, label }): JSX.Element => (
-        <button key={value} type="button" role="radio" aria-checked={theme === value} onClick={(): void => setTheme(value)} title={label} className={cn('flex cursor-pointer items-center justify-center rounded-md p-1.5 transition-all', theme === value ? 'bg-background text-brand shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
+        <button key={value} type="button" role="radio" aria-checked={theme === value} onClick={(): void => setTheme(value)} title={label} className={cn('flex cursor-pointer items-center justify-center rounded-md p-1.5 transition-all outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/50', theme === value ? 'bg-primary-foreground text-primary shadow-sm' : 'text-primary-foreground/80 hover:text-primary-foreground')}>
           <Icon size={14} />
         </button>
       ))}

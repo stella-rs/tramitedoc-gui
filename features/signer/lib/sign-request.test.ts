@@ -87,9 +87,7 @@ describe('helpers', () => {
   });
 });
 
-describe('buildSignRequest with a logo and a profile', () => {
-  const profile = { id: 'p1', key_id: 'k1', name: 'SGD · Oficio', stamp_x: 0.6, stamp_y: 0.3, page_mode: 'first' as const, pages: [], reason: 'Soy el autor', cargo: '', lugar: 'Huamanga', visto_bueno: false, stamp_style: 'firma' as const };
-
+describe('buildSignRequest with a logo', () => {
   it('passes an uploaded PNG as its staged path and inline', () => {
     const req = buildSignRequest(choices, { ...ctx, logo: { name: 'logo.png', bytes: new Uint8Array(), base64: 'iVBO', path: '/docs/logo.png' } });
     expect(req.logo_path).toBe('/docs/logo.png');
@@ -100,14 +98,5 @@ describe('buildSignRequest with a logo and a profile', () => {
     const req = buildSignRequest(choices, ctx);
     expect(req.logo_path).toBeUndefined();
     expect(req.logo_base64).toBeUndefined();
-  });
-
-  it('places the stamp with the profile in the advanced tab', () => {
-    const req = buildSignRequest({ ...choices, tab: 'advanced', profile }, ctx);
-    expect(req).toMatchObject({ stamp_x: 0.6, stamp_y: 0.3, page_mode: 'first', pages: [], motivo: 'Soy el autor', lugar: 'Huamanga', stamp_style: 'firma', visto_bueno: false });
-  });
-
-  it('ignores the profile in the quick tab', () => {
-    expect(buildSignRequest({ ...choices, profile }, ctx).stamp_x).toBe(0);
   });
 });

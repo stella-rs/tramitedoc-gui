@@ -1,16 +1,14 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useBreadcrumbTitle } from '@/components/layout/breadcrumb-context';
 import { countLogos, LOGO_KINDS } from '../lib/logos';
 import { systemPath } from '../lib/slug';
-import { systemProfileRows } from '../lib/system-profiles';
 import type { UseSystemDetailPageResult } from '../types';
 import { useTenantOptions } from '@/features/tenants/hooks/use-tenant-options';
 import { useGetKey } from './use-get-key';
 import { useGetLogos } from './use-get-logos';
-import { useGetProfiles } from './use-get-profiles';
 import { useRevokeKey } from './use-revoke-key';
 import { useSystemSlug } from './use-system-slug';
 import { useSystemTab } from './use-system-tab';
@@ -28,8 +26,7 @@ export const useSystemDetailPage = (): UseSystemDetailPageResult => {
   const [revoking, setRevoking] = useState(false);
   const apiKey = query.data ?? undefined;
   const { reload } = query;
-  // Profiles feed the Perfiles tab, the summary and the tests; logos the Logos tab and the summary
-  const profiles = useGetProfiles();
+  // Logos feed the Logos tab, the summary and the tests
   const logos = useGetLogos(apiKey?.id ?? null);
   useBreadcrumbTitle(apiKey?.name ?? null);
 
@@ -51,17 +48,14 @@ export const useSystemDetailPage = (): UseSystemDetailPageResult => {
     return failure;
   }, [apiKey, revokeKey, reload]);
 
-  const reloadProfiles = profiles.reload;
   const reloadLogos = logos.reload;
   const reloadAll = useCallback((): void => {
     reload();
-    reloadProfiles();
     reloadLogos();
-  }, [reload, reloadProfiles, reloadLogos]);
+  }, [reload, reloadLogos]);
 
   // Kinds with a logo when signing: the system's own or its entity's
   const logoCount = logos.data ? countLogos([...logos.data.logos, ...(logos.data.tenant_logos ?? [])]) : null;
-  const profileRows = useMemo(() => (apiKey ? systemProfileRows(profiles.data?.profiles ?? [], apiKey.id) : []), [profiles.data, apiKey]);
 
   return {
     slug,
@@ -84,13 +78,10 @@ export const useSystemDetailPage = (): UseSystemDetailPageResult => {
     confirmRevoke,
     tab,
     setTab,
-    profiles,
-    profileRows,
     logos,
     logoCount,
     tabCounts: {
       logos: logoCount === null ? undefined : `${logoCount}/${LOGO_KINDS.length}`,
-      perfiles: profiles.data ? String(profileRows.length) : undefined,
     },
   };
 };

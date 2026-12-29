@@ -4,6 +4,7 @@ import { Download, FlaskConical, FolderOpen, Loader2, RotateCcw } from 'lucide-r
 import type { JSX } from 'react';
 import { PDFViewer } from '@/components/layout/pdf-viewer';
 import { Button } from '@/components/ui/button';
+import { CertificateKeyDialog } from '@/features/certificates/components/certificate-key-dialog';
 import { FileDropZone } from '@/components/ui/file-drop-zone';
 import { Field } from '@/components/ui/form';
 import { CertificateSelect } from '@/features/systems/components/certificate-select';
@@ -12,7 +13,6 @@ import { useTestSignerView } from '../hooks/use-test-signer-view';
 import type { TestSignerViewProps } from '../types';
 import { AdvancedOptions } from './advanced-options';
 import { MotivoSelect } from './motivo-select';
-import { ProfileGuideSelect } from './profile-guide-select';
 import { SignLogoPicker } from './sign-logo-picker';
 import { TestSignResult } from './test-sign-result';
 
@@ -58,9 +58,8 @@ export const TestSignerView = ({ mode }: TestSignerViewProps): JSX.Element => {
               <CertificateSelect id="test-sign-cert" options={v.certificateOptions} value={v.certificateChoice} disabled={v.busy} onChange={v.setCertificateChoice} />
             </Field>
             <SignLogoPicker logo={v.logo} defaultLabel={v.defaultLogoLabel} disabled={v.busy} />
-            <ProfileGuideSelect id="test-sign-guide" guides={v.guides} value={v.profileId} disabled={v.busy} onChange={v.setProfileId} />
-            {!v.profileId && mode === 'firma' && <MotivoSelect value={v.motivo} onChange={v.setMotivo} />}
-            {!v.profileId && <AdvancedOptions pdfPageCount={v.pdfPageCount} pageMode={v.pageMode} onPageModeChange={v.setPageMode} selectedPages={v.selectedPages} onTogglePage={v.togglePage} stampPos={v.stampPos} onClearStamp={(): void => v.setStampPos({ x: 0, y: 0 })} isPickingPos={v.isPickingPos} onTogglePickingPos={v.togglePickingPos} />}
+            {mode === 'firma' && <MotivoSelect value={v.motivo} onChange={v.setMotivo} />}
+            <AdvancedOptions pdfPageCount={v.pdfPageCount} pageMode={v.pageMode} onPageModeChange={v.setPageMode} selectedPages={v.selectedPages} onTogglePage={v.togglePage} stampPos={v.stampPos} onClearStamp={(): void => v.setStampPos({ x: 0, y: 0 })} isPickingPos={v.isPickingPos} onTogglePickingPos={v.togglePickingPos} />
           </div>
         </div>
       </FileDropZone>
@@ -81,6 +80,7 @@ export const TestSignerView = ({ mode }: TestSignerViewProps): JSX.Element => {
           </Button>
         )}
       </div>
+      <CertificateKeyDialog {...v.keyDialog} />
     </div>
   );
 };

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useAuth } from '../hooks/use-auth';
 
-const Divider = (): JSX.Element => <span aria-hidden="true" className="hidden h-5 w-px bg-border sm:block" />;
+const Divider = (): JSX.Element => <span aria-hidden="true" className="hidden h-7 w-px bg-primary-foreground/20 sm:block" />;
 
 // Up to two initials from the display name
 const initials = (name: string): string => {
@@ -61,16 +61,16 @@ export const UserMenu = (): JSX.Element | null => {
     <>
       <Divider />
       <div ref={rootRef} className="relative">
-        <button ref={triggerRef} type="button" aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined} title={name} onClick={(): void => setOpen((o) => !o)} className={cn('flex h-8 items-center gap-1.5 rounded-full py-0.5 pr-2 pl-0.5 text-sm transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50', open && 'bg-accent')}>
-          <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-full bg-brand-soft text-[11px] font-semibold text-brand">
+        <button ref={triggerRef} type="button" aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined} title={name} onClick={(): void => setOpen((o) => !o)} className={cn('flex h-10 items-center gap-2 rounded-lg px-1.5 text-sm text-primary-foreground transition-colors outline-none hover:bg-primary-foreground/10 focus-visible:ring-2 focus-visible:ring-primary-foreground/50', open && 'bg-primary-foreground/10')}>
+          <span aria-hidden="true" className="flex size-8 items-center justify-center rounded-full bg-primary-foreground text-[11px] font-semibold text-primary ring-2 ring-primary-foreground/30">
             {initials(name)}
           </span>
-          <span className="hidden max-w-36 truncate font-medium lg:block">{name}</span>
-          <ChevronDown aria-hidden="true" size={14} className={cn('text-muted-foreground transition-transform', open && 'rotate-180')} />
+          <span className="hidden max-w-36 truncate font-semibold lg:block">{name}</span>
+          <ChevronDown aria-hidden="true" size={14} className={cn('text-primary-foreground/70 transition-transform', open && 'rotate-180')} />
         </button>
 
         {open && (
-          <div id={menuId} role="menu" aria-label="Cuenta" className="absolute top-full right-0 z-50 mt-2 w-64 overflow-hidden rounded-xl border bg-background shadow-lg">
+          <div id={menuId} role="menu" aria-label="Cuenta" className="absolute top-full right-0 z-50 mt-2 w-64 overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-2xl shadow-black/10">
             <div className="flex items-center gap-3 border-b px-3 py-3">
               <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-brand">
                 {initials(name)}
@@ -89,7 +89,7 @@ export const UserMenu = (): JSX.Element | null => {
                   setOpen(false);
                   void logout();
                 }}
-                className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-sm text-foreground/90 outline-none hover:bg-accent focus-visible:bg-accent"
+                className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-sm outline-none hover:bg-accent focus-visible:bg-accent"
               >
                 <LogOut size={14} className="text-muted-foreground" /> Cerrar sesión
               </button>

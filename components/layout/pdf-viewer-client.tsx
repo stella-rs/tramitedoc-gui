@@ -80,7 +80,7 @@ const PDFViewerClient = ({ fileData, className, isPickingPosition = false, onPos
         </div>
       </div>
 
-      <div ref={containerRef} className={cn('flex-1 relative bg-secondary overflow-y-auto p-4 space-y-4', isPickingPosition ? 'cursor-crosshair' : 'cursor-default')} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}>
+      <div ref={containerRef} className={cn('flex-1 relative bg-muted overflow-y-auto p-4 space-y-4', isPickingPosition ? 'cursor-crosshair' : 'cursor-default')} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}>
         {fileSource ? (
           <Document
             file={fileSource}

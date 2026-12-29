@@ -8,6 +8,7 @@ import { Checkbox, Field, Input } from '@/components/ui/form';
 import { TenantSelect } from '@/features/tenants/components/tenant-select';
 import { useUpdateCertificate } from '../hooks/use-update-certificate';
 import type { CertificateEditDialogProps } from '../types';
+import { CertificateKeyFields } from './certificate-key-fields';
 import { TestCertificateToggle } from './test-certificate-toggle';
 
 // Name, entity, test flag, allowed users and active flag of a stored certificate
@@ -18,6 +19,7 @@ export const CertificateEditDialog = ({ certificate, onClose, onSaved }: Certifi
   const [active, setActive] = useState(true);
   const [tenantId, setTenantId] = useState('');
   const [isTest, setIsTest] = useState(false);
+  const [newKey, setNewKey] = useState({ key: '', repeated: '' });
   // Form reset when another certificate opens (state adjusted during render, not in an effect)
   const [shownId, setShownId] = useState<string | null>(null);
   if (certificate && certificate.id !== shownId) {
@@ -27,6 +29,7 @@ export const CertificateEditDialog = ({ certificate, onClose, onSaved }: Certifi
     setActive(certificate.is_active);
     setTenantId(certificate.tenant_id ?? '');
     setIsTest(!!certificate.is_test);
+    setNewKey({ key: '', repeated: '' });
     reset();
   }
 
@@ -38,7 +41,7 @@ export const CertificateEditDialog = ({ certificate, onClose, onSaved }: Certifi
   const submit = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
     if (!certificate) return;
-    if (await update(certificate, { name, subjects, active, tenantId, isTest })) {
+    if (await update(certificate, { name, subjects, active, tenantId, isTest, newKey })) {
       onSaved();
       close();
     }
@@ -62,6 +65,7 @@ export const CertificateEditDialog = ({ certificate, onClose, onSaved }: Certifi
           <Field label="Otros usuarios autorizados" htmlFor="cert-edit-subjects" hint="ID de usuario de Zitadel (sub), uno por línea.">
             <textarea id="cert-edit-subjects" rows={3} placeholder={'312345678901234567\n312345678901234568'} value={subjects} onChange={(e): void => setSubjects(e.target.value)} className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </Field>
+          <CertificateKeyFields id="cert-edit-key" label="Nueva clave (opcional)" value={newKey} onChange={setNewKey} hint={certificate?.has_key ? 'Déjala vacía para no cambiarla. Una nueva reemplaza a la olvidada y lo desbloquea.' : 'Este certificado firma sin clave: ponle una para protegerlo. Mínimo 8 caracteres.'} />
           <Checkbox label="Activo" description="Desactivado, nadie puede firmar con él." checked={active} onChange={(e): void => setActive(e.target.checked)} />
           {error && <p className="text-xs text-destructive">{error}</p>}
           <DialogFooter>

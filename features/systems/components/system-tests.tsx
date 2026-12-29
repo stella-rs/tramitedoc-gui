@@ -5,14 +5,14 @@ import type { JSX, KeyboardEvent, MouseEvent } from 'react';
 import { ApiErrorAlert } from '@/components/layout/api-error-alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Select } from '@/components/ui/form';
 import { EmptyRow, Table, Td, Th, THead, Tr } from '@/components/ui/table';
+import { CertificateKeyDialog } from '@/features/certificates/components/certificate-key-dialog';
 import { STAMP_STYLE_LABELS, STAMP_STYLES } from '@/features/profiles/lib/stamp-style';
-import type { StampStyle } from '@/features/profiles/types';
 import { formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useSystemTests } from '../hooks/use-system-tests';
 import { caseKey, formatBytes } from '../lib/test-runs';
+import { isTenantTemplate } from '../lib/test-sign-body';
 import type { SystemTestsProps } from '../types';
 import { CertificateSelect } from './certificate-select';
 import { OutdatedApiNotice } from './outdated-api-notice';
@@ -20,14 +20,14 @@ import { PdfPreviewDialog } from './pdf-preview-dialog';
 import { PdfThumbnail } from './pdf-thumbnail';
 import { TestResultCard } from './test-result-card';
 
-// Pruebas tab: signs the bundled test PDFs and the entity's samples as this system (profiles or a stamp style) and checks the result
-export const SystemTests = ({ apiKey, profiles, logos }: SystemTestsProps): JSX.Element => {
-  const t = useSystemTests(apiKey, profiles, logos);
+// Pruebas tab: signs the bundled test PDFs and the entity's samples as this system with the chosen stamps and checks the result
+export const SystemTests = ({ apiKey, logos }: SystemTestsProps): JSX.Element => {
+  const t = useSystemTests(apiKey, logos);
 
   return (
     <section aria-label="Pruebas de firma" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <p className="max-w-2xl text-sm text-muted-foreground">Firma las plantillas de prueba de la API{apiKey.tenant_id ? ' y las de su entidad' : ''} como este sistema, con sus perfiles y logos, y valida el PDF resultante. No usa la API key ni se registra en la auditoría.</p>
+        <p className="max-w-2xl text-sm text-muted-foreground">Firma las plantillas de prueba de la API{apiKey.tenant_id ? ' y las de su entidad' : ''} como este sistema, con sus logos, y valida el PDF resultante. No usa la API key; la prueba queda en la auditoría.</p>
         <div className="flex items-center gap-2">
           {t.busy ? (
             <Button variant="outline" size="sm" className="gap-1.5" onClick={t.stop}>
@@ -76,30 +76,18 @@ export const SystemTests = ({ apiKey, profiles, logos }: SystemTestsProps): JSX.
       </div>
 
       <fieldset className="space-y-3 rounded-xl border bg-background p-4">
-        <legend className="px-1 text-sm font-medium">Firmar con</legend>
+        <legend className="px-1 text-sm font-medium">Sellos</legend>
         <div className="flex flex-wrap gap-2">
-          {t.profileChips.map((chip) => (
-            <button key={chip.id ?? 'none'} type="button" aria-pressed={chip.selected} disabled={t.busy} onClick={(): void => t.toggleProfile(chip.id)} className={cn('inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60', chip.selected ? 'border-brand/40 bg-brand-soft text-brand' : 'text-foreground/80 hover:bg-accent')}>
-              {chip.selected ? <CheckCircle2 size={13} /> : <span aria-hidden="true" className="size-[13px] rounded-full border" />}
-              {chip.name}
-              {chip.scope && <span className="text-[10px] text-muted-foreground">{chip.scope}</span>}
-            </button>
-          ))}
+          {STAMP_STYLES.map((style) => {
+            const selected = t.stampStyles.includes(style);
+            return (
+              <button key={style} type="button" aria-pressed={selected} disabled={t.busy} onClick={(): void => t.toggleStyle(style)} className={cn('inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60', selected ? 'border-brand/40 bg-brand-soft text-brand' : 'text-foreground/80 hover:bg-accent')}>
+                {selected ? <CheckCircle2 size={13} /> : <span aria-hidden="true" className="size-[13px] rounded-full border" />}
+                {STAMP_STYLE_LABELS[style]}
+              </button>
+            );
+          })}
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <label htmlFor="test-no-profile-style" className={cn('text-muted-foreground', !t.noProfileSelected && 'opacity-60')}>
-            Tipo de sello sin perfil
-          </label>
-          <Select id="test-no-profile-style" className="h-8 w-auto text-xs" value={t.noProfileStyle} disabled={t.busy || !t.noProfileSelected} onChange={(e): void => t.setNoProfileStyle(e.target.value as StampStyle)}>
-            {STAMP_STYLES.map((s) => (
-              <option key={s} value={s}>
-                {STAMP_STYLE_LABELS[s]}
-              </option>
-            ))}
-          </Select>
-          <span className="text-muted-foreground">Prueba cada logo del sistema sin crear perfiles.</span>
-        </div>
-        {t.noProfiles && <p className="text-xs text-muted-foreground">Este sistema no tiene perfiles propios ni hay perfiles globales.</p>}
       </fieldset>
 
       <div className="space-y-2">
@@ -143,7 +131,7 @@ export const SystemTests = ({ apiKey, profiles, logos }: SystemTestsProps): JSX.
                         <div className="min-w-0">
                           <p className="font-medium group-hover:underline">{template.name}</p>
                           <p className="text-xs text-muted-foreground">{template.description}</p>
-                          {template.source === 'tenant' && (
+                          {isTenantTemplate(template) && (
                             <Badge variant="secondary" className="mt-1">
                               Plantilla de la entidad
                             </Badge>
@@ -156,7 +144,7 @@ export const SystemTests = ({ apiKey, profiles, logos }: SystemTestsProps): JSX.
                         </div>
                       </div>
                     </Td>
-                    <Td className="text-xs">{template.pages}</Td>
+                    <Td className="text-xs">{template.pages ?? '—'}</Td>
                     <Td className="text-xs whitespace-nowrap">{formatBytes(template.size_bytes)}</Td>
                     <Td className="text-xs whitespace-nowrap">
                       {summary.total === 0 ? (
@@ -209,6 +197,7 @@ export const SystemTests = ({ apiKey, profiles, logos }: SystemTestsProps): JSX.
           </div>
         </div>
       )}
+      <CertificateKeyDialog {...t.keyDialog} />
       <PdfPreviewDialog doc={t.preview} onClose={t.closePreview} />
     </section>
   );

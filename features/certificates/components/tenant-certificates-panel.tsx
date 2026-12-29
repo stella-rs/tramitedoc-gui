@@ -10,6 +10,7 @@ import { EmptyRow, Table, Td, Th, THead, Tr } from '@/components/ui/table';
 import { formatDateTime } from '@/lib/format';
 import { realCertificates } from '../lib/certificate-filters';
 import type { TenantCertificatesPanelProps } from '../types';
+import { CertificateHolder } from './certificate-holder';
 import { CertificateValidity } from './certificate-validity';
 
 // Certificados tab of an entity: its real certificates, read-only (the entity's SGD manages them)
@@ -35,7 +36,7 @@ export const TenantCertificatesPanel = ({ tenant, query }: TenantCertificatesPan
         <THead>
           <tr>
             <Th>Certificado</Th>
-            <Th>DNI</Th>
+            <Th>Titular</Th>
             <Th>Estado</Th>
             <Th>Vence</Th>
             <Th>Otros autorizados</Th>
@@ -58,7 +59,9 @@ export const TenantCertificatesPanel = ({ tenant, query }: TenantCertificatesPan
                     {c.subject}
                   </p>
                 </Td>
-                <Td className="font-mono text-xs">{c.dni || '—'}</Td>
+                <Td>
+                  <CertificateHolder certificate={c} />
+                </Td>
                 <Td>
                   <CertificateValidity certificate={c} />
                 </Td>

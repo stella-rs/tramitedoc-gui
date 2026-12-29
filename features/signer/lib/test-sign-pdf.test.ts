@@ -8,7 +8,6 @@ const base: TestSignChoices = {
   tenantId: '',
   certificateChoice: 'builtin',
   logo: null,
-  profileId: '',
   stampPos: { x: 0, y: 0 },
   pageMode: 'first',
   selectedPages: [],
@@ -30,13 +29,6 @@ describe('buildTestSignPdfBody', () => {
     expect(buildTestSignPdfBody({ ...base, logo: { base64: 'iVBO' } }).logo_png_base64).toBe('iVBO');
   });
 
-  it('lets a profile place the stamp instead of the manual choices', () => {
-    const body = buildTestSignPdfBody({ ...base, profileId: 'p1', stampPos: { x: 0.5, y: 0.5 } });
-    expect(body.profile_id).toBe('p1');
-    expect(body.stamp_x).toBeUndefined();
-    expect(body.page_mode).toBeUndefined();
-  });
-
   it('sends the clicked point, the page list and the V°B° reason', () => {
     expect(buildTestSignPdfBody({ ...base, mode: 'visto_bueno', stampPos: { x: 0.25, y: 0.75 }, pageMode: 'list', selectedPages: [2, 3] })).toMatchObject({ stamp_style: 'visto_bueno', stamp_x: 0.25, stamp_y: 0.75, page_mode: 'list', pages: [2, 3], motivo: 'Doy V° B°' });
   });
@@ -47,7 +39,6 @@ describe('test signature summary', () => {
     const r = { certificate: { id: 'c', subject: 'CN=PRUEBA', source: 'tenant' }, logo_source: 'upload', pages_stamped: 1, duration_ms: 90 } as TestSignPdfResult;
     expect(testSignSummary(r)).toEqual(['Certificado de prueba de la entidad: CN=PRUEBA', 'Logo subido para esta firma', '1 página(s) sellada(s) · 90 ms']);
     expect(testSignSummary({ ...r, certificate: { ...r.certificate, source: 'builtin' }, logo_source: 'default' })[0]).toMatch(/interno/);
-    expect(testSignSummary({ ...r, logo_source: 'profile' })[1]).toBe('Logo del perfil de firma');
   });
 
   it('describes the default logo', () => {

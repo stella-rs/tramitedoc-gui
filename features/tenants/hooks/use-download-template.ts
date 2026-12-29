@@ -4,9 +4,8 @@ import { useCallback } from 'react';
 import { base64ToBytes } from '@/lib/bytes';
 import { saveFile } from '@/lib/save-file';
 import { getTemplateAction } from '../actions/get-template';
+import { DOCX_MIME } from '../lib/document-templates';
 import type { UseTemplateFileMutationResult } from '../types';
-
-const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
 // Downloads a type's .docx (also an orphan's); resolves with an error message or null
 export const useDownloadTemplate = (): UseTemplateFileMutationResult => {

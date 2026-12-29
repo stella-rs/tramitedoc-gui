@@ -1,7 +1,7 @@
 import type { ActionQueryState } from '@/hooks/types';
-import type { ApiFailure } from '@/lib/api/types';
+import type { ActionResult, ApiFailure } from '@/lib/api/types';
 import type { PickedFile } from '@/lib/types';
-import type { Tenant } from '@/features/tenants/types';
+import type { Tenant, TenantUser, TenantUserList } from '@/features/tenants/types';
 
 // `.pfx` stored encrypted in the API; neither the file nor its password ever come back
 export interface ServerCertificate {
@@ -12,6 +12,8 @@ export interface ServerCertificate {
   serial: string;
   // Certificate DNI: the Zitadel user with that DNI may use it
   dni: string;
+  // Name of the entity's SGD user with that DNI; null = nobody, absent in an older API
+  holder_name?: string | null;
   not_before: string;
   not_after: string;
   // Zitadel `sub`s allowed besides the owner
@@ -20,6 +22,8 @@ export interface ServerCertificate {
   tenant_id?: string | null;
   // Only for signing tests of its entity, never real documents; absent in an older API
   is_test?: boolean;
+  // Signing with it asks for its key; absent in an older API
+  has_key?: boolean;
   is_active: boolean;
   created_at: string;
   last_used_at: string | null;
@@ -42,6 +46,8 @@ export interface UploadCertificateInput {
   tenant_id?: string;
   // Test-only certificate; requires tenant_id
   is_test?: boolean;
+  // Asked on every signature with it; the API stores only its hash
+  certificate_key: string;
 }
 
 // GET /api/admin/certificates filters
@@ -59,6 +65,8 @@ export interface UpdateCertificateInput {
   tenant_id?: string | null;
   // Requires an entity
   is_test?: boolean;
+  // New key; also unlocks it
+  certificate_key?: string;
 }
 
 // Raw edit form as the dialog holds it
@@ -70,6 +78,56 @@ export interface EditCertificateForm {
   tenantId: string;
   // "Solo pruebas"; ignored without an entity
   isTest: boolean;
+  // Empty = keeps the one it has
+  newKey: NewKey;
+}
+
+// A new key and its confirmation
+export interface NewKey {
+  key: string;
+  repeated: string;
+}
+
+// Key typed for a run of several signatures
+export interface HeldKey {
+  key?: string;
+}
+
+// `error`: why the last key was refused
+export interface CertificateKeyPrompt {
+  error: string | null;
+}
+
+export interface CertificateKeyDialogProps {
+  prompt: CertificateKeyPrompt | null;
+  confirm: (key: string) => void;
+  cancel: () => void;
+}
+
+export interface UseCertificateKeyResult {
+  // Signs asking for the key when the certificate has one; null = cancelled
+  run: <T>(attempt: (key?: string) => Promise<ActionResult<T>>, held?: HeldKey) => Promise<ActionResult<T> | null>;
+  dialog: CertificateKeyDialogProps;
+}
+
+export interface CertificateKeyFieldsProps {
+  id: string;
+  label?: string;
+  value: NewKey;
+  onChange: (value: NewKey) => void;
+  error?: string | null;
+  hint?: string;
+  disabled?: boolean;
+}
+
+export interface NewCertificateKeyDialogProps {
+  // Certificates it will protect
+  count: number;
+  // How many of them take the place of a current one
+  replacing?: number;
+  open: boolean;
+  onConfirm: (key: string) => void;
+  onCancel: () => void;
 }
 
 // Upload state of one row of the bulk dialog
@@ -128,6 +186,10 @@ export interface UseUploadCertificateResult {
   // "Solo pruebas" for the whole batch; only with an entity
   isTest: boolean;
   setIsTest: (value: boolean) => void;
+  // Key for every certificate of the batch
+  newKey: NewKey;
+  setNewKey: (value: NewKey) => void;
+  keyError: string | null;
   // Opens the file picker (several .pfx / .p12 at once)
   pick: () => Promise<void>;
   // Adds files dropped on the dialog or picked/dropped elsewhere
@@ -158,6 +220,10 @@ export interface UseDeleteCertificateResult {
 
 export type CertificateValidity = 'inactive' | 'expired' | 'expiring' | 'valid';
 
+export interface CertificateHolderProps {
+  certificate: ServerCertificate;
+}
+
 export interface CertificateValidityProps {
   certificate: ServerCertificate;
 }
@@ -169,7 +235,7 @@ export type CertificateStatusFilter = 'all' | CertificateValidity;
 export type CertificateUseFilter = 'all' | 'test' | 'real';
 
 export interface CertificateFilters {
-  // Matches name, subject or DNI (case and accents ignored)
+  // Matches name, subject, holder or DNI (case and accents ignored)
   search: string;
   status: CertificateStatusFilter;
   // 'all', 'none' (global Zitadel) or an entity id
@@ -251,11 +317,24 @@ export interface UseTestCertificatesPanelResult {
   error: ApiFailure | null;
   uploading: boolean;
   setUploading: (open: boolean) => void;
+  generating: boolean;
+  setGenerating: (open: boolean) => void;
   marking: TestCertificateMark | null;
   askMark: (certificate: ServerCertificate, isTest: boolean) => void;
   cancelMark: () => void;
   confirmMark: () => Promise<string | null>;
   reload: () => void;
+}
+
+export interface UseRegenerateTestCertificateResult {
+  // Certificate waiting for its new key
+  target: ServerCertificate | null;
+  ask: (certificate: ServerCertificate) => void;
+  cancel: () => void;
+  // Certificate being regenerated
+  busyId: string | null;
+  error: string | null;
+  confirm: (key: string) => Promise<void>;
 }
 
 export interface TenantCertificatesPanelProps {
@@ -268,4 +347,53 @@ export interface TestCertificatesPanelProps {
   tenant: Tenant;
   // Every certificate of the entity (GET /api/admin/certificates?tenant_id=)
   query: ActionQueryState<ServerCertificateList | null>;
+  // The entity's SGD users, to generate certificates for them
+  users: ActionQueryState<TenantUserList | null>;
+}
+
+// replace = has a generated one in force, which a new one replaces; covered = has an uploaded one in force; no-dni = not an 8-digit DNI
+export type TestCandidateState = 'ready' | 'replace' | 'covered' | 'no-dni';
+
+export interface TestCandidate {
+  user: TenantUser;
+  state: TestCandidateState;
+}
+
+export interface GenerateTestCertificatesProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  tenant: Tenant;
+  users: ActionQueryState<TenantUserList | null>;
+  // The entity's certificates, to know who already has a test one
+  certificates: ServerCertificate[];
+  onGenerated: () => void;
+}
+
+export interface UseGenerateTestCertificatesResult {
+  // At most MAX_CANDIDATES of the found ones
+  rows: TestCandidate[];
+  found: number;
+  total: number;
+  loading: boolean;
+  error: ApiFailure | null;
+  search: string;
+  setSearch: (text: string) => void;
+  // DNIs
+  chosen: ReadonlySet<string>;
+  toggle: (dni: string) => void;
+  // Found users who can get one (drawn or not), and how many of them are chosen
+  ready: number;
+  readyChosen: number;
+  // Chosen users whose current certificate will be replaced
+  replacing: number;
+  // Chooses all of them, or none if all were chosen
+  toggleReady: () => void;
+  // Failure per DNI of the last run
+  errors: Record<string, string>;
+  busy: boolean;
+  // Already processed in the current run
+  done: number;
+  // One certificate per chosen user, all with this key; true when every one got theirs
+  generate: (key: string) => Promise<boolean>;
+  reset: () => void;
 }

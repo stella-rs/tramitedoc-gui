@@ -1,21 +1,29 @@
 'use client';
 
-import { FlaskConical, Loader2, Plus, ShieldAlert, Undo2 } from 'lucide-react';
-import type { JSX } from 'react';
+import { BadgePlus, FlaskConical, Loader2, Pencil, Plus, RefreshCw, ShieldAlert, Undo2 } from 'lucide-react';
+import { useState, type JSX } from 'react';
 import { ApiErrorAlert } from '@/components/layout/api-error-alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { EmptyRow, Table, Td, Th, THead, Tr } from '@/components/ui/table';
 import { formatDateTime } from '@/lib/format';
+import { useRegenerateTestCertificate } from '../hooks/use-regenerate-test-certificate';
 import { useTestCertificatesPanel } from '../hooks/use-test-certificates-panel';
-import type { TestCertificatesPanelProps } from '../types';
+import { isGenerated } from '../lib/test-candidates';
+import type { ServerCertificate, TestCertificatesPanelProps } from '../types';
+import { CertificateEditDialog } from './certificate-edit-dialog';
+import { CertificateHolder } from './certificate-holder';
 import { CertificateUploadDialog } from './certificate-upload-dialog';
 import { CertificateValidity } from './certificate-validity';
+import { GenerateTestCertificatesDialog } from './generate-test-certificates-dialog';
+import { NewCertificateKeyDialog } from './new-certificate-key-dialog';
 
-// Certificados de prueba tab of an entity: certificates flagged is_test, upload prefilled with the entity, mark/unmark
-export const TestCertificatesPanel = ({ tenant, query }: TestCertificatesPanelProps): JSX.Element => {
+// Certificados de prueba tab of an entity: certificates flagged is_test, generate them for its SGD users, upload prefilled with the entity, mark/unmark
+export const TestCertificatesPanel = ({ tenant, query, users }: TestCertificatesPanelProps): JSX.Element => {
   const p = useTestCertificatesPanel(query);
+  const regen = useRegenerateTestCertificate(tenant.id, p.reload);
+  const [editing, setEditing] = useState<ServerCertificate | null>(null);
 
   return (
     <section aria-label="Certificados de prueba" className="space-y-4">
@@ -26,16 +34,27 @@ export const TestCertificatesPanel = ({ tenant, query }: TestCertificatesPanelPr
             Estos certificados son <strong>solo para pruebas</strong>: firman las plantillas de prueba de «{tenant.name}» desde esta consola y <strong>nunca firman documentos reales</strong>. Sin ninguno, las pruebas usan el certificado interno de la API.
           </p>
         </div>
-        <Button size="sm" className="gap-1.5" onClick={(): void => p.setUploading(true)}>
-          <Plus size={14} /> Subir certificado de prueba
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" className="gap-1.5" onClick={(): void => p.setUploading(true)}>
+            <Plus size={14} /> Subir certificado de prueba
+          </Button>
+          <Button size="sm" className="gap-1.5" onClick={(): void => p.setGenerating(true)}>
+            <BadgePlus size={14} /> Generar certificados
+          </Button>
+        </div>
       </div>
       <ApiErrorAlert error={p.error} />
+      {regen.error && (
+        <p role="alert" className="text-xs text-destructive">
+          {regen.error}
+        </p>
+      )}
 
       <Table>
         <THead>
           <tr>
             <Th>Certificado</Th>
+            <Th>Titular</Th>
             <Th>Estado</Th>
             <Th>Vence</Th>
             <Th>Último uso</Th>
@@ -44,11 +63,11 @@ export const TestCertificatesPanel = ({ tenant, query }: TestCertificatesPanelPr
         </THead>
         <tbody>
           {p.loading ? (
-            <EmptyRow colSpan={5}>
+            <EmptyRow colSpan={6}>
               <Loader2 size={18} className="mx-auto animate-spin text-brand" />
             </EmptyRow>
           ) : p.tests.length === 0 ? (
-            <EmptyRow colSpan={5}>La entidad aún no tiene certificados de prueba.</EmptyRow>
+            <EmptyRow colSpan={6}>La entidad aún no tiene certificados de prueba. Genera uno para un usuario del SGD o sube un .pfx.</EmptyRow>
           ) : (
             p.tests.map((c) => (
               <Tr key={c.id}>
@@ -61,11 +80,22 @@ export const TestCertificatesPanel = ({ tenant, query }: TestCertificatesPanelPr
                   </p>
                 </Td>
                 <Td>
+                  <CertificateHolder certificate={c} />
+                </Td>
+                <Td>
                   <CertificateValidity certificate={c} />
                 </Td>
                 <Td className="text-xs whitespace-nowrap">{formatDateTime(c.not_after)}</Td>
                 <Td className="text-xs whitespace-nowrap">{formatDateTime(c.last_used_at)}</Td>
-                <Td className="text-right">
+                <Td className="text-right whitespace-nowrap">
+                  {isGenerated(c) && (
+                    <Button variant="ghost" size="sm" className="gap-1.5" disabled={!!regen.busyId} onClick={(): void => regen.ask(c)}>
+                      <RefreshCw size={13} className={regen.busyId === c.id ? 'animate-spin' : undefined} /> Regenerar
+                    </Button>
+                  )}
+                  <Button variant="ghost" size="sm" className="gap-1.5" onClick={(): void => setEditing(c)}>
+                    <Pencil size={13} /> Editar
+                  </Button>
                   <Button variant="ghost" size="sm" className="gap-1.5" onClick={(): void => p.askMark(c, false)}>
                     <Undo2 size={13} /> Quitar de pruebas
                   </Button>
@@ -98,6 +128,9 @@ export const TestCertificatesPanel = ({ tenant, query }: TestCertificatesPanelPr
       )}
 
       <CertificateUploadDialog open={p.uploading} onOpenChange={p.setUploading} onUploaded={p.reload} defaults={{ tenantId: tenant.id, isTest: true }} />
+      <NewCertificateKeyDialog open={!!regen.target} count={1} replacing={1} onConfirm={(key): void => void regen.confirm(key)} onCancel={regen.cancel} />
+      <CertificateEditDialog certificate={editing} onClose={(): void => setEditing(null)} onSaved={p.reload} />
+      <GenerateTestCertificatesDialog open={p.generating} onOpenChange={p.setGenerating} tenant={tenant} users={users} certificates={p.tests} onGenerated={p.reload} />
       <ConfirmDialog
         open={!!p.marking}
         onOpenChange={(o): void => (!o ? p.cancelMark() : undefined)}

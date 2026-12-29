@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DocTypeStamp, DocumentType } from '../types';
-import { emptyStampForm, STAMP_CONFLICT, stampAuthor, stampFormFrom, stampInputFrom, stampPagesSummary, stampPositionSummary, stampRows, stampSaveError } from './doc-type-stamps';
+import { emptyStampForm, STAMP_CONFLICT, stampAuthor, stampFormFrom, stampInputFrom, stampPagesSummary, stampPositionSummary, sameStampForm, stampDrafts, stampSaveError, typeStampRows } from './doc-type-stamps';
 
 const stamp = (code: string, style: DocTypeStamp['stamp_style'], extra: Partial<DocTypeStamp> = {}): DocTypeStamp => ({
   code,
@@ -16,7 +16,7 @@ const stamp = (code: string, style: DocTypeStamp['stamp_style'], extra: Partial<
   ...extra,
 });
 
-const type = (code: string, name: string): DocumentType => ({ code, name, group: '', active: true, sgd_template_sha256: null, template: null, in_sync: true, sample: null, guide: null });
+const type = (code: string, name: string): DocumentType => ({ code, name, group: '', active: true, sgd_template_sha256: null, template: null, in_sync: true, guide: null, pdf: null });
 
 describe('stampInputFrom', () => {
   it('builds the PUT body with the version read', () => {
@@ -30,7 +30,7 @@ describe('stampInputFrom', () => {
   });
 
   it('rejects a missing type, an empty or long list and a position off the page', () => {
-    expect(stampInputFrom(emptyStampForm())).toEqual({ error: 'Elige el tipo de documento.' });
+    expect(stampInputFrom(emptyStampForm(''))).toEqual({ error: 'Elige el tipo de documento.' });
     expect(stampInputFrom({ ...emptyStampForm('OFI'), pageMode: 'list', pages: '' })).toEqual({ error: 'Indica al menos una página.' });
     expect(stampInputFrom({ ...emptyStampForm('OFI'), pageMode: 'list', pages: '1-51' })).toEqual({ error: 'Como máximo 50 páginas.' });
     expect('error' in stampInputFrom({ ...emptyStampForm('OFI'), pageMode: 'list', pages: 'a' })).toBe(true);
@@ -55,10 +55,24 @@ describe('summaries', () => {
   });
 });
 
-describe('stampRows', () => {
-  it('sorts by type name and then by style, keeping types out of the catalog', () => {
-    const rows = stampRows([stamp('OFI', 'visto_bueno'), stamp('ZZZ', 'firma'), stamp('INF', 'firma'), stamp('OFI', 'firma')], [type('OFI', 'Oficio'), type('INF', 'Informe')]);
-    expect(rows.map((r) => `${r.stamp.code}/${r.stamp.stamp_style}`)).toEqual(['INF/firma', 'OFI/firma', 'OFI/visto_bueno', 'ZZZ/firma']);
-    expect(rows[3].typeName).toBe('');
+describe('typeStampRows', () => {
+  it('has one row per active type with its stamps, by name, keeping types out of the catalog', () => {
+    const rows = typeStampRows([stamp('OFI', 'visto_bueno'), stamp('ZZZ', 'firma'), stamp('OFI', 'firma')], [type('OFI', 'Oficio'), type('INF', 'Informe'), { ...type('OLD', 'Antiguo'), active: false }]);
+    expect(rows.map((r) => [r.code, r.typeName, Object.keys(r.stamps).sort()])).toEqual([
+      ['INF', 'Informe', []],
+      ['OFI', 'Oficio', ['firma', 'visto_bueno']],
+      ['ZZZ', '', ['firma']],
+    ]);
+  });
+});
+
+describe('stampDrafts', () => {
+  it('drafts every style and detects changes', () => {
+    const d = stampDrafts('OFI', { firma: stamp('OFI', 'firma') });
+    expect([d.firma.own, d.visto_bueno.own, d.visto_bueno.pageMode, d.recibido.pageMode]).toEqual([true, false, 'all', 'first']);
+    expect(sameStampForm(d.firma, { ...d.firma })).toBe(true);
+    expect(sameStampForm(d.firma, { ...d.firma, locked: false })).toBe(false);
+    expect(sameStampForm(d.firma, { ...d.firma, own: false })).toBe(false);
+    expect(sameStampForm(d.recibido, { ...d.recibido, pageMode: 'last' })).toBe(true);
   });
 });

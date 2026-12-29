@@ -17,6 +17,7 @@ import type { CertificateStatusFilter, CertificateUseFilter, ServerCertificate }
 import { CertificateEditDialog } from './certificate-edit-dialog';
 import { CertificatesHelp } from './certificates-help';
 import { CertificateUploadDialog } from './certificate-upload-dialog';
+import { CertificateHolder } from './certificate-holder';
 import { CertificateValidity } from './certificate-validity';
 
 // /certificate: certificates stored encrypted in the API
@@ -78,7 +79,7 @@ export const CertificatesPage = (): JSX.Element => {
         <THead>
           <tr>
             <Th>Certificado</Th>
-            <Th>DNI</Th>
+            <Th>Titular</Th>
             <Th>Entidad</Th>
             <Th>Estado</Th>
             <Th>Vence</Th>
@@ -110,7 +111,9 @@ export const CertificatesPage = (): JSX.Element => {
                     {c.subject}
                   </p>
                 </Td>
-                <Td className="font-mono text-xs">{c.dni || '—'}</Td>
+                <Td>
+                  <CertificateHolder certificate={c} />
+                </Td>
                 <Td className="text-xs">{tenantName(c) || <span className="text-muted-foreground">Zitadel global</span>}</Td>
                 <Td>
                   <CertificateValidity certificate={c} />

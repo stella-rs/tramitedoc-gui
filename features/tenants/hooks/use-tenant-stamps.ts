@@ -1,43 +1,45 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { stampRows } from '../lib/doc-type-stamps';
-import type { DocTypeStamp, Tenant, TenantStampsProps, UseTenantStampsResult } from '../types';
-import { useDeleteDocTypeStamp } from './use-delete-doc-type-stamp';
+import { STAMP_STYLES } from '@/features/profiles/lib/stamp-style';
+import { useGetLogoImages } from '@/features/systems/hooks/use-get-logo-images';
+import { logoImageKey } from '@/features/systems/lib/logos';
+import { useRefreshOnFocus } from '@/hooks/use-refresh-on-focus';
+import { typeStampRows } from '../lib/doc-type-stamps';
+import type { TenantStampsProps, UseTenantStampsResult } from '../types';
 import { useGetDocTypeStamps } from './use-get-doc-type-stamps';
 
-// Sellos tab: the entity's fixed stamp positions with the SGD catalog names, the dialog and the delete confirmation
-export const useTenantStamps = (tenant: Tenant, types: TenantStampsProps['types']): UseTenantStampsResult => {
+// Sellos tab: the positions of each document type of the SGD catalog, the logos they are drawn with and the open dialog
+export const useTenantStamps = ({ tenant, types, logos }: Pick<TenantStampsProps, 'tenant' | 'types' | 'logos'>): UseTenantStampsResult => {
   const query = useGetDocTypeStamps(tenant.id);
-  const { run: remove } = useDeleteDocTypeStamp();
-  const [dialog, setDialog] = useState<{ stamp: DocTypeStamp | null } | null>(null);
-  const [deleting, setDeleting] = useState<DocTypeStamp | null>(null);
+  const [dialog, setDialog] = useState<UseTenantStampsResult['dialog']>(null);
 
-  const catalog = useMemo(() => types.data?.types ?? [], [types.data]);
-  const stamps = useMemo(() => query.data?.stamps ?? [], [query.data]);
-  const rows = useMemo(() => stampRows(stamps, catalog), [stamps, catalog]);
+  useRefreshOnFocus(query.reload, !dialog);
+
+  const rows = useMemo(() => typeStampRows(query.data?.stamps ?? [], types.data?.types ?? []), [query.data, types.data]);
+  const own = useMemo(() => (logos.data?.logos ?? []).filter((l) => l.kind !== 'membrete'), [logos.data]);
+  const images = useGetLogoImages({ type: 'tenant', id: tenant.id }, own);
+  const stampLogos = useMemo(() => {
+    const out: UseTenantStampsResult['logos'] = {};
+    for (const style of STAMP_STYLES) {
+      const logo = own.find((l) => l.kind === style);
+      const image = logo && images[logoImageKey(logo)];
+      if (logo && image?.status === 'ready') out[style] = { src: image.src, size: { w: logo.width, h: logo.height } };
+    }
+    return out;
+  }, [own, images]);
   const outdated = query.error?.status === 404;
-  const { reload } = query;
 
   return {
     outdated,
-    loading: query.loading && !query.data,
+    loading: (query.loading && !query.data) || (types.loading && !types.data),
     error: outdated ? null : query.error,
     rows,
-    types: catalog,
-    emptyCatalog: !!types.data && catalog.length === 0,
+    emptyCatalog: !!types.data && types.data.types.length === 0,
+    logos: stampLogos,
     dialog,
-    openNew: (): void => setDialog({ stamp: null }),
-    openEdit: (stamp): void => setDialog({ stamp }),
+    open: (row, style): void => setDialog({ row, style }),
     closeDialog: (): void => setDialog(null),
-    deleting,
-    askDelete: setDeleting,
-    cancelDelete: (): void => setDeleting(null),
-    confirmDelete: async (): Promise<string | null> => {
-      const failure = deleting ? await remove(tenant.id, deleting.code, deleting.stamp_style) : null;
-      if (!failure) reload();
-      return failure;
-    },
-    reload,
+    reload: query.reload,
   };
 };

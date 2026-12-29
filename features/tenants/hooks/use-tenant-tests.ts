@@ -1,23 +1,23 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import type { HeldKey } from '@/features/certificates/types';
 import { STAMP_STYLE_LABELS } from '@/features/profiles/lib/stamp-style';
 import { useGetLogos } from '@/features/systems/hooks/use-get-logos';
 import { useGetTestTemplates } from '@/features/systems/hooks/use-get-test-templates';
 import { useTestSign } from '@/features/systems/hooks/use-test-sign';
-import { caseKey, profilesForSystem, resultPreview, resultRow, signedFilename, summarize } from '@/features/systems/lib/test-runs';
+import { caseKey, resultPreview, resultRow, signedFilename, summarize, withRun } from '@/features/systems/lib/test-runs';
 import { certificateOptions, testSignBody, validCertificateChoice } from '@/features/systems/lib/test-sign-body';
-import type { ApiKey, CertificateChoice, PreviewDoc, ResultRow, RunState, SystemProfile } from '@/features/systems/types';
+import type { ApiKey, CertificateChoice, PreviewDoc, ResultRow, RunState } from '@/features/systems/types';
 import { saveFile } from '@/lib/save-file';
-import { guideLabel } from '../lib/sample-guide';
 import { usableSgdKeys } from '../lib/sgd-keys';
 import { tenantTestPlan } from '../lib/tenant-tests';
 import type { Tenant, TenantTestRow, UseTenantTestsResult } from '../types';
 
-// Pruebas tab of an entity: signs every sample (with its guide) and optionally the SGD templates, as its SGD credential
-export const useTenantTests = (tenant: Tenant, systems: ApiKey[], allProfiles: SystemProfile[], typeNames: Map<string, string> = new Map()): UseTenantTestsResult => {
-  const templatesQuery = useGetTestTemplates(tenant.id);
-  const { testSign } = useTestSign();
+// Pruebas tab of an entity: signs every template of the entity (with its stamp) and optionally the SGD templates, as its SGD credential
+export const useTenantTests = (tenant: Tenant, systems: ApiKey[], version: string): UseTenantTestsResult => {
+  const templatesQuery = useGetTestTemplates(tenant.id, version);
+  const { testSign, keyDialog } = useTestSign();
   const [pickedSystem, setSystemId] = useState<string | null>(null);
   const [choice, setChoice] = useState<CertificateChoice | null>(null);
   const [includeBuiltin, setIncludeBuiltin] = useState(false);
@@ -35,37 +35,37 @@ export const useTenantTests = (tenant: Tenant, systems: ApiKey[], allProfiles: S
   const templates = useMemo(() => templatesQuery.data?.templates ?? [], [templatesQuery.data]);
   const tenantCerts = useMemo(() => templatesQuery.data?.tenant_certificates ?? [], [templatesQuery.data]);
   const certificateChoice = validCertificateChoice(choice, tenantCerts);
-  const profiles = useMemo(() => profilesForSystem(allProfiles, systemId), [allProfiles, systemId]);
-  const planned = useMemo(() => tenantTestPlan(templates, includeBuiltin, profiles), [templates, includeBuiltin, profiles]);
+  const planned = useMemo(() => tenantTestPlan(templates, includeBuiltin), [templates, includeBuiltin]);
   const busy = progress !== null;
 
-  const profileName = useCallback((id: string | null): string | undefined => allProfiles.find((p) => p.id === id)?.name, [allProfiles]);
-  const nameOf = (t: { id: string; name: string; source?: string }): string => (t.source === 'tenant' ? (typeNames.get(t.id) ?? t.name) : t.name);
   const plan: TenantTestRow[] = planned.map(({ template, testCase }) => ({
     template,
-    name: nameOf(template),
-    guideLabel: template.source === 'tenant' ? guideLabel({ profile_id: template.profile_id ?? null, stamp_style: template.stamp_style ?? null }, allProfiles, systems) : testCase.profileId ? `Perfil: ${profileName(testCase.profileId) ?? testCase.profileId}` : `Sello: ${STAMP_STYLE_LABELS.firma}`,
+    name: template.name,
+    stampLabel: STAMP_STYLE_LABELS[testCase.stampStyle],
   }));
 
   const run = async (): Promise<void> => {
     if (!systemId || planned.length === 0) return;
     cancelRef.current = false;
+    const held: HeldKey = {};
     setRuns({});
     setProgress({ done: 0, total: planned.length });
     for (const [i, { testCase }] of planned.entries()) {
       if (cancelRef.current) break;
       const key = caseKey(testCase);
       setRuns((r) => ({ ...r, [key]: { status: 'running' } }));
-      const state = await testSign(systemId, testSignBody(testCase, certificateChoice));
-      setRuns((r) => ({ ...r, [key]: state }));
+      const state = await testSign(systemId, testSignBody(testCase, certificateChoice), held);
+      setRuns((r) => withRun(r, key, state));
+      if (!state) break;
       setProgress({ done: i + 1, total: planned.length });
     }
     setProgress(null);
   };
 
-  const results: ResultRow[] = planned.filter(({ testCase }) => !!runs[caseKey(testCase)]).map(({ template, testCase }) => resultRow(testCase, runs[caseKey(testCase)], { templateName: nameOf(template), profile: allProfiles.find((p) => p.id === testCase.profileId), logos }));
+  const results: ResultRow[] = planned.filter(({ testCase }) => !!runs[caseKey(testCase)]).map(({ template, testCase }) => resultRow(testCase, runs[caseKey(testCase)], { templateName: template.name, logos }));
 
   return {
+    keyDialog,
     systemOptions,
     systemId,
     setSystemId,

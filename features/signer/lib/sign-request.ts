@@ -1,7 +1,6 @@
 import type { Certificate, SignRequest } from '@/features/agent/types';
 import { VISTO_BUENO_MOTIVO } from './signer-options';
 import type { SignChoices, SignRequestContext } from '../types';
-import { profilePlacement } from './sign-placement';
 
 // First valid (not expired) certificate, or the user's pick when it is still available
 export const effectiveCertificateId = (certificates: Certificate[], selectedId: string, now: Date = new Date()): string => {
@@ -18,7 +17,7 @@ export const certificateRequiresPin = (certificates: Certificate[], certificateI
   return isUnix && cert?.source !== 'macos-keychain';
 };
 
-// The sign_document request for the current tab and mode (quick firma, quick visto bueno, advanced, or advanced with a profile)
+// The sign_document request for the current tab and mode (quick firma, quick visto bueno or advanced)
 export const buildSignRequest = (choices: SignChoices, ctx: SignRequestContext): SignRequest => {
   const base = {
     action: 'sign_document' as const,
@@ -39,23 +38,6 @@ export const buildSignRequest = (choices: SignChoices, ctx: SignRequestContext):
   }
   if (choices.tab === 'quick') {
     return { ...base, cargo: '', motivo: VISTO_BUENO_MOTIVO, lugar: quickPlace, stamp_x: 0, stamp_y: 0, visto_bueno: true, page_mode: 'first', pages: [] };
-  }
-  // Advanced with a profile: it places the stamp (its style wins over the mode)
-  if (choices.profile) {
-    const p = profilePlacement(choices.profile);
-    const vb = p.stampStyle === 'visto_bueno';
-    return {
-      ...base,
-      cargo: p.cargo ?? (vb ? '' : ctx.cargo),
-      motivo: p.motivo ?? (vb ? VISTO_BUENO_MOTIVO : choices.motivo),
-      lugar: p.lugar ?? choices.lugar,
-      stamp_x: p.stampX,
-      stamp_y: p.stampY,
-      visto_bueno: vb,
-      stamp_style: p.stampStyle,
-      page_mode: p.pageMode,
-      pages: p.pages,
-    };
   }
   return {
     ...base,

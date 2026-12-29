@@ -1,7 +1,8 @@
-import { formatPages, PAGE_MODES, parsePages } from '@/features/profiles/lib/profile-validation';
+import { formatPages, PAGE_MODES, parsePages } from '@/features/profiles/lib/page-modes';
 import { STAMP_STYLES } from '@/features/profiles/lib/stamp-style';
 import type { ApiFailure } from '@/lib/api/types';
-import type { DocTypeStamp, DocumentType, PutDocTypeStampInput, StampFormValues, StampRow } from '../types';
+import type { StampStyle } from '@/features/profiles/types';
+import type { DocTypeStamp, DocumentType, PutDocTypeStampInput, StampFormValues, TypeStampsRow } from '../types';
 
 // tramitedoc-api accepts up to 50 pages in a list
 export const MAX_STAMP_PAGES = 50;
@@ -18,9 +19,22 @@ export const stampPositionSummary = (s: Pick<DocTypeStamp, 'stamp_x' | 'stamp_y'
 // Who made the last change, in words
 export const stampAuthor = (updatedBy: string): string => (updatedBy.startsWith('sgd:') ? 'SGD' : updatedBy.startsWith('console:') ? 'Consola' : updatedBy || '—');
 
-export const emptyStampForm = (code = ''): StampFormValues => ({ code, style: 'firma', pageMode: 'last', pages: '', position: { x: 0, y: 0 }, locked: true });
+// V°B° goes on every page, the rest on the first
+export const emptyStampForm = (code: string, style: StampStyle = 'firma'): StampFormValues => ({ own: false, code, style, pageMode: style === 'visto_bueno' ? 'all' : 'first', pages: '', position: { x: 0, y: 0 }, locked: true });
 
-export const stampFormFrom = (s: DocTypeStamp): StampFormValues => ({ code: s.code, style: s.stamp_style, pageMode: s.page_mode, pages: formatPages(s.pages), position: { x: s.stamp_x, y: s.stamp_y }, locked: s.locked });
+export const stampFormFrom = (s: DocTypeStamp): StampFormValues => ({ own: true, code: s.code, style: s.stamp_style, pageMode: s.page_mode, pages: formatPages(s.pages), position: { x: s.stamp_x, y: s.stamp_y }, locked: s.locked });
+
+// The dialog's drafts: every style, with or without a position of its own
+export const stampDrafts = (code: string, stamps: TypeStampsRow['stamps']): Record<StampStyle, StampFormValues> => {
+  const draft = (style: StampStyle): StampFormValues => {
+    const own = stamps[style];
+    return own ? stampFormFrom(own) : emptyStampForm(code, style);
+  };
+  return { firma: draft('firma'), visto_bueno: draft('visto_bueno'), solo_logo: draft('solo_logo'), recibido: draft('recibido') };
+};
+
+// Nothing to save: two drafts without a position of their own are the same whatever they hold
+export const sameStampForm = (a: StampFormValues, b: StampFormValues): boolean => (!a.own && !b.own) || (a.own === b.own && a.pageMode === b.pageMode && a.pages === b.pages && a.position.x === b.position.x && a.position.y === b.position.y && a.locked === b.locked);
 
 const fraction = (v: number): boolean => Number.isFinite(v) && v >= 0 && v <= 1;
 
@@ -50,8 +64,13 @@ export const stampSaveError = (f: ApiFailure): string => {
   return f.message;
 };
 
-// One row per stamp, by type name and then style order
-export const stampRows = (stamps: DocTypeStamp[], types: DocumentType[]): StampRow[] => {
-  const names = new Map(types.map((t) => [t.code, t.name]));
-  return stamps.map((stamp) => ({ stamp, typeName: names.get(stamp.code) ?? '' })).sort((a, b) => (a.typeName || a.stamp.code).localeCompare(b.typeName || b.stamp.code, 'es') || STAMP_STYLES.indexOf(a.stamp.stamp_style) - STAMP_STYLES.indexOf(b.stamp.stamp_style));
+// One row per active type, plus those that still have a position, by name
+export const typeStampRows = (stamps: DocTypeStamp[], types: DocumentType[]): TypeStampsRow[] => {
+  const rows = new Map(types.filter((t) => t.active || stamps.some((s) => s.code === t.code)).map((t): [string, TypeStampsRow] => [t.code, { code: t.code, typeName: t.name, hasPdf: !!t.template || !!t.pdf, stamps: {} }]));
+  for (const s of stamps) {
+    const row = rows.get(s.code) ?? { code: s.code, typeName: '', hasPdf: false, stamps: {} };
+    row.stamps[s.stamp_style] = s;
+    rows.set(s.code, row);
+  }
+  return [...rows.values()].sort((a, b) => (a.typeName || a.code).localeCompare(b.typeName || b.code, 'es'));
 };

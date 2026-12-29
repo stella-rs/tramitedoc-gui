@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TenantTestCertificate, TestSignResult } from '../types';
-import { BUILTIN_CERTIFICATE, certificateOptions, defaultCertificateChoice, resultCertificateLabel, sampleSubject, testSignBody, validCertificateChoice } from './test-sign-body';
+import { BUILTIN_CERTIFICATE, certificateOptions, defaultCertificateChoice, guideStyle, resultCertificateLabel, testSignBody, validCertificateChoice } from './test-sign-body';
 
 const certs: TenantTestCertificate[] = [
   { id: 'c-new', subject: 'CN=PRUEBA NUEVA', not_after: '2027-01-01T00:00:00Z' },
@@ -31,23 +31,27 @@ describe('certificate choice', () => {
 
 describe('testSignBody', () => {
   it('sends a bundled template by id', () => {
-    expect(testSignBody({ template: 'sgd-oficio', profileId: 'p1', stampStyle: null }, 'c-new')).toEqual({ template: 'sgd-oficio', profile_id: 'p1', certificate_id: 'c-new' });
+    expect(testSignBody({ template: 'sgd-oficio', stampStyle: 'firma' }, 'c-new')).toEqual({ template: 'sgd-oficio', stamp_style: 'firma', certificate_id: 'c-new' });
   });
 
-  it('sends an entity sample as sample_id, with the style when there is no profile', () => {
-    expect(testSignBody({ template: 'uuid-1', source: 'tenant', profileId: null, stampStyle: 'recibido' }, 'c-old')).toEqual({ sample_id: 'uuid-1', profile_id: null, stamp_style: 'recibido', certificate_id: 'c-old' });
+  it('sends a document type by its code', () => {
+    expect(testSignBody({ template: 'OFI', source: 'doc_type', stampStyle: 'visto_bueno' }, 'builtin')).toEqual({ doc_type_code: 'OFI', stamp_style: 'visto_bueno' });
+  });
+
+  it('sends an entity sample as sample_id', () => {
+    expect(testSignBody({ template: 'uuid-1', source: 'tenant', stampStyle: 'recibido' }, 'c-old')).toEqual({ sample_id: 'uuid-1', stamp_style: 'recibido', certificate_id: 'c-old' });
   });
 
   it('never names the built-in certificate (the API uses it when the entity has none)', () => {
-    expect(testSignBody({ template: 'a4-1p', profileId: null, stampStyle: 'firma' }, BUILTIN_CERTIFICATE)).toEqual({ template: 'a4-1p', profile_id: null, stamp_style: 'firma' });
+    expect(testSignBody({ template: 'a4-1p', stampStyle: 'firma' }, BUILTIN_CERTIFICATE)).toEqual({ template: 'a4-1p', stamp_style: 'firma' });
   });
 });
 
-describe('sampleSubject', () => {
-  it('signs with the linked profile, else the linked style, else firma', () => {
-    expect(sampleSubject({ profile_id: 'p1', stamp_style: null })).toEqual({ profileId: 'p1', stampStyle: null });
-    expect(sampleSubject({ profile_id: null, stamp_style: 'visto_bueno' })).toEqual({ profileId: null, stampStyle: 'visto_bueno' });
-    expect(sampleSubject({})).toEqual({ profileId: null, stampStyle: 'firma' });
+describe('guideStyle', () => {
+  it('is the chosen stamp, else firma', () => {
+    expect(guideStyle({ stamp_style: 'visto_bueno' })).toBe('visto_bueno');
+    expect(guideStyle({ stamp_style: null })).toBe('firma');
+    expect(guideStyle({})).toBe('firma');
   });
 });
 
