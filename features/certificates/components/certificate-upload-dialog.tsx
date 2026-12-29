@@ -9,6 +9,7 @@ import { Checkbox, Field, Input } from '@/components/ui/form';
 import { TenantSelect } from '@/features/tenants/components/tenant-select';
 import { useUploadCertificate } from '../hooks/use-upload-certificate';
 import type { CertificateUploadDialogProps } from '../types';
+import { CertificateKeyFields } from './certificate-key-fields';
 import { TestCertificateToggle } from './test-certificate-toggle';
 import { UploadRowItem } from './upload-row-item';
 
@@ -57,6 +58,7 @@ export const CertificateUploadDialog = ({ open, onOpenChange, onUploaded, defaul
                 <UploadRowItem key={row.id} row={row} shared={shared} disabled={busy} onChange={upload.updateRow} onRemove={upload.removeRow} onRetry={(id): void => void send(() => upload.retryRow(id))} />
               ))}
             </ul>
+            <CertificateKeyFields id="cert-key" value={upload.newKey} onChange={upload.setNewKey} error={upload.keyError} disabled={busy} hint="Mínimo 8 caracteres, la misma para todos los de esta subida. Se pide en cada firma y no se puede recuperar, solo cambiar: dásela a quien vaya a firmar." />
             <Field label="Entidad" htmlFor="cert-tenant" hint="Solo los usuarios del Zitadel de esta entidad podrán usarlos. Se aplica a todos los de esta subida.">
               <TenantSelect id="cert-tenant" value={upload.tenantId} disabled={busy} onChange={upload.setTenantId} />
             </Field>

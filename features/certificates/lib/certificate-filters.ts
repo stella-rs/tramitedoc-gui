@@ -1,19 +1,13 @@
+import { fold } from '@/lib/format';
 import type { CertificateFilters, ServerCertificate, ValidityCounts } from '../types';
 import { certificateValidity } from './subjects';
 
 export const EMPTY_FILTERS: CertificateFilters = { search: '', status: 'all', tenant: 'all', use: 'all' };
 
-// Lowercase without accents, so "perez" finds "Pérez"
-const fold = (s: string): string =>
-  s
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
-
-// Name, subject or DNI contains the search text
+// Name, subject, holder or DNI contains the search text
 export const matchesSearch = (c: ServerCertificate, search: string): boolean => {
   const q = fold(search.trim());
-  return !q || [c.name, c.subject, c.dni].some((f) => fold(f).includes(q));
+  return !q || [c.name, c.subject, c.dni, c.holder_name ?? ''].some((f) => fold(f).includes(q));
 };
 
 // 'all', 'none' (no entity) or that entity id

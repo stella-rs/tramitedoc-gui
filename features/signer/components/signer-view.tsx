@@ -10,8 +10,8 @@ import { PinModal } from './pin-modal';
 import { SignerContent } from './signer-content';
 
 // Firma / Visto Bueno of a PDF with the local agent
-export const SignerView = ({ mode, session }: SignerViewProps): JSX.Element => {
-  const view = useSignerView(mode, session);
+export const SignerView = ({ mode }: SignerViewProps): JSX.Element => {
+  const view = useSignerView(mode);
   const { state, signingStatus } = view;
 
   return (

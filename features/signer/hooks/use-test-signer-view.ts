@@ -11,19 +11,17 @@ import { togglePageIn } from '../lib/sign-request';
 import { DEFAULT_MOTIVO, STAMP_SIZE } from '../lib/signer-options';
 import { buildTestSignPdfBody, testDefaultLogoLabel, testSignSummary } from '../lib/test-sign-pdf';
 import type { PageMode, SignerMode, StampPos, TestSignerViewModel } from '../types';
-import { useProfileGuides } from './use-profile-guides';
 import { useSignLogo } from './use-sign-logo';
 import { useTestSignPdf } from './use-test-sign-pdf';
 
 const NO_STAMP: StampPos = { x: 0, y: 0 };
 
-// Server test signature of any PDF (needs the admin session): entity, its test certificate, logo, profile or manual position
+// Server test signature of any PDF (needs the admin session): entity, its test certificate, logo and stamp position
 export const useTestSignerView = (mode: SignerMode): TestSignerViewModel => {
   const [file, setFile] = useState<PickedFile | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [tenantId, setTenantIdState] = useState('');
   const [choice, setChoice] = useState<CertificateChoice | null>(null);
-  const [profileId, setProfileId] = useState('');
   const [motivo, setMotivo] = useState(DEFAULT_MOTIVO);
   const [pageMode, setPageMode] = useState<PageMode>('first');
   const [selectedPages, setSelectedPages] = useState<number[]>([]);
@@ -31,7 +29,6 @@ export const useTestSignerView = (mode: SignerMode): TestSignerViewModel => {
   const [isPickingPos, setIsPickingPos] = useState(false);
   const [pdfPageCount, setPdfPageCount] = useState(0);
   const logo = useSignLogo(false);
-  const guides = useProfileGuides(true);
   const run = useTestSignPdf();
 
   // The entity's test certificates (GET test-templates?tenant=); none = the built-in one
@@ -55,10 +52,11 @@ export const useTestSignerView = (mode: SignerMode): TestSignerViewModel => {
 
   const sign = (): void => {
     if (!file) return;
-    void run.sign(buildTestSignPdfBody({ file, mode, tenantId, certificateChoice, logo: logo.logo, profileId, stampPos, pageMode, selectedPages, motivo }));
+    void run.sign(buildTestSignPdfBody({ file, mode, tenantId, certificateChoice, logo: logo.logo, stampPos, pageMode, selectedPages, motivo }));
   };
 
   return {
+    keyDialog: run.keyDialog,
     file,
     fileError,
     pickFile,
@@ -73,9 +71,6 @@ export const useTestSignerView = (mode: SignerMode): TestSignerViewModel => {
     setCertificateChoice: setChoice,
     logo,
     defaultLogoLabel: testDefaultLogoLabel(tenantId),
-    guides,
-    profileId,
-    setProfileId,
     motivo,
     setMotivo,
     pageMode,
@@ -98,7 +93,7 @@ export const useTestSignerView = (mode: SignerMode): TestSignerViewModel => {
     error: run.error,
     result: run.result,
     resultSummary: run.result ? testSignSummary(run.result) : [],
-    canSign: !!file && !run.busy && (pageMode !== 'list' || !!profileId || selectedPages.length > 0),
+    canSign: !!file && !run.busy && (pageMode !== 'list' || selectedPages.length > 0),
     sign,
     download: (): void => {
       if (run.signedBytes) void saveFile(run.signedBytes, run.result?.filename || `prueba-${file?.name ?? 'firmado.pdf'}`);

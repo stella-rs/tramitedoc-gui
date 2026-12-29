@@ -11,7 +11,7 @@ const CLIENT_NAME = IS_TAURI ? 'Firma Desktop' : 'Tramitedoc Consola Web';
 const NO_STAMP: StampPos = { x: 0, y: 0 };
 
 // Certificate, tab, motivo, pages and stamp choices of one signing, plus the PIN step before sign_document
-export const useSignerState = ({ mode, isUnix, certificates, signDocument, localPath, filename, ciudad = 'Ayacucho', cargo = '', defaultTab = 'quick', defaultPageMode = 'all', logoUrl = '', logo = null, profile = null }: UseSignerStateOptions): SignerState => {
+export const useSignerState = ({ mode, isUnix, certificates, signDocument, localPath, filename, ciudad = 'Ayacucho', cargo = '', defaultTab = 'quick', defaultPageMode = 'all', logoUrl = '', logo = null }: UseSignerStateOptions): SignerState => {
   const [selectedCertId, setSelectedCertId] = useState('');
   const [activeTab, setActiveTab] = useState<SignerTab>(defaultTab);
   const clientVersion = useClientVersion();
@@ -33,7 +33,7 @@ export const useSignerState = ({ mode, isUnix, certificates, signDocument, local
 
   const executeSign = (pin?: string): void => {
     if (!effectiveSelectedCertId) return;
-    signDocument(buildSignRequest({ mode, tab: activeTab, motivo, lugar, pageMode, selectedPages, stampPos, profile }, { localPath, filename, certificateId: effectiveSelectedCertId, pin, requiresPin, ciudad, cargo, logoUrl, logo, clientName: CLIENT_NAME, clientVersion }));
+    signDocument(buildSignRequest({ mode, tab: activeTab, motivo, lugar, pageMode, selectedPages, stampPos }, { localPath, filename, certificateId: effectiveSelectedCertId, pin, requiresPin, ciudad, cargo, logoUrl, logo, clientName: CLIENT_NAME, clientVersion }));
   };
 
   const handleSign = (): void => {

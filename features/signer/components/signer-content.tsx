@@ -7,11 +7,9 @@ import { Button } from '@/components/ui/button';
 import { AgentDisconnected } from '@/features/agent/components/agent-disconnected';
 import { IS_TAURI } from '@/lib/env';
 import type { SignerContentProps } from '../types';
-import { AdminLoginNotice } from './admin-login-notice';
 import { AdvancedOptions } from './advanced-options';
 import { CertificateList } from './certificate-list';
 import { MotivoSelect } from './motivo-select';
-import { ProfileGuideSelect } from './profile-guide-select';
 import { SignLogoPicker } from './sign-logo-picker';
 import { SignerTabSelector } from './signer-tab-selector';
 import { SigningError } from './signing-error';
@@ -51,10 +49,9 @@ export const SignerContent = ({ mode, view }: SignerContentProps): JSX.Element =
       <div className="flex h-full flex-col space-y-4 overflow-y-auto pr-2 lg:col-span-5">
         <SignerTabSelector mode={mode} activeTab={state.activeTab} onChange={state.setActiveTab} />
         <CertificateList tall={isQuick} {...view.certList} />
-        {mode === 'firma' && !(view.profileId && !isQuick) && <MotivoSelect value={state.motivo} onChange={state.setMotivo} />}
+        {mode === 'firma' && <MotivoSelect value={state.motivo} onChange={state.setMotivo} />}
         <SignLogoPicker logo={view.logo} defaultLabel="Logo por defecto del agente instalado" hint="Si el logo no aparece en el PDF firmado, actualiza el agente: los instalados lo reciben como archivo (el agente lo abre al recibirlo) y los nuevos en línea." />
-        {!isQuick && (view.session.available ? <ProfileGuideSelect id="sign-guide" guides={view.guides} value={view.profileId} onChange={view.setProfileId} /> : <AdminLoginNotice session={view.session} what="usar los perfiles de firma como guía" />)}
-        {!isQuick && !view.profileId && <AdvancedOptions pdfPageCount={state.pdfPageCount} pageMode={state.pageMode} onPageModeChange={state.setPageMode} selectedPages={state.selectedPages} onTogglePage={state.togglePage} stampPos={state.stampPos} onClearStamp={(): void => state.setStampPos({ x: 0, y: 0 })} isPickingPos={state.isPickingPos} onTogglePickingPos={(): void => state.setIsPickingPos((p) => !p)} />}
+        {!isQuick && <AdvancedOptions pdfPageCount={state.pdfPageCount} pageMode={state.pageMode} onPageModeChange={state.setPageMode} selectedPages={state.selectedPages} onTogglePage={state.togglePage} stampPos={state.stampPos} onClearStamp={(): void => state.setStampPos({ x: 0, y: 0 })} isPickingPos={state.isPickingPos} onTogglePickingPos={(): void => state.setIsPickingPos((p) => !p)} />}
       </div>
     </div>
   );
