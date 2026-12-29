@@ -46,7 +46,6 @@ export interface SidebarProps {
 
 export interface NavItemLinkProps {
   item: NavItem;
-  nested?: boolean;
   onNavigate?: () => void;
 }
 

@@ -28,6 +28,8 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-info: var(--info);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -39,74 +41,98 @@
   --color-warning: var(--warning);
   --color-sidebar: var(--sidebar);
 
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
 }
 
+/* Same palette and radius as sgd-app (src/app/globals.css): keep both in sync */
 :root {
   color-scheme: light;
-  --radius: 0.5rem;
+  --radius: 1rem;
 
-  --background: #ffffff;
-  --foreground: #2b211b;
-  --surface: #f8f5f2;
-  --card: #f8f5f2;
-  --card-foreground: #2b211b;
+  --background: #faf9f5;
+  --foreground: #3d3929;
+  --card: #f5f4ef;
+  --card-foreground: #141413;
   --popover: #ffffff;
-  --popover-foreground: #2b211b;
-  --primary: #1a5fc4;
+  --popover-foreground: #28261b;
+  --primary: #c96442;
   --primary-foreground: #ffffff;
-  --secondary: #f0ebe6;
-  --secondary-foreground: #2b211b;
-  --muted: #f8f5f2;
-  --muted-foreground: #75685e;
-  --accent: rgb(128 96 80 / 0.12);
-  --accent-foreground: #2b211b;
-  --destructive: #c20e4d;
-  --border: #e9e2db;
-  --input: #cfc4ba;
-  --ring: #2f7fed;
-  --brand: #1a5fc4;
-  --brand-vivid: #2f7fed;
-  --brand-solid-hover: #154fa8;
-  --brand-soft: rgb(47 127 237 / 0.14);
-  --success: #18794e;
-  --warning: #915930;
-  --sidebar: #f8f5f2;
+  --secondary: #e9e6dc;
+  --secondary-foreground: #535146;
+  --muted: #ede9de;
+  --muted-foreground: #6e6d68;
+  --accent: #e9e6dc;
+  --accent-foreground: #28261b;
+  --destructive: #141413;
+  --destructive-foreground: #ffffff;
+  --success: #047857;
+  --success-foreground: #ffffff;
+  --warning: #b45309;
+  --warning-foreground: #ffffff;
+  --info: #1d4ed8;
+  --info-foreground: #ffffff;
+  --border: #dad9d4;
+  --input: #b4b2a7;
+  --ring: #c96442;
+  --chart-1: #b05730;
+  --sidebar: #f5f4ee;
+  --sidebar-foreground: #3d3d3a;
+  --sidebar-primary: #c96442;
+  --sidebar-primary-foreground: #fbfbfb;
+  --sidebar-accent: #e9e6dc;
+  --sidebar-accent-foreground: #343434;
+  --sidebar-border: #ebebeb;
+  --sidebar-ring: #b5b5b5;
+
+  /* Names of this console on top of the sgd-app palette */
+  --surface: color-mix(in srgb, var(--muted) 45%, var(--card));
+  --brand: var(--primary);
+  --brand-vivid: var(--chart-1);
+  --brand-solid-hover: color-mix(in srgb, var(--primary) 90%, transparent);
+  --brand-soft: color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
 .dark {
   color-scheme: dark;
 
-  --background: #17120f;
-  --foreground: #ede6df;
-  --surface: #211a16;
-  --card: #211a16;
-  --card-foreground: #ede6df;
-  --popover: #211a16;
-  --popover-foreground: #ede6df;
-  --primary: #1a5fc4;
+  --background: #262624;
+  --foreground: #f1f1ef;
+  --card: #2c2c2b;
+  --card-foreground: #faf9f5;
+  --popover: #30302e;
+  --popover-foreground: #e5e5e2;
+  --primary: #c96442;
   --primary-foreground: #ffffff;
-  --secondary: #322822;
-  --secondary-foreground: #ede6df;
-  --muted: #120e0b;
-  --muted-foreground: #a39689;
-  --accent: rgb(160 128 112 / 0.16);
-  --accent-foreground: #ede6df;
-  --destructive: #f66f81;
-  --border: #2f2621;
-  --input: #463a32;
-  --ring: #6aa8fa;
-  --brand: #6aa8fa;
-  --brand-vivid: #2f7fed;
-  --brand-solid-hover: #2069d6;
-  --brand-soft: rgb(47 127 237 / 0.18);
-  --success: #3dd68c;
-  --warning: #f9b44e;
-  --sidebar: #120e0b;
+  --secondary: #faf9f5;
+  --secondary-foreground: #30302e;
+  --muted: #1b1b19;
+  --muted-foreground: #b7b5a9;
+  --accent: #1a1915;
+  --accent-foreground: #f5f4ee;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --success: #34d399;
+  --success-foreground: #022c22;
+  --warning: #fbbf24;
+  --warning-foreground: #451a03;
+  --info: #60a5fa;
+  --info-foreground: #172554;
+  --border: #3e3e38;
+  --input: #52514a;
+  --ring: #c96442;
+  --chart-1: #b05730;
+  --sidebar: #1f1e1d;
+  --sidebar-foreground: #c3c0b6;
+  --sidebar-primary: #343434;
+  --sidebar-primary-foreground: #fbfbfb;
+  --sidebar-accent: #0f0f0e;
+  --sidebar-accent-foreground: #c3c0b6;
+  --sidebar-border: #ebebeb;
+  --sidebar-ring: #b5b5b5;
 }
 
 @layer base {
@@ -126,5 +152,18 @@
   }
   button:not(:disabled) {
     @apply cursor-pointer;
+  }
+}
+
+/* The Astryx theme sets its own font and heading colour in a later layer: keep Inter and the sgd-app palette */
+@layer components {
+  html,
+  body,
+  [data-astryx-theme] {
+    @apply font-sans text-foreground;
+  }
+  :where(h1, h2, h3, h4, h5, h6, p) {
+    font-family: inherit;
+    color: inherit;
   }
 }

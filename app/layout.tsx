@@ -21,11 +21,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// Browser chrome follows the page background in each scheme
+// Browser chrome matches the header (--primary), as in sgd-app
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#17120f' },
+    { media: '(prefers-color-scheme: light)', color: '#c96442' },
+    { media: '(prefers-color-scheme: dark)', color: '#c96442' },
   ],
   colorScheme: 'light dark',
 };

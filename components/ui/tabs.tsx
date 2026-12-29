@@ -72,9 +72,9 @@ export const TabsTrigger = ({ value, className, children, ...props }: Omit<Compo
       data-state={selected ? 'active' : 'inactive'}
       onClick={(): void => ctx.onValueChange(value)}
       className={cn(
-        'relative -mb-px inline-flex h-10 shrink-0 items-center gap-2 rounded-t-md border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none',
+        'relative -mb-px inline-flex h-10 shrink-0 items-center gap-2 rounded-t-md border-b-2 border-transparent px-3 text-xs font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none',
         'hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50',
-        'data-[state=active]:border-brand data-[state=active]:text-foreground [&_svg]:shrink-0',
+        'data-[state=active]:border-primary data-[state=active]:text-primary [&_svg]:shrink-0',
         className,
       )}
       {...props}

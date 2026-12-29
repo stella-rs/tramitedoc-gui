@@ -4,7 +4,6 @@ import { ChevronRight, Menu } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, type JSX } from 'react';
-import { Button } from '@/components/ui/button';
 import { AgentHeaderStatus } from '@/features/agent/components/agent-header-status';
 import { UserMenu } from '@/features/auth/components/user-menu';
 import { ADMIN_ENABLED, AGENT_ENABLED } from '@/lib/env';
@@ -21,7 +20,7 @@ const BreadcrumbNav = (): JSX.Element => {
   const trail = breadcrumbTrail(pathname, BUILD_NAV_ACCESS, useBreadcrumbDetail());
   return (
     <nav aria-label="Ruta" className="min-w-0 flex-1">
-      <ol className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
+      <ol className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
         <li className="hidden sm:block">Consola</li>
         {trail.map((crumb, i): JSX.Element => {
           const last = i === trail.length - 1;
@@ -43,38 +42,50 @@ const BreadcrumbNav = (): JSX.Element => {
   );
 };
 
-// Console frame: sidebar (drawer on mobile), header with breadcrumb, agent status (desktop), theme and user, scrollable main
+// Console frame, same look as sgd-app: primary header, route bar with the agent status (desktop), sidebar and content panels
 export const AppShell = ({ children }: AppShellProps): JSX.Element => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <BreadcrumbProvider>
-      <div className="flex h-dvh w-full overflow-hidden bg-sidebar">
-        <div className="hidden md:flex">
-          <Sidebar />
+      <div className="flex h-dvh w-full flex-col overflow-hidden bg-muted text-foreground">
+        <header className="relative z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-black/10 bg-primary px-3 text-primary-foreground shadow-sm sm:h-16 sm:px-4">
+          <div className="flex min-w-0 items-center gap-2">
+            <button type="button" onClick={(): void => setMobileOpen(true)} aria-label="Abrir menú" className="flex size-9 shrink-0 items-center justify-center rounded-lg text-primary-foreground/90 transition-colors outline-none hover:bg-primary-foreground/10 focus-visible:ring-2 focus-visible:ring-primary-foreground/50 md:hidden">
+              <Menu size={20} />
+            </button>
+            <Link href={ADMIN_ENABLED ? '/' : '/sign'} className="flex min-w-0 items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/50">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-white p-1 shadow-sm ring-1 ring-black/5 sm:size-10">
+                {/* eslint-disable-next-line @next/next/no-img-element -- static export, images are unoptimized anyway */}
+                <img src="/logo.png" alt="" className="size-full object-contain" />
+              </span>
+              <span className="min-w-0 border-l border-primary-foreground/20 pl-3">
+                <span className="block truncate text-sm leading-tight font-bold sm:text-base">Tramitedoc</span>
+                <span className="hidden truncate text-[11px] font-medium tracking-wide text-primary-foreground/75 uppercase sm:block">{ADMIN_ENABLED ? 'Consola de administración' : 'Firma'}</span>
+              </span>
+            </Link>
+          </div>
+          <div className="flex shrink-0 items-center gap-3">
+            <ThemeToggle />
+            {ADMIN_ENABLED && <UserMenu />}
+          </div>
+        </header>
+
+        <div className="flex h-11 shrink-0 items-center gap-3 border-b bg-background px-4">
+          <BreadcrumbNav />
+          {AGENT_ENABLED && <AgentHeaderStatus />}
         </div>
 
-        <div className={cn('fixed inset-0 z-40 bg-black/50 backdrop-blur-xs md:hidden', mobileOpen ? 'block' : 'hidden')} onClick={(): void => setMobileOpen(false)} />
+        <div className={cn('fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden', mobileOpen ? 'block' : 'hidden')} onClick={(): void => setMobileOpen(false)} />
         <div className={cn('fixed inset-y-0 left-0 z-50 shadow-lg md:hidden', mobileOpen ? 'flex' : 'hidden')}>
           <Sidebar onNavigate={(): void => setMobileOpen(false)} />
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-          <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4 md:px-6">
-            <Button variant="ghost" size="icon" className="-ml-1 size-8 md:hidden" onClick={(): void => setMobileOpen(true)} title="Menú">
-              <Menu size={16} />
-            </Button>
-            <BreadcrumbNav />
-            {AGENT_ENABLED && (
-              <>
-                <AgentHeaderStatus />
-                <span aria-hidden="true" className="hidden h-5 w-px bg-border sm:block" />
-              </>
-            )}
-            <ThemeToggle />
-            {ADMIN_ENABLED && <UserMenu />}
-          </header>
-          <main className="min-h-0 flex-1 overflow-auto px-4 py-6 md:px-8 md:py-8">{children}</main>
+        <div className="flex min-h-0 flex-1 gap-2 p-1.5 sm:p-2">
+          <div className="hidden md:flex">
+            <Sidebar />
+          </div>
+          <main className="min-w-0 flex-1 overflow-auto rounded-sm border bg-card px-4 py-5 text-card-foreground shadow-sm md:px-6">{children}</main>
         </div>
       </div>
     </BreadcrumbProvider>
